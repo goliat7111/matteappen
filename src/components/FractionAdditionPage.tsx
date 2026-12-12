@@ -4,15 +4,13 @@ import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
 import {
   MAX_FRACTION_TASKS,
   FRACTION_TASKS_PER_PAGE,
-  FRACTION_CHALLENGES,
   MAX_FRACTION_NUMERATOR,
   MAX_FRACTION_DENOMINATOR,
   MAX_PICTURE_UNITS,
-  generateFractionAddition,
   parseFractionAddition,
   picturesFit,
   type FractionAdditionDraft,
-  type FractionChallenge,
+  type FractionLevel,
   type FractionTermDraft,
 } from "@/lib/fraction-addition";
 import { keySuffix, showKey, showSheet, type PrintContent } from "@/lib/print-content";
@@ -23,7 +21,10 @@ import { SheetFractionAddition } from "./SheetFractionAddition";
 import { ZoomControls } from "./ZoomControls";
 import { Button } from "./ui/button";
 
-type Props = {
+type Props<T extends string> = {
+  op: "add" | "sub";
+  challengeOptions: readonly { id: T; level: FractionLevel; label: string }[];
+  generate: (selected: readonly T[], count: number) => FractionAdditionDraft[];
   drafts: FractionAdditionDraft[];
   setDrafts: Dispatch<SetStateAction<FractionAdditionDraft[]>>;
   colors: boolean;
@@ -32,8 +33,8 @@ type Props = {
   setShowPictures: Dispatch<SetStateAction<boolean>>;
   count: number;
   setCount: Dispatch<SetStateAction<number>>;
-  challenges: FractionChallenge[];
-  setChallenges: Dispatch<SetStateAction<FractionChallenge[]>>;
+  challenges: T[];
+  setChallenges: Dispatch<SetStateAction<T[]>>;
   content: PrintContent;
   setContent: Dispatch<SetStateAction<PrintContent>>;
   onBack: () => void;
@@ -41,7 +42,10 @@ type Props = {
 
 const inputClass = "h-7 w-10 rounded-md border border-input bg-background px-1 text-center text-sm";
 
-export function FractionAdditionPage({
+export function FractionAdditionPage<T extends string>({
+  op,
+  challengeOptions,
+  generate,
   drafts,
   setDrafts,
   colors,
@@ -55,7 +59,10 @@ export function FractionAdditionPage({
   content,
   setContent,
   onBack,
-}: Props) {
+}: Props<T>) {
+  const arithmeticKind = op === "sub" ? "subtraction" : "addition";
+  const title = op === "sub" ? "Subtraktion" : "Addition";
+  const verb = op === "sub" ? "Subtrahera" : "Addera";
   const parsed = drafts.map(parseFractionAddition);
   const tasks = parsed.filter((task) => task !== null);
   const pictureErrors = parsed.map(
@@ -79,7 +86,7 @@ export function FractionAdditionPage({
       const result = await buildSheetsPdf("portrait");
       if (!result) throw new Error("Inget blad hittades.");
       setPreview({ blob: result.blob, images: result.images });
-      setFileName(`addera-brak${keySuffix(content)}`);
+      setFileName(`${op === "sub" ? "subtrahera" : "addera"}-brak${keySuffix(content)}`);
     } catch {
       setError("PDF-filen kunde inte skapas. Försök igen eller använd Skriv ut.");
     } finally {
@@ -107,7 +114,7 @@ export function FractionAdditionPage({
       ),
     );
   const randomize = () => {
-    const generated = generateFractionAddition(challenges, count);
+    const generated = generate(challenges, count);
     setDrafts((previous) =>
       generated.map((draft, index) => ({
         ...draft,
@@ -139,19 +146,20 @@ export function FractionAdditionPage({
           >
             <ArrowLeft className="h-4 w-4" /> Alla räknesätt
           </Link>
-          <h1 className="font-display text-2xl font-semibold">Addition</h1>
-          <p className="text-sm text-muted-foreground">Addera bråk · A4</p>
+          <h1 className="font-display text-2xl font-semibold">{title}</h1>
+          <p className="text-sm text-muted-foreground">{verb} bråk · A4</p>
         </div>
       </header>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-6 lg:w-72">
-          <h2 className="font-display text-lg font-semibold">Addera bråk</h2>
+          <h2 className="font-display text-lg font-semibold">{verb} bråk</h2>
           <button
             type="button"
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
             onClick={onBack}
           >
-            <ArrowLeft className="h-4 w-4" /> Alla additionsövningar
+            <ArrowLeft className="h-4 w-4" /> Alla{" "}
+            {op === "sub" ? "subtraktionsövningar" : "additionsövningar"}
           </button>
           <fieldset className="space-y-3">
             <legend className="mb-2 text-sm font-semibold">Utmaningar</legend>
@@ -168,8 +176,9 @@ export function FractionAdditionPage({
                   Nivå {index + 1} · {name}
                 </legend>
                 <div className="space-y-1">
-                  {FRACTION_CHALLENGES.filter((challenge) => challenge.level === index + 1).map(
-                    (challenge) => (
+                  {challengeOptions
+                    .filter((challenge) => challenge.level === index + 1)
+                    .map((challenge) => (
                       <label
                         key={challenge.id}
                         className="flex cursor-pointer items-start gap-2 text-xs"
@@ -189,12 +198,17 @@ export function FractionAdditionPage({
                         />
                         <span>{challenge.label}</span>
                       </label>
-                    ),
-                  )}
+                    ))}
                 </div>
               </fieldset>
             ))}
           </fieldset>
+          {op === "sub" && challenges.some((challenge) => challenge === "sub-borrow-same") && (
+            <p className="text-xs text-muted-foreground">
+              Fråga till eleven: Hur kan du skriva om tre hela och en femtedel så att du kan ta bort
+              fyra femtedelar? Visa gärna med en bild.
+            </p>
+          )}
           <div className="space-y-1">
             <Button
               type="button"
@@ -318,11 +332,11 @@ export function FractionAdditionPage({
                       value={draft.kind}
                       onChange={(event) => {
                         const kind = event.target.value;
-                        if (kind === "addition" || kind === "comparison" || kind === "ordering")
+                        if (kind === arithmeticKind || kind === "comparison" || kind === "ordering")
                           updateDraft(index, { kind });
                       }}
                     >
-                      <option value="addition">Addition</option>
+                      <option value={arithmeticKind}>{title}</option>
                       <option value="comparison" disabled={draft.terms.length > 2}>
                         Jämförelse
                       </option>
@@ -340,7 +354,9 @@ export function FractionAdditionPage({
                             ? "?"
                             : draft.kind === "ordering"
                               ? ","
-                              : "+"}
+                              : op === "sub"
+                                ? "−"
+                                : "+"}
                       </span>
                       <select
                         aria-label={`Typ för term ${termIndex + 1}, uppgift ${index + 1}`}
@@ -403,7 +419,7 @@ export function FractionAdditionPage({
                     </div>
                   ))}
                   <div className="flex flex-wrap items-center gap-2">
-                    {draft.kind === "addition" && (
+                    {draft.kind === arithmeticKind && (
                       <button
                         type="button"
                         className="text-xs text-muted-foreground underline hover:text-foreground"
@@ -481,7 +497,7 @@ export function FractionAdditionPage({
                           ],
                           graphic: "rectangle",
                           level: null,
-                          kind: "addition",
+                          kind: arithmeticKind,
                         },
                       ],
                 )
@@ -502,6 +518,7 @@ export function FractionAdditionPage({
                     answers={false}
                     colors={colors}
                     showPictures={showPictures}
+                    op={op}
                     offset={index * FRACTION_TASKS_PER_PAGE}
                   />
                 ))}
@@ -513,6 +530,7 @@ export function FractionAdditionPage({
                     answers
                     colors={colors}
                     showPictures={showPictures}
+                    op={op}
                     offset={index * FRACTION_TASKS_PER_PAGE}
                   />
                 ))}

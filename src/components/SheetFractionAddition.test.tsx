@@ -127,4 +127,45 @@ describe("bråkadditionsblad", () => {
     expect(answer).toContain("&lt;");
     expect(answer).toContain("=");
   });
+
+  it("visar minus och korrekt negativ differens i facit", () => {
+    const task = parseFractionAddition({
+      terms: [
+        { kind: "mixed", whole: "2", n: "1", d: "3" },
+        { kind: "mixed", whole: "4", n: "3", d: "5" },
+      ],
+      graphic: "rectangle",
+      level: 5,
+      kind: "subtraction",
+    })!;
+    const sheet = renderToStaticMarkup(
+      <SheetFractionAddition tasks={[task]} op="sub" answers={false} colors showPictures />,
+    );
+    const key = renderToStaticMarkup(
+      <SheetFractionAddition tasks={[task]} op="sub" answers colors showPictures />,
+    );
+    expect(sheet).toContain("Subtrahera bråk");
+    expect(sheet).toContain("<span>−</span>");
+    expect(sheet).toContain('aria-label="Skriv svar"');
+    expect(sheet).not.toContain("fraction-add-graphics");
+    expect(key).toContain('aria-label="34/15"');
+    expect(key).toContain('aria-label="4/15"');
+    expect(key.match(/<span>−<\/span>/g)).toHaveLength(3);
+  });
+
+  it("visar en negativ heltalsdifferens utan bråk", () => {
+    const task = parseFractionAddition({
+      terms: [
+        { kind: "fraction", whole: "0", n: "1", d: "2" },
+        { kind: "fraction", whole: "0", n: "3", d: "2" },
+      ],
+      graphic: "rectangle",
+      level: 5,
+      kind: "subtraction",
+    })!;
+    const key = renderToStaticMarkup(
+      <SheetFractionAddition tasks={[task]} op="sub" answers colors showPictures />,
+    );
+    expect(key).toContain("<span>−1</span>");
+  });
 });

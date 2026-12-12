@@ -28,10 +28,16 @@ import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { SetupStyleToggle } from "@/components/SetupStyleToggle";
 import { FractionAdditionPage } from "@/components/FractionAdditionPage";
 import {
+  FRACTION_CHALLENGES,
   generateFractionAddition,
   type FractionChallenge,
   type FractionAdditionDraft,
 } from "@/lib/fraction-addition";
+import {
+  SUBTRACTION_CHALLENGES,
+  generateFractionSubtraction,
+  type FractionSubtractionChallenge,
+} from "@/lib/fraction-subtraction";
 
 const SETUP_COUNT = 12;
 const TEN_ADD_FRIEND_COUNT = 80;
@@ -58,6 +64,9 @@ export function AddSubPage({ op }: { op: AddSubOp }) {
   const [fractionContent, setFractionContent] = useState<PrintContent>("sheet");
   const [fractionCount, setFractionCount] = useState(12);
   const [fractionChallenges, setFractionChallenges] = useState<FractionChallenge[]>(["same-under"]);
+  const [fractionSubChallenges, setFractionSubChallenges] = useState<
+    FractionSubtractionChallenge[]
+  >(["sub-same"]);
   const [speedSheet, setSpeedSheet] = useState(false);
   const [quickRange, setQuickRange] = useState<readonly [number, number] | null>(null);
   const [tenSubFriends, setTenSubFriends] = useState(false);
@@ -248,26 +257,28 @@ export function AddSubPage({ op }: { op: AddSubOp }) {
                 <span className="text-sm text-muted-foreground">{description}</span>
               </button>
             ))}
-            {op === "add" && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (!fractionInitialized) {
-                    setFractionDrafts(generateFractionAddition(fractionChallenges, fractionCount));
-                    setFractionInitialized(true);
-                  }
-                  setExercise("fractions");
-                }}
-                className="flex min-h-32 flex-col items-start gap-2 rounded-xl border border-border bg-card p-5 text-left shadow-sm transition-colors hover:border-primary hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span className="font-display text-lg font-semibold text-foreground">
-                  Addera bråk
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  Egna eller slumpade bråk med valfria bilder.
-                </span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (!fractionInitialized) {
+                  setFractionDrafts(
+                    op === "add"
+                      ? generateFractionAddition(fractionChallenges, fractionCount)
+                      : generateFractionSubtraction(fractionSubChallenges, fractionCount),
+                  );
+                  setFractionInitialized(true);
+                }
+                setExercise("fractions");
+              }}
+              className="flex min-h-32 flex-col items-start gap-2 rounded-xl border border-border bg-card p-5 text-left shadow-sm transition-colors hover:border-primary hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="font-display text-lg font-semibold text-foreground">
+                {op === "add" ? "Addera" : "Subtrahera"} bråk
+              </span>
+              <span className="text-sm text-muted-foreground">
+                Egna eller slumpade bråk med valfria bilder.
+              </span>
+            </button>
           </div>
         </section>
       </div>
@@ -275,21 +286,36 @@ export function AddSubPage({ op }: { op: AddSubOp }) {
   }
 
   if (exercise === "fractions") {
-    return (
+    const shared = {
+      drafts: fractionDrafts,
+      setDrafts: setFractionDrafts,
+      colors: fractionColors,
+      setColors: setFractionColors,
+      showPictures: fractionPictures,
+      setShowPictures: setFractionPictures,
+      count: fractionCount,
+      setCount: setFractionCount,
+      content: fractionContent,
+      setContent: setFractionContent,
+      onBack: () => setExercise(null),
+    };
+    return op === "add" ? (
       <FractionAdditionPage
-        drafts={fractionDrafts}
-        setDrafts={setFractionDrafts}
-        colors={fractionColors}
-        setColors={setFractionColors}
-        showPictures={fractionPictures}
-        setShowPictures={setFractionPictures}
-        count={fractionCount}
-        setCount={setFractionCount}
+        {...shared}
+        op="add"
+        challengeOptions={FRACTION_CHALLENGES}
+        generate={generateFractionAddition}
         challenges={fractionChallenges}
         setChallenges={setFractionChallenges}
-        content={fractionContent}
-        setContent={setFractionContent}
-        onBack={() => setExercise(null)}
+      />
+    ) : (
+      <FractionAdditionPage
+        {...shared}
+        op="sub"
+        challengeOptions={SUBTRACTION_CHALLENGES}
+        generate={generateFractionSubtraction}
+        challenges={fractionSubChallenges}
+        setChallenges={setFractionSubChallenges}
       />
     );
   }

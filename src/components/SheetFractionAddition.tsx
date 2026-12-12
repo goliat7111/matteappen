@@ -8,6 +8,7 @@ import {
   type FractionTerm,
 } from "@/lib/fraction-addition";
 import type { MatchValue } from "@/lib/para-ihop";
+import { subtractFractionTerms } from "@/lib/fraction-subtraction";
 import { FractionCircle, FractionRectangle, FractionValue } from "./SheetFractionCircles";
 import { SheetHeader } from "./SheetHeader";
 
@@ -51,16 +52,26 @@ function Term({ term }: { term: FractionTerm }) {
 }
 
 function Answer({ value }: { value: MatchValue }) {
-  const whole = Math.floor(value.n / value.d);
-  const remainder = value.n % value.d;
-  if (value.d === 1) return <span>{value.n}</span>;
+  const negative = value.n < 0;
+  const numerator = Math.abs(value.n);
+  const whole = Math.floor(numerator / value.d);
+  const remainder = numerator % value.d;
+  if (value.d === 1)
+    return (
+      <span>
+        {negative ? "−" : ""}
+        {numerator}
+      </span>
+    );
   return (
     <>
-      <FractionValue numerator={value.n} denominator={value.d} />
+      {negative && <span>−</span>}
+      <FractionValue numerator={numerator} denominator={value.d} />
       {whole > 0 && remainder > 0 && (
         <>
           <span>=</span>
           <span className="fraction-add-term">
+            {negative && <span>−</span>}
             <span>{whole}</span>
             <FractionValue numerator={remainder} denominator={value.d} />
           </span>
@@ -75,26 +86,31 @@ export function SheetFractionAddition({
   answers,
   colors,
   showPictures,
+  op = "add",
   offset = 0,
 }: {
   tasks: readonly FractionAdditionTask[];
   answers: boolean;
   colors: boolean;
   showPictures: boolean;
+  op?: "add" | "sub";
   offset?: number;
 }) {
   const hasComparisons = tasks.some((task) => task.kind === "comparison");
-  const hasAdditions = tasks.some((task) => task.kind === "addition");
+  const hasAdditions = tasks.some(
+    (task) => task.kind === "addition" || task.kind === "subtraction",
+  );
   const hasOrdering = tasks.some((task) => task.kind === "ordering");
+  const verb = op === "sub" ? "Subtrahera" : "Addera";
   const title = hasOrdering
     ? hasAdditions || hasComparisons
       ? "Bråkuppgifter"
       : "Sortera bråk"
     : hasComparisons
       ? hasAdditions
-        ? "Addera och jämför bråk"
+        ? `${verb} och jämför bråk`
         : "Jämför bråk"
-      : "Addera bråk";
+      : `${verb} bråk`;
   return (
     <div className="a4-page fraction-add-page">
       <SheetHeader
@@ -106,7 +122,9 @@ export function SheetFractionAddition({
               ? hasAdditions
                 ? "Bråk"
                 : "Jämförelse av bråk"
-              : "Addition av bråk"
+              : op === "sub"
+                ? "Subtraktion av bråk"
+                : "Addition av bråk"
         }
         score={`av ${tasks.length}`}
       />
@@ -117,13 +135,13 @@ export function SheetFractionAddition({
             : "Facit med förkortade svar."
           : hasOrdering
             ? hasComparisons || hasAdditions
-              ? "Addera, jämför eller sortera bråken enligt uppgiften."
+              ? `${verb}, jämför eller sortera bråken enligt uppgiften.`
               : "Sortera bråken från minst till störst."
             : hasComparisons
               ? hasAdditions
-                ? "Addera bråken eller skriv <, > eller = mellan dem."
+                ? `${verb} bråken eller skriv <, > eller = mellan dem.`
                 : "Skriv <, > eller = mellan bråken."
-              : "Addera bråken och skriv svaret."}
+              : `${verb} bråken och skriv svaret.`}
       </p>
       <div className="fraction-add-grid">
         {tasks.map((task, index) => {
@@ -161,22 +179,28 @@ export function SheetFractionAddition({
                       ) : task.kind === "ordering" ? (
                         <span>,</span>
                       ) : (
-                        <span>+</span>
+                        <span>{task.kind === "subtraction" ? "−" : "+"}</span>
                       ))}
                     <Term term={term} />
                   </Fragment>
                 ))}
-                {!answers && task.kind === "addition" && (
+                {!answers && (task.kind === "addition" || task.kind === "subtraction") && (
                   <>
                     <span>=</span>
                     <span className="fraction-add-answer-line" aria-label="Skriv svar" />
                   </>
                 )}
               </div>
-              {answers && task.kind === "addition" && (
+              {answers && (task.kind === "addition" || task.kind === "subtraction") && (
                 <div className="fraction-add-expression fraction-add-expression--answer">
                   <span>=</span>
-                  <Answer value={sumFractionTerms(task.terms)} />
+                  <Answer
+                    value={
+                      task.kind === "subtraction"
+                        ? subtractFractionTerms(task.terms)
+                        : sumFractionTerms(task.terms)
+                    }
+                  />
                 </div>
               )}
               {task.kind === "ordering" && (
@@ -225,7 +249,9 @@ export function SheetFractionAddition({
                   {values.map((value, termIndex) => (
                     <Fragment key={termIndex}>
                       {termIndex > 0 && (
-                        <span aria-hidden="true">{task.kind === "addition" ? "+" : ""}</span>
+                        <span aria-hidden="true">
+                          {task.kind === "addition" ? "+" : task.kind === "subtraction" ? "−" : ""}
+                        </span>
                       )}
                       <FractionPictures
                         value={value}

@@ -11,7 +11,7 @@ export type FractionTermKind = "fraction" | "whole" | "mixed";
 export type FractionTermDraft = { kind: FractionTermKind; whole: string; n: string; d: string };
 export type FractionTerm = { kind: FractionTermKind; whole: number; n: number; d: number };
 export type FractionLevel = 1 | 2 | 3 | 4 | 5;
-export type FractionTaskKind = "addition" | "comparison" | "ordering";
+export type FractionTaskKind = "addition" | "subtraction" | "comparison" | "ordering";
 export type FractionAdditionTask = {
   terms: FractionTerm[];
   graphic: FractionGraphic;
