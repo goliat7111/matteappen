@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Eye, EyeOff, Maximize, Minimize, Printer, RotateCcw } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ZoomControls } from "@/components/ZoomControls";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { Button } from "@/components/ui/button";
@@ -55,7 +55,15 @@ function SudokuPage() {
   const [perPage, setPerPage] = useState<PerPage>(1);
   const [puzzles, setPuzzles] = useState(() => makePuzzles(1, "medium", 32));
   const { mainProps, zoom, setZoom, zoomStep } = useSheetZoom();
+  const setZoomRef = mainProps.ref;
   const viewRef = useRef<HTMLDivElement>(null);
+  const setViewRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      viewRef.current = element;
+      setZoomRef(element);
+    },
+    [setZoomRef],
+  );
   const [fullscreen, setFullscreen] = useState(false);
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === viewRef.current);
@@ -189,10 +197,7 @@ function SudokuPage() {
             <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           </div>
           <div
-            ref={(el) => {
-              viewRef.current = el;
-              (mainProps.ref as { current: HTMLElement | null }).current = el;
-            }}
+            ref={setViewRef}
             className={`print-area mt-4 flex justify-center overflow-auto${fullscreen ? " items-center bg-muted p-4" : ""}`}
             style={{
               ...mainProps.style,

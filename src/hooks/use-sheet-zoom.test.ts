@@ -17,4 +17,11 @@ describe("calculateSheetFit", () => {
 
     expect(fit).toBeCloseTo(0.7);
   });
+
+  it("uses the viewport height when the preview is below the fold", () => {
+    const pageHeight = (297 * 96) / 25.4;
+    const fit = calculateSheetFit(1000, 800, 1200, false);
+
+    expect(fit).toBeCloseTo((800 - 32) / pageHeight);
+  });
 });

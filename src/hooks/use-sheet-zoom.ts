@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 export function calculateSheetFit(
   width: number,
@@ -8,7 +8,8 @@ export function calculateSheetFit(
 ) {
   const pageWidth = landscape ? 297 : 210;
   const pageHeight = landscape ? 210 : 297;
-  const availableHeight = Math.max(1, viewportHeight - Math.max(0, contentTop) - 32);
+  const top = contentTop > viewportHeight / 2 ? 0 : Math.max(0, contentTop);
+  const availableHeight = Math.max(1, viewportHeight - top - 32);
   return Math.max(
     0.01,
     Math.min(1, width / ((pageWidth * 96) / 25.4), availableHeight / ((pageHeight * 96) / 25.4)),
@@ -18,13 +19,13 @@ export function calculateSheetFit(
 /** Skalning av arbetsbladen på skärmen: --fit anpassar efter både sidans bredd och fönstrets höjd,
  *  --zoom är användarens manuella zoom. Påverkar aldrig utskrift eller PDF. */
 export function useSheetZoom() {
-  const mainRef = useRef<HTMLElement>(null);
+  const [main, setMain] = useState<HTMLElement | null>(null);
   const [fit, setFit] = useState(1);
   const [zoom, setZoom] = useState(1);
   const zoomStep = (dir: number) =>
     setZoom((z) => Math.min(3, Math.max(0.5, Math.round((z + dir * 0.25) * 100) / 100)));
   useEffect(() => {
-    const el = mainRef.current;
+    const el = main;
     if (!el) return;
     const updateFit = () => {
       const rect = el.getBoundingClientRect();
@@ -53,16 +54,16 @@ export function useSheetZoom() {
       window.removeEventListener("resize", updateFit);
       window.visualViewport?.removeEventListener("resize", updateFit);
     };
-  }, []);
+  }, [main]);
   const mainProps = {
-    ref: mainRef,
+    ref: setMain,
     style: { "--fit": fit, "--zoom": zoom } as CSSProperties,
   };
   const changeZoom = (value: number) => {
     setZoom(value);
     if (value === 1)
       requestAnimationFrame(() => {
-        const page = mainRef.current?.querySelector(".a4-page");
+        const page = main?.querySelector(".a4-page");
         if (!page) return;
         const rect = page.getBoundingClientRect();
         if (rect.top < 0 || rect.bottom > window.innerHeight)
