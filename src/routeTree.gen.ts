@@ -28,6 +28,7 @@ import { Route as OrdgommaRouteImport } from './routes/ordgomma'
 import { Route as ParaIhopRouteImport } from './routes/para-ihop'
 import { Route as PlingPlongRouteImport } from './routes/pling-plong'
 import { Route as ProduktjaktenRouteImport } from './routes/produktjakten'
+import { Route as RitaOchGissaRouteImport } from './routes/rita-och-gissa'
 import { Route as SankaSkeppRouteImport } from './routes/sanka-skepp'
 import { Route as SannolikhetRouteImport } from './routes/sannolikhet'
 import { Route as StangLadanRouteImport } from './routes/stang-ladan'
@@ -131,6 +132,11 @@ const ProduktjaktenRoute = ProduktjaktenRouteImport.update({
   path: '/produktjakten',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RitaOchGissaRoute = RitaOchGissaRouteImport.update({
+  id: '/rita-och-gissa',
+  path: '/rita-och-gissa',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SankaSkeppRoute = SankaSkeppRouteImport.update({
   id: '/sanka-skepp',
   path: '/sanka-skepp',
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/para-ihop': typeof ParaIhopRoute
   '/pling-plong': typeof PlingPlongRoute
   '/produktjakten': typeof ProduktjaktenRoute
+  '/rita-och-gissa': typeof RitaOchGissaRoute
   '/sanka-skepp': typeof SankaSkeppRoute
   '/sannolikhet': typeof SannolikhetRoute
   '/stang-ladan': typeof StangLadanRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/para-ihop': typeof ParaIhopRoute
   '/pling-plong': typeof PlingPlongRoute
   '/produktjakten': typeof ProduktjaktenRoute
+  '/rita-och-gissa': typeof RitaOchGissaRoute
   '/sanka-skepp': typeof SankaSkeppRoute
   '/sannolikhet': typeof SannolikhetRoute
   '/stang-ladan': typeof StangLadanRoute
@@ -244,6 +252,7 @@ export interface FileRoutesById {
   '/para-ihop': typeof ParaIhopRoute
   '/pling-plong': typeof PlingPlongRoute
   '/produktjakten': typeof ProduktjaktenRoute
+  '/rita-och-gissa': typeof RitaOchGissaRoute
   '/sanka-skepp': typeof SankaSkeppRoute
   '/sannolikhet': typeof SannolikhetRoute
   '/stang-ladan': typeof StangLadanRoute
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/para-ihop'
     | '/pling-plong'
     | '/produktjakten'
+    | '/rita-och-gissa'
     | '/sanka-skepp'
     | '/sannolikhet'
     | '/stang-ladan'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/para-ihop'
     | '/pling-plong'
     | '/produktjakten'
+    | '/rita-och-gissa'
     | '/sanka-skepp'
     | '/sannolikhet'
     | '/stang-ladan'
@@ -330,6 +341,7 @@ export interface FileRouteTypes {
     | '/para-ihop'
     | '/pling-plong'
     | '/produktjakten'
+    | '/rita-och-gissa'
     | '/sanka-skepp'
     | '/sannolikhet'
     | '/stang-ladan'
@@ -359,6 +371,7 @@ export interface RootRouteChildren {
   ParaIhopRoute: typeof ParaIhopRoute
   PlingPlongRoute: typeof PlingPlongRoute
   ProduktjaktenRoute: typeof ProduktjaktenRoute
+  RitaOchGissaRoute: typeof RitaOchGissaRoute
   SankaSkeppRoute: typeof SankaSkeppRoute
   SannolikhetRoute: typeof SannolikhetRoute
   StangLadanRoute: typeof StangLadanRoute
@@ -503,6 +516,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProduktjaktenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rita-och-gissa': {
+      id: '/rita-och-gissa'
+      path: '/rita-och-gissa'
+      fullPath: '/rita-och-gissa'
+      preLoaderRoute: typeof RitaOchGissaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sanka-skepp': {
       id: '/sanka-skepp'
       path: '/sanka-skepp'
@@ -575,6 +595,7 @@ const rootRouteChildren: RootRouteChildren = {
   ParaIhopRoute: ParaIhopRoute,
   PlingPlongRoute: PlingPlongRoute,
   ProduktjaktenRoute: ProduktjaktenRoute,
+  RitaOchGissaRoute: RitaOchGissaRoute,
   SankaSkeppRoute: SankaSkeppRoute,
   SannolikhetRoute: SannolikhetRoute,
   StangLadanRoute: StangLadanRoute,

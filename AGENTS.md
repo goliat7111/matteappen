@@ -13,6 +13,8 @@
 
 # Tekniska beslut
 
+- Draw-and-guess uses a browser-safe round engine for clue progression and scoring; figure answers are judged by the clue giver, keeping play independent of the later card set.
+
 - Algebra race uses a shared expression list and movement engine for the live game and printable numbered track, so dice values, zero resets and finish rules stay consistent.
 
 - Uppställningsbladets kolumner räknas i `setupLayout()` och placeras explicit med `gridColumn`/`gridRow`; grid-auto placerar minnessiffror fel.
