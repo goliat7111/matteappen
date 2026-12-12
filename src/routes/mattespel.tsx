@@ -31,6 +31,10 @@ function GamesHome() {
         <GamePicker />
         <div className="space-y-3 text-sm text-muted-foreground">
           <p>
+            <strong className="text-foreground">Rita och gissa figuren:</strong> geometriska
+            ledtrådar, teckningar och gissningar – rätt efter första, andra eller tredje ledtråden ger 3, 2 eller 1 poäng.
+          </p>
+          <p>
             <strong className="text-foreground">Sänka skepp:</strong> spelplaner med koordinater och
             möjlighet att slumpa skeppen.
           </p>

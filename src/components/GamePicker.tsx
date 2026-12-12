@@ -1,8 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Anchor, Box, CircleHelp, Cog, Dice5, Dices, Flag, Grid2X2, Layers, Link2, PieChart, Search, Sparkles, Target, Trophy } from "lucide-react";
+import { Anchor, Box, CircleHelp, Cog, Dice5, Dices, Flag, Grid2X2, Layers, Link2, Pencil, PieChart, Search, Sparkles, Target, Trophy } from "lucide-react";
 
 export function GamePicker() {
   const games = [
+    {
+      id: "rita-och-gissa",
+      to: "/rita-och-gissa",
+      label: "Rita och gissa figuren",
+      icon: Pencil,
+      color: "bg-primary hover:bg-primary/90",
+    },
     {
       id: "battleship",
       to: "/sanka-skepp",

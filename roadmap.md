@@ -1,5 +1,10 @@
 # Roadmap
 
+## Pågår
+
+- [x] Rita och gissa figuren: tavelspel med rityta, tre ledtrådar, poängräkning och utskrivbart spelblad; provspelat och PDF kontrollerad på en A4
+- [ ] Figurkort skapas först efter att Magnus har granskat det färdiga spelet (väntar på Magnus)
+
 ## Klart
 
 - Blandade övningar: fyra räknesätt på ett A4-blad, fem svårighetsgrader och separat facit
