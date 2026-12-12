@@ -156,7 +156,7 @@ function FigureGuessPage() {
 function FigureGuessSheet() {
   return (
     <div className="a4-page flex h-[297mm] flex-col">
-      <SheetHeader title="Rita och gissa figuren" subtitle="Geometri · 2 spelare" score="/ 3" />
+      <SheetHeader title="Rita och gissa figuren" subtitle="Geometri · 2 spelare" score="/ 6" />
       <section className="my-[4mm] text-[11px] leading-snug text-sheet-ink game-sheet-instructions">
         <h3 className="mb-1 text-[14px] font-bold">Så här spelar ni</h3>
         <ol className="list-decimal space-y-0.5 pl-5">
