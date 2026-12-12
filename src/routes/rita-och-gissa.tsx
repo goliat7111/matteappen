@@ -125,6 +125,7 @@ function FigureGuessPage() {
           className={`print-area min-w-0 flex-1 flex-col items-center gap-6 overflow-auto ${view === "sheet" ? "flex" : "hidden"}`}
         >
           <FigureGuessSheet />
+          <ExtraClueSheet />
         </main>
       </div>
       {preview && (
@@ -191,6 +192,32 @@ function FigureGuessSheet() {
       <p className="mt-[4mm] text-[12px]">
         Den hemliga figuren: __________________________ &nbsp; Mina poäng: _______
       </p>
+    </div>
+  );
+}
+
+function ExtraClueSheet() {
+  return (
+    <div className="a4-page flex h-[297mm] flex-col">
+      <SheetHeader title="Rita och gissa figuren" subtitle="Extra ledtrådsrutor" score="" />
+      <div className="mt-[4mm] flex min-h-0 flex-1 flex-col gap-[3mm]">
+        {[1, 2, 3, 4].map((box) => (
+          <section
+            key={box}
+            data-extra-clue={box}
+            className="flex min-h-0 flex-1 flex-col border border-sheet-line p-[3mm]"
+          >
+            <h3 className="text-[13px] font-bold">Ledtråd: _______</h3>
+            <p className="mt-[2mm] text-[11px]">
+              Ledtråd: ___________________________________________________________
+            </p>
+            <div className="my-[2mm] min-h-0 flex-1 border border-sheet-grid" />
+            <p className="text-[11px]">
+              Min gissning: __________________________________ &nbsp; Rätt? &nbsp; Ja / Nej
+            </p>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }
