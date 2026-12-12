@@ -33,9 +33,10 @@ const SYMBOLS = [
 
 function point(index: number, denominator: number) {
   const angle = (2 * Math.PI * index) / denominator - Math.PI / 2;
+  // Trigonometrisk avrundning kan skilja sig mellan server och webbläsare.
   return {
-    x: CENTER + RADIUS * Math.cos(angle),
-    y: CENTER + RADIUS * Math.sin(angle),
+    x: Number((CENTER + RADIUS * Math.cos(angle)).toFixed(6)),
+    y: Number((CENTER + RADIUS * Math.sin(angle)).toFixed(6)),
   };
 }
 

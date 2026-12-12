@@ -1,9 +1,35 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fractionCirclePages } from "@/lib/fraction-circles";
 import { SheetFractionCircles } from "./SheetFractionCircles";
 
 describe("bråkcirklar", () => {
+  it("ger samma SVG-koordinater vid små skillnader mellan serverns och webbläsarens trigonometriska beräkningar", () => {
+    const render = () =>
+      renderToStaticMarkup(
+        <SheetFractionCircles
+          fractions={[
+            { n: 1, d: 11 },
+            { n: 1, d: 12 },
+          ]}
+          colors
+          shaded
+          showValues
+        />,
+      );
+    const expected = render();
+    const sin = Math.sin;
+    const cos = Math.cos;
+    const sinSpy = vi.spyOn(Math, "sin").mockImplementation((angle) => sin(angle) + 1e-14);
+    const cosSpy = vi.spyOn(Math, "cos").mockImplementation((angle) => cos(angle) - 1e-14);
+    try {
+      expect(render()).toBe(expected);
+    } finally {
+      sinSpy.mockRestore();
+      cosSpy.mockRestore();
+    }
+  });
+
   it.each([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])(
     "ritar %i lika stora delar runt samma radie",
     (denominator) => {

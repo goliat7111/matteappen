@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AddSubPage } from "@/components/AddSubPage";
 
 export const Route = createFileRoute("/addition")({
+  validateSearch: (search: Record<string, unknown>): { exercise?: "fractions" | undefined } => ({
+    exercise: search["exercise"] === "fractions" ? "fractions" : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Addition – Räknebladet" },
@@ -19,5 +22,19 @@ export const Route = createFileRoute("/addition")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <AddSubPage op="add" />,
+  component: AdditionPage,
 });
+
+function AdditionPage() {
+  const { exercise } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <AddSubPage
+      op="add"
+      initialExercise={exercise}
+      clearInitialExercise={() => {
+        if (exercise) void navigate({ to: "/addition", search: {}, replace: true });
+      }}
+    />
+  );
+}

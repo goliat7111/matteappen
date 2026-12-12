@@ -52,10 +52,18 @@ const QUICK_RANGES = [
 const btn = (on: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${on ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
 
-export function AddSubPage({ op }: { op: AddSubOp }) {
+export function AddSubPage({
+  op,
+  initialExercise,
+  clearInitialExercise,
+}: {
+  op: AddSubOp;
+  initialExercise: "fractions" | undefined;
+  clearInitialExercise: () => void;
+}) {
   const title = op === "add" ? "Addition" : "Subtraktion";
   const [exercise, setExercise] = useState<"friends" | "setup" | "speed" | "fractions" | null>(
-    null,
+    initialExercise ?? null,
   );
   const [fractionDrafts, setFractionDrafts] = useState<FractionAdditionDraft[]>([]);
   const [fractionInitialized, setFractionInitialized] = useState(false);
@@ -67,6 +75,17 @@ export function AddSubPage({ op }: { op: AddSubOp }) {
   const [fractionSubChallenges, setFractionSubChallenges] = useState<
     FractionSubtractionChallenge[]
   >(["sub-same"]);
+  useEffect(() => setExercise(initialExercise ?? null), [initialExercise]);
+  useEffect(() => {
+    if (exercise === "fractions" && !fractionInitialized) {
+      setFractionDrafts(
+        op === "add"
+          ? generateFractionAddition(fractionChallenges, fractionCount)
+          : generateFractionSubtraction(fractionSubChallenges, fractionCount),
+      );
+      setFractionInitialized(true);
+    }
+  }, [exercise, fractionInitialized, op, fractionChallenges, fractionSubChallenges, fractionCount]);
   const [speedSheet, setSpeedSheet] = useState(false);
   const [quickRange, setQuickRange] = useState<readonly [number, number] | null>(null);
   const [tenSubFriends, setTenSubFriends] = useState(false);
@@ -286,6 +305,9 @@ export function AddSubPage({ op }: { op: AddSubOp }) {
   }
 
   if (exercise === "fractions") {
+    if (!fractionInitialized) {
+      return <p className="p-6 text-sm text-muted-foreground">Skapar bråkuppgifter…</p>;
+    }
     const shared = {
       drafts: fractionDrafts,
       setDrafts: setFractionDrafts,
@@ -297,7 +319,10 @@ export function AddSubPage({ op }: { op: AddSubOp }) {
       setCount: setFractionCount,
       content: fractionContent,
       setContent: setFractionContent,
-      onBack: () => setExercise(null),
+      onBack: () => {
+        setExercise(null);
+        clearInitialExercise();
+      },
     };
     return op === "add" ? (
       <FractionAdditionPage

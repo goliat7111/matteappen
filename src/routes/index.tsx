@@ -8,19 +8,19 @@ import {
   Divide,
   Grid2X2,
   Shuffle,
-  BookOpenText,
   Boxes,
   Gamepad2,
+  PieChart,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Räknebladet – välj räknesätt" },
+      { title: "Räknebladet – välj område" },
       {
         name: "description",
         content:
-          "Generera och skriv ut anpassade arbetsblad och diagnoser i matematik på A4, med facit. Välj räknesätt och kom igång.",
+          "Generera och skriv ut anpassade arbetsblad och diagnoser i matematik på A4, med facit. Välj område och kom igång.",
       },
       { property: "og:title", content: "Räknebladet – arbetsblad i matematik" },
       {
@@ -68,10 +68,10 @@ function StartPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10">
-        <h2 className="font-display text-3xl font-semibold text-foreground">Välj räknesätt</h2>
+        <h2 className="font-display text-3xl font-semibold text-foreground">Välj område</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Här skapar du egna övningar och diagnoser som du skriver ut på A4 – med eller utan facit.
-          Välj räknesätt så ställer du in uppgifterna precis som du vill ha dem.
+          Välj område så ställer du in uppgifterna precis som du vill ha dem.
         </p>
 
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -90,11 +90,26 @@ function StartPage() {
               </div>
             </Link>
           ))}
+          <Link
+            to="/brak"
+            className="group rounded-xl border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-md sm:col-span-2"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <PieChart className="h-5 w-5" />
+              </span>
+              <div>
+                <h3 className="font-display text-xl font-semibold text-foreground">Bråk</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Övningar, bildstöd, mallar och spel
+                </p>
+              </div>
+              <ArrowRight className="ml-auto h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+            </div>
+          </Link>
         </div>
         <div className="mt-10 border-t border-border pt-8">
-          <h2 className="font-display text-2xl font-semibold text-foreground">
-            Mattespel, mallar och blandade övningar
-          </h2>
+          <h2 className="font-display text-2xl font-semibold text-foreground">Fler resurser</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <Link
               to="/blandade-mallar"

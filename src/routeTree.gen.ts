@@ -14,6 +14,7 @@ import { Route as AdditionRouteImport } from './routes/addition'
 import { Route as AlgebrakapplopningRouteImport } from './routes/algebrakapplopning'
 import { Route as BlandadeMallarRouteImport } from './routes/blandade-mallar'
 import { Route as BlockmodellenRouteImport } from './routes/blockmodellen'
+import { Route as BrakRouteImport } from './routes/brak'
 import { Route as DivisionRouteImport } from './routes/division'
 import { Route as ForstTill21RouteImport } from './routes/forst-till-21'
 import { Route as FunktionsmaskinenRouteImport } from './routes/funktionsmaskinen'
@@ -60,6 +61,11 @@ const BlandadeMallarRoute = BlandadeMallarRouteImport.update({
 const BlockmodellenRoute = BlockmodellenRouteImport.update({
   id: '/blockmodellen',
   path: '/blockmodellen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrakRoute = BrakRouteImport.update({
+  id: '/brak',
+  path: '/brak',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DivisionRoute = DivisionRouteImport.update({
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/algebrakapplopning': typeof AlgebrakapplopningRoute
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
+  '/brak': typeof BrakRoute
   '/division': typeof DivisionRoute
   '/forst-till-21': typeof ForstTill21Route
   '/funktionsmaskinen': typeof FunktionsmaskinenRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/algebrakapplopning': typeof AlgebrakapplopningRoute
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
+  '/brak': typeof BrakRoute
   '/division': typeof DivisionRoute
   '/forst-till-21': typeof ForstTill21Route
   '/funktionsmaskinen': typeof FunktionsmaskinenRoute
@@ -238,6 +246,7 @@ export interface FileRoutesById {
   '/algebrakapplopning': typeof AlgebrakapplopningRoute
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
+  '/brak': typeof BrakRoute
   '/division': typeof DivisionRoute
   '/forst-till-21': typeof ForstTill21Route
   '/funktionsmaskinen': typeof FunktionsmaskinenRoute
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/algebrakapplopning'
     | '/blandade-mallar'
     | '/blockmodellen'
+    | '/brak'
     | '/division'
     | '/forst-till-21'
     | '/funktionsmaskinen'
@@ -298,6 +308,7 @@ export interface FileRouteTypes {
     | '/algebrakapplopning'
     | '/blandade-mallar'
     | '/blockmodellen'
+    | '/brak'
     | '/division'
     | '/forst-till-21'
     | '/funktionsmaskinen'
@@ -327,6 +338,7 @@ export interface FileRouteTypes {
     | '/algebrakapplopning'
     | '/blandade-mallar'
     | '/blockmodellen'
+    | '/brak'
     | '/division'
     | '/forst-till-21'
     | '/funktionsmaskinen'
@@ -357,6 +369,7 @@ export interface RootRouteChildren {
   AlgebrakapplopningRoute: typeof AlgebrakapplopningRoute
   BlandadeMallarRoute: typeof BlandadeMallarRoute
   BlockmodellenRoute: typeof BlockmodellenRoute
+  BrakRoute: typeof BrakRoute
   DivisionRoute: typeof DivisionRoute
   ForstTill21Route: typeof ForstTill21Route
   FunktionsmaskinenRoute: typeof FunktionsmaskinenRoute
@@ -416,6 +429,13 @@ declare module '@tanstack/react-router' {
       path: '/blockmodellen'
       fullPath: '/blockmodellen'
       preLoaderRoute: typeof BlockmodellenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brak': {
+      id: '/brak'
+      path: '/brak'
+      fullPath: '/brak'
+      preLoaderRoute: typeof BrakRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/division': {
@@ -581,6 +601,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlgebrakapplopningRoute: AlgebrakapplopningRoute,
   BlandadeMallarRoute: BlandadeMallarRoute,
   BlockmodellenRoute: BlockmodellenRoute,
+  BrakRoute: BrakRoute,
   DivisionRoute: DivisionRoute,
   ForstTill21Route: ForstTill21Route,
   FunktionsmaskinenRoute: FunktionsmaskinenRoute,

@@ -22,17 +22,13 @@ import {
   SheetFractionDecimals,
 } from "@/components/SheetFractionDecimals";
 
-type Template =
-  | "hundred"
-  | "sum10"
-  | "sum20"
-  | "talkamrater"
+type FractionTemplate =
   | "fraction-wall"
   | "fraction-decimals"
   | "fraction-circles"
   | "fraction-rectangles"
-  | "fraction-symbols"
-  | "hafte";
+  | "fraction-symbols";
+type Template = "hundred" | "sum10" | "sum20" | "talkamrater" | FractionTemplate | "hafte";
 const TEMPLATES: { id: Template; label: string; description: string }[] = [
   {
     id: "hundred",
@@ -82,6 +78,18 @@ const unitFractionCircles = () =>
   Array.from({ length: MAX_CIRCLE_DENOMINATOR }, (_, i) => ({ n: 1, d: i + 1 }));
 
 export const Route = createFileRoute("/mallar")({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { template?: FractionTemplate | undefined } => {
+    const template = search["template"];
+    return template === "fraction-wall" ||
+      template === "fraction-decimals" ||
+      template === "fraction-circles" ||
+      template === "fraction-rectangles" ||
+      template === "fraction-symbols"
+      ? { template }
+      : { template: undefined };
+  },
   head: () => ({
     meta: [
       { title: "Utskrivbara mallar – Räknebladet" },
@@ -100,18 +108,51 @@ export const Route = createFileRoute("/mallar")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: MallarPage,
+  component: MallarRoutePage,
 });
 
-function MallarPage() {
-  const [template, setTemplate] = useState<Template | null>(null);
+function MallarRoutePage() {
+  const { template } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <MallarPage
+      initialTemplate={template}
+      clearInitialTemplate={() => {
+        if (template) void navigate({ to: "/mallar", search: {}, replace: true });
+      }}
+    />
+  );
+}
+
+function MallarPage({
+  initialTemplate,
+  clearInitialTemplate,
+}: {
+  initialTemplate: FractionTemplate | undefined;
+  clearInitialTemplate: () => void;
+}) {
+  const [template, setTemplate] = useState<Template | null>(initialTemplate ?? null);
   const isFractionShape =
     template === "fraction-circles" ||
     template === "fraction-rectangles" ||
     template === "fraction-symbols";
   const isRectangle = template === "fraction-rectangles";
   const isSymbols = template === "fraction-symbols";
-  const [fractionShapes, setFractionShapes] = useState(false);
+  const [fractionShapes, setFractionShapes] = useState(
+    initialTemplate === "fraction-circles" ||
+      initialTemplate === "fraction-rectangles" ||
+      initialTemplate === "fraction-symbols",
+  );
+  useEffect(() => {
+    setTemplate(initialTemplate ?? null);
+    if (initialTemplate) {
+      setFractionShapes(
+        initialTemplate === "fraction-circles" ||
+          initialTemplate === "fraction-rectangles" ||
+          initialTemplate === "fraction-symbols",
+      );
+    }
+  }, [initialTemplate]);
   const [bkPart, setBkPart] = useState<"hafte" | "instruktion">("hafte");
   const [count, setCount] = useState<GridCount>(4);
   const [showProducts, setShowProducts] = useState(true);
@@ -319,7 +360,10 @@ function MallarPage() {
                 type="button"
                 variant="ghost"
                 className="h-auto justify-start px-0 text-muted-foreground"
-                onClick={() => setTemplate(null)}
+                onClick={() => {
+                  setTemplate(null);
+                  clearInitialTemplate();
+                }}
               >
                 <ArrowLeft className="h-4 w-4" />{" "}
                 {isFractionShape ? "Bråkrepresentationer" : "Alla mallar"}
