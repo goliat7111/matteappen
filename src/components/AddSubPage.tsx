@@ -26,6 +26,12 @@ import { addSubHundredTask } from "./addSubHundredTask";
 import { ZoomControls } from "@/components/ZoomControls";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { SetupStyleToggle } from "@/components/SetupStyleToggle";
+import { FractionAdditionPage } from "@/components/FractionAdditionPage";
+import {
+  generateFractionAddition,
+  type FractionChallenge,
+  type FractionAdditionDraft,
+} from "@/lib/fraction-addition";
 
 const SETUP_COUNT = 12;
 const TEN_ADD_FRIEND_COUNT = 80;
@@ -42,6 +48,16 @@ const btn = (on: boolean) =>
 
 export function AddSubPage({ op }: { op: AddSubOp }) {
   const title = op === "add" ? "Addition" : "Subtraktion";
+  const [exercise, setExercise] = useState<"friends" | "setup" | "speed" | "fractions" | null>(
+    null,
+  );
+  const [fractionDrafts, setFractionDrafts] = useState<FractionAdditionDraft[]>([]);
+  const [fractionInitialized, setFractionInitialized] = useState(false);
+  const [fractionColors, setFractionColors] = useState(true);
+  const [fractionPictures, setFractionPictures] = useState(true);
+  const [fractionContent, setFractionContent] = useState<PrintContent>("sheet");
+  const [fractionCount, setFractionCount] = useState(12);
+  const [fractionChallenges, setFractionChallenges] = useState<FractionChallenge[]>(["same-under"]);
   const [speedSheet, setSpeedSheet] = useState(false);
   const [quickRange, setQuickRange] = useState<readonly [number, number] | null>(null);
   const [tenSubFriends, setTenSubFriends] = useState(false);
@@ -129,6 +145,28 @@ export function AddSubPage({ op }: { op: AddSubOp }) {
   );
 
   const generate = () => setTasks(createTasks());
+  const selectExercise = (exercise: "friends" | "setup" | "speed") => {
+    const alreadySelected =
+      (exercise === "friends" && addFriends) ||
+      (exercise === "speed" && speedSheet && !addFriends) ||
+      (exercise === "setup" && !speedSheet);
+    if (!alreadySelected) {
+      if (exercise === "friends" && op === "sub") {
+        setFriendTerms(2);
+        setFriendCount((previous) =>
+          subFriendCounts().reduce((closest, option) =>
+            Math.abs(option - previous) < Math.abs(closest - previous) ? option : closest,
+          ),
+        );
+      }
+      setQuickRange(exercise === "speed" ? QUICK_RANGES[1] : null);
+      setTenSubFriends(false);
+      setTenAddFriends(false);
+      setAddFriends(exercise === "friends");
+      setSpeedSheet(exercise !== "setup");
+    }
+    setExercise(exercise);
+  };
   const closePreview = () => {
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
     previewUrl.current = null;
@@ -163,6 +201,99 @@ export function AddSubPage({ op }: { op: AddSubOp }) {
   const sel = "mt-1 block w-auto rounded-md border border-input bg-background px-2 py-1.5 text-sm";
   const hundredTasks = tasks.map((task) => addSubHundredTask(task, op));
 
+  if (exercise === null) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="no-print border-b border-border bg-card">
+          <div className="mx-auto max-w-6xl px-6 py-4">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" /> Alla räknesätt
+            </Link>
+            <h1 className="font-display text-2xl font-semibold">{title}</h1>
+            <p className="text-sm text-muted-foreground">
+              Välj en {op === "add" ? "additionsövning" : "subtraktionsövning"} för att komma igång.
+            </p>
+          </div>
+        </header>
+        <section
+          className="no-print mx-auto max-w-6xl px-6 py-6"
+          aria-label={`Välj en ${op === "add" ? "additionsövning" : "subtraktionsövning"}`}
+        >
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(
+              [
+                ["friends", "Talkamrater", `Öva ${title.toLowerCase()} med talkamrater.`],
+                [
+                  "setup",
+                  "Uppställning",
+                  `Skapa ${title.toLowerCase()}suppgifter med uppställning.`,
+                ],
+                [
+                  "speed",
+                  "100 tal (6 min)",
+                  `Öva ${title.toLowerCase()} med 100 tal på sex minuter.`,
+                ],
+              ] as const
+            ).map(([exercise, label, description]) => (
+              <button
+                key={exercise}
+                type="button"
+                className="flex min-h-32 flex-col items-start gap-2 rounded-xl border border-border bg-card p-5 text-left shadow-sm transition-colors hover:border-primary hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => selectExercise(exercise)}
+              >
+                <span className="font-display text-lg font-semibold text-foreground">{label}</span>
+                <span className="text-sm text-muted-foreground">{description}</span>
+              </button>
+            ))}
+            {op === "add" && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!fractionInitialized) {
+                    setFractionDrafts(generateFractionAddition(fractionChallenges, fractionCount));
+                    setFractionInitialized(true);
+                  }
+                  setExercise("fractions");
+                }}
+                className="flex min-h-32 flex-col items-start gap-2 rounded-xl border border-border bg-card p-5 text-left shadow-sm transition-colors hover:border-primary hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="font-display text-lg font-semibold text-foreground">
+                  Addera bråk
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  Egna eller slumpade bråk med valfria bilder.
+                </span>
+              </button>
+            )}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  if (exercise === "fractions") {
+    return (
+      <FractionAdditionPage
+        drafts={fractionDrafts}
+        setDrafts={setFractionDrafts}
+        colors={fractionColors}
+        setColors={setFractionColors}
+        showPictures={fractionPictures}
+        setShowPictures={setFractionPictures}
+        count={fractionCount}
+        setCount={setFractionCount}
+        challenges={fractionChallenges}
+        setChallenges={setFractionChallenges}
+        content={fractionContent}
+        setContent={setFractionContent}
+        onBack={() => setExercise(null)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
@@ -187,61 +318,14 @@ export function AddSubPage({ op }: { op: AddSubOp }) {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-6 lg:w-72">
           <h2 className="font-display text-lg font-semibold">Inställningar</h2>
-          <div className="space-y-2">
-            <button
-              type="button"
-              className={btn(addFriends)}
-              aria-pressed={addFriends}
-              onClick={() => {
-                if (op === "sub") {
-                  setFriendTerms(2);
-                  setFriendCount((previous) =>
-                    subFriendCounts().reduce((closest, option) =>
-                      Math.abs(option - previous) < Math.abs(closest - previous) ? option : closest,
-                    ),
-                  );
-                }
-                setQuickRange(null);
-                setTenSubFriends(false);
-                setTenAddFriends(false);
-                setAddFriends(true);
-                setSpeedSheet(true);
-              }}
-            >
-              Talkamrater
-            </button>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className={btn(!speedSheet && !quickRange)}
-                aria-pressed={!speedSheet && !quickRange}
-                onClick={() => {
-                  setQuickRange(null);
-                  setTenSubFriends(false);
-                  setTenAddFriends(false);
-                  setAddFriends(false);
-                  setSpeedSheet(false);
-                }}
-              >
-                Uppställning
-              </button>
-              <button
-                type="button"
-                className={btn(speedSheet && !addFriends)}
-                aria-pressed={speedSheet && !addFriends}
-                onClick={() => {
-                  if (speedSheet && !addFriends) return;
-                  setQuickRange(QUICK_RANGES[1]);
-                  setTenSubFriends(false);
-                  setTenAddFriends(false);
-                  setAddFriends(false);
-                  setSpeedSheet(true);
-                }}
-              >
-                100 tal (6 min)
-              </button>
-            </div>
-          </div>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            onClick={() => setExercise(null)}
+          >
+            <ArrowLeft className="h-4 w-4" /> Alla{" "}
+            {op === "add" ? "additionsövningar" : "subtraktionsövningar"}
+          </button>
           {speedSheet && !addFriends && (
             <fieldset>
               <legend className="mb-2 text-sm font-medium">Talområde</legend>

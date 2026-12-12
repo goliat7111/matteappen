@@ -39,7 +39,7 @@ function point(index: number, denominator: number) {
   };
 }
 
-function FractionCircle({
+export function FractionCircle({
   value,
   colors,
   shaded,
@@ -48,7 +48,7 @@ function FractionCircle({
   colors: boolean;
   shaded: boolean;
 }) {
-  const fill = colors ? COLORS[value.d - 1] : "#aaa";
+  const fill = colors ? COLORS[(value.d - 1) % COLORS.length] : "#aaa";
   return (
     <div className="fraction-circle-item">
       <svg
@@ -95,7 +95,7 @@ function FractionCircle({
   );
 }
 
-function FractionRectangle({
+export function FractionRectangle({
   value,
   colors,
   shaded,
@@ -104,7 +104,7 @@ function FractionRectangle({
   colors: boolean;
   shaded: boolean;
 }) {
-  const fill = colors ? COLORS[value.d - 1] : "#aaa";
+  const fill = colors ? COLORS[(value.d - 1) % COLORS.length] : "#aaa";
   return (
     <div className="fraction-circle-item">
       <svg
@@ -174,7 +174,13 @@ function FractionSymbols({
   );
 }
 
-function FractionValue({ numerator, denominator }: { numerator: number; denominator: number }) {
+export function FractionValue({
+  numerator,
+  denominator,
+}: {
+  numerator: number;
+  denominator: number;
+}) {
   return (
     <span className="fraction-wall-value" role="img" aria-label={`${numerator}/${denominator}`}>
       <span aria-hidden="true">{numerator}</span>

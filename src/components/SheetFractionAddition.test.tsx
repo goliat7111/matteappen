@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { parseFractionAddition, type FractionAdditionDraft } from "@/lib/fraction-addition";
+import { SheetFractionAddition } from "./SheetFractionAddition";
+
+const draft: FractionAdditionDraft = {
+  terms: [
+    { kind: "mixed", whole: "2", n: "1", d: "3" },
+    { kind: "fraction", whole: "0", n: "1", d: "4" },
+    { kind: "fraction", whole: "0", n: "1", d: "6" },
+  ],
+  graphic: "rectangle",
+  level: null,
+  kind: "addition",
+};
+
+describe("bråkadditionsblad", () => {
+  it("visar tre termer, förkortat svar och blandad form i facit", () => {
+    const markup = renderToStaticMarkup(
+      <SheetFractionAddition
+        tasks={[parseFractionAddition(draft)!]}
+        answers
+        colors
+        showPictures
+        offset={12}
+      />,
+    );
+    expect(markup).toContain('aria-label="Uppgift 13"');
+    expect(markup).toContain('aria-label="11/4"');
+    expect(markup).toContain('aria-label="3/4"');
+    expect(markup.match(/class="fraction-rectangle-svg"/g)).toHaveLength(5);
+  });
+
+  it.each([false, true])(
+    "döljer valda bilder utan att ändra uppgifterna (facit: %s)",
+    (answers) => {
+      const task = parseFractionAddition(draft)!;
+      const hidden = renderToStaticMarkup(
+        <SheetFractionAddition tasks={[task]} answers={answers} colors showPictures={false} />,
+      );
+
+      const shown = renderToStaticMarkup(
+        <SheetFractionAddition tasks={[task]} answers={answers} colors showPictures />,
+      );
+      expect(hidden).not.toContain("fraction-add-graphics");
+      expect(hidden).toContain('aria-label="1/3"');
+      expect(shown.match(/class="fraction-rectangle-svg"/g)).toHaveLength(5);
+      if (answers) expect(hidden).toContain('aria-label="11/4"');
+    },
+  );
+
+  it.each([false, true])("visar aldrig bildstöd för nivå 5 (facit: %s)", (answers) => {
+    const task = parseFractionAddition({ ...draft, level: 5 })!;
+    const markup = renderToStaticMarkup(
+      <SheetFractionAddition tasks={[task]} answers={answers} colors showPictures />,
+    );
+    expect(markup).not.toContain("fraction-add-graphics");
+    expect(markup).toContain('aria-label="1/3"');
+  });
+
+  it.each([false, true])(
+    "visar standardrektanglar och behåller valda cirklar (facit: %s)",
+    (answers) => {
+      const tasks = [
+        parseFractionAddition({ ...draft, graphic: "none" })!,
+        parseFractionAddition({ ...draft, graphic: "rectangle" })!,
+        parseFractionAddition({ ...draft, graphic: "circle" })!,
+        parseFractionAddition({ ...draft, level: 5 })!,
+      ];
+      const shown = renderToStaticMarkup(
+        <SheetFractionAddition tasks={tasks} answers={answers} colors showPictures />,
+      );
+      const hidden = renderToStaticMarkup(
+        <SheetFractionAddition tasks={tasks} answers={answers} colors showPictures={false} />,
+      );
+      expect(shown.match(/class="fraction-rectangle-svg"/g)).toHaveLength(10);
+      expect(shown.match(/class="fraction-circle-svg"/g)).toHaveLength(5);
+      expect(hidden).not.toContain("fraction-add-graphics");
+    },
+  );
+
+  it.each([
+    ["1", "3", "2", "3", "&lt;"],
+    ["2", "3", "1", "3", "&gt;"],
+    ["1", "2", "2", "4", "="],
+  ])("ritar jämförelse och facit för %s/%s och %s/%s", (an, ad, bn, bd, symbol) => {
+    const term = (n: string, d: string) => ({ kind: "fraction" as const, whole: "0", n, d });
+    const comparison = parseFractionAddition({
+      terms: [term(an, ad), term(bn, bd)],
+      graphic: "circle",
+      level: 1,
+      kind: "comparison",
+    })!;
+    const sheet = renderToStaticMarkup(
+      <SheetFractionAddition tasks={[comparison]} answers={false} colors showPictures />,
+    );
+    const key = renderToStaticMarkup(
+      <SheetFractionAddition tasks={[comparison]} answers colors showPictures />,
+    );
+    expect(sheet).toContain("Skriv jämförelsetecken");
+    expect(sheet).not.toContain("Skriv svar");
+    expect(key).toContain(`aria-label="Jämförelsens svar">${symbol}</span>`);
+    expect(sheet).not.toContain(">+</span>");
+    expect(key).not.toContain("fraction-add-expression--answer");
+  });
+
+  it("visar sorteringsrutor och ett sorterat facit, även vid lika värden", () => {
+    const term = (n: string, d: string) => ({ kind: "fraction" as const, whole: "0", n, d });
+    const task = parseFractionAddition({
+      terms: [term("2", "4"), term("1", "3"), term("1", "2")],
+      graphic: "rectangle",
+      level: 5,
+      kind: "ordering",
+    })!;
+    const sheet = renderToStaticMarkup(
+      <SheetFractionAddition tasks={[task]} answers={false} colors showPictures />,
+    );
+    const key = renderToStaticMarkup(
+      <SheetFractionAddition tasks={[task]} answers colors showPictures />,
+    );
+    expect(sheet).toContain("Sortera från minst till störst");
+    expect(sheet.match(/aria-label="Skriv bråk \d"/g)).toHaveLength(3);
+    expect(sheet).not.toContain("fraction-add-graphics");
+    const answer = key.split("fraction-add-expression--answer")[1]!;
+    expect(answer.indexOf('aria-label="1/3"')).toBeLessThan(answer.indexOf('aria-label="2/4"'));
+    expect(answer.indexOf('aria-label="2/4"')).toBeLessThan(answer.indexOf('aria-label="1/2"'));
+    expect(answer).toContain("&lt;");
+    expect(answer).toContain("=");
+  });
+});

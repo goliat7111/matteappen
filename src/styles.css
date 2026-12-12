@@ -478,6 +478,106 @@ body {
   width: 50mm;
   height: 30mm;
 }
+.fraction-add-page {
+  display: flex;
+  flex-direction: column;
+  height: 297mm;
+}
+.fraction-add-instruction {
+  margin: 3mm 0 0;
+  font-size: 10pt;
+}
+.fraction-add-ordering-label {
+  margin-top: 1mm;
+  text-align: center;
+  font-size: 8pt;
+}
+.fraction-add-grid {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  margin-top: 3mm;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 2mm;
+}
+.fraction-add-task {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 3mm 1mm;
+  border: 0.3mm solid #bbb;
+}
+.fraction-add-number {
+  position: absolute;
+  top: 1mm;
+  left: 1.5mm;
+  font-size: 9pt;
+}
+.fraction-add-expression {
+  display: flex;
+  min-height: 13mm;
+  align-items: center;
+  justify-content: center;
+  gap: 1mm;
+  font-size: 11pt;
+  font-weight: 600;
+  line-height: 1;
+}
+.fraction-add-expression .fraction-wall-value {
+  font-size: 11pt;
+}
+.fraction-add-expression .fraction-wall-bar {
+  margin-bottom: 0.25em;
+}
+.fraction-add-expression--three,
+.fraction-add-expression--three .fraction-wall-value {
+  font-size: 9pt;
+}
+.fraction-add-expression--answer {
+  min-height: 10mm;
+}
+.fraction-add-term {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5mm;
+}
+.fraction-add-answer-line {
+  width: 11mm;
+  border-bottom: 0.3mm solid #222;
+}
+.fraction-add-comparison {
+  display: inline-flex;
+  width: 7mm;
+  height: 7mm;
+  margin: 0 2mm;
+  align-items: center;
+  justify-content: center;
+}
+.fraction-add-comparison--blank {
+  border: 0.3mm solid #222;
+}
+.fraction-add-graphics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1mm;
+  margin-top: 2mm;
+}
+.fraction-add-pictures {
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  gap: 0.5mm;
+}
+.fraction-add-pictures .fraction-circle-item {
+  padding: 0;
+}
+.fraction-add-pictures .fraction-circle-svg,
+.fraction-add-pictures .fraction-rectangle-svg {
+  width: var(--fraction-picture-size);
+  height: var(--fraction-picture-size);
+}
 .fraction-wall-page {
   display: flex;
   flex-direction: column;
