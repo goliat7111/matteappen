@@ -2,7 +2,7 @@
 
 ## Pågår
 
-- [x] Rita och gissa figuren: tavelspel med rityta, tre ledtrådar, poängräkning och utskrivbart spelblad; provspelat och PDF kontrollerad på en A4
+- [x] Rita och gissa figuren: tavelspel med rityta, sex ledtrådar, poängräkning 6–1 och utskrivbart spelblad; provspelat och PDF på två A4-sidor
 - [ ] Figurkort skapas först efter att Magnus har granskat det färdiga spelet (väntar på Magnus)
 
 ## Klart

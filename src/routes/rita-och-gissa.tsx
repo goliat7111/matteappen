@@ -8,7 +8,7 @@ import { SheetHeader } from "@/components/SheetHeader";
 import { ZoomControls } from "@/components/ZoomControls";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
-import { FIGURE_RULES } from "@/lib/rita-och-gissa";
+import { cluePoints, FIGURE_RULES } from "@/lib/rita-och-gissa";
 
 export const Route = createFileRoute("/rita-och-gissa")({
   head: () => ({
@@ -17,13 +17,13 @@ export const Route = createFileRoute("/rita-och-gissa")({
       {
         name: "description",
         content:
-          "Ett geometrispel med tre ledtrådar, teckningar och poäng. Spela på smartboard eller skriv ut elevblad.",
+          "Ett geometrispel med sex ledtrådar, teckningar och poäng. Spela på smartboard eller skriv ut elevblad.",
       },
       { property: "og:title", content: "Rita och gissa figuren – Räknebladet" },
       {
         property: "og:description",
         content:
-          "Rita utifrån geometriska ledtrådar och gissa figuren. Rätt gissning ger 3, 2 eller 1 poäng.",
+          "Rita utifrån geometriska ledtrådar och gissa figuren. Rätt gissning ger 6, 5, 4, 3, 2 eller 1 poäng.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -177,7 +177,7 @@ function FigureGuessSheet() {
           >
             <div className="flex justify-between text-[13px] font-bold">
               <h3>Ledtråd {clue}</h3>
-              <span>{4 - clue} poäng vid rätt gissning</span>
+              <span>{cluePoints(clue)} poäng vid rätt gissning</span>
             </div>
             <p className="mt-[2mm] text-[11px]">
               Ledtråd: ___________________________________________________________
@@ -201,13 +201,18 @@ function ExtraClueSheet() {
     <div className="a4-page flex h-[297mm] flex-col">
       <SheetHeader title="Rita och gissa figuren" subtitle="Extra ledtrådsrutor" score="" />
       <div className="mt-[4mm] flex min-h-0 flex-1 flex-col gap-[3mm]">
-        {[1, 2, 3, 4].map((box) => (
+        {[4, 5, 6, null].map((clue, index) => (
           <section
-            key={box}
-            data-extra-clue={box}
+            key={index}
+            data-extra-clue={index + 1}
             className="flex min-h-0 flex-1 flex-col border border-sheet-line p-[3mm]"
           >
-            <h3 className="text-[13px] font-bold">Ledtråd: _______</h3>
+            <div className="flex justify-between text-[13px] font-bold">
+              <h3>{clue ? `Ledtråd ${clue}` : "Extra ritruta"}</h3>
+              {clue === 4 || clue === 5 || clue === 6 ? (
+                <span>{cluePoints(clue)} poäng vid rätt gissning</span>
+              ) : null}
+            </div>
             <p className="mt-[2mm] text-[11px]">
               Ledtråd: ___________________________________________________________
             </p>

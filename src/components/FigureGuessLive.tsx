@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Check, Eraser, Maximize, Minimize, Pencil, RotateCcw, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cluePoints, judgeFigure, type Clue, type FigureRound } from "@/lib/rita-och-gissa";
+import { CLUES, cluePoints, judgeFigure, type Clue, type FigureRound } from "@/lib/rita-och-gissa";
 
 type Stroke = { clue: Clue; points: string };
 export function FigureGuessLive() {
@@ -73,7 +73,8 @@ export function FigureGuessLive() {
       return;
     }
     if (round.clue > 1) {
-      const clue = round.clue === 3 ? 2 : 1;
+      const clue = CLUES[round.clue - 2];
+      if (!clue) return;
       setRound({ ...round, clue });
       setSelected(clue);
     }
@@ -145,7 +146,7 @@ export function FigureGuessLive() {
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Teckningar" className="flex flex-wrap gap-2">
-          {([1, 2, 3] as const).map((clue) => (
+          {CLUES.map((clue) => (
             <Button
               key={clue}
               variant={selected === clue ? "default" : "outline"}
@@ -243,7 +244,7 @@ export function FigureGuessLive() {
               onClick={() => judge(false)}
             >
               <X />
-              {round.clue === 3 ? "Ingen rätt gissning" : "Nästa ledtråd"}
+              {round.clue === 6 ? "Ingen rätt gissning" : "Nästa ledtråd"}
             </Button>
           </>
         ) : (
