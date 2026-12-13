@@ -2,6 +2,8 @@
 
 ## Pågår
 
+- [x] Mattespel: rullistor överst till höger för kategorier och alla spel i ordningen siffror först, A–Ö; kategorihopp, spellänkar och mobilvy kontrollerade
+
 - [x] Mattespel: sex kategorier, korta spelbeskrivningar och märkning för tavla/utskrift; översikt, länkar och mobilvy kontrollerade
 
 - [x] Rita och gissa figuren: tavelspel med rityta, sex ledtrådar, poängräkning 6–1 och utskrivbart spelblad; provspelat och PDF på två A4-sidor

@@ -39,3 +39,4 @@
 - Övningar som finns både för tavlan och som blad (Funktionsmaskinen, Sannolikhet) har växeln "1. På tavlan"/"2. Elevblad" och ritar båda lägena från samma frö-baserade uppgiftslista; tavelläget har helskärm.
 
 - GamePicker keeps each game in one subject category with its description and verified board/print capabilities together, so the catalogue does not drift from the available play modes.
+- GamePicker quick navigation derives categories and game destinations from the same catalogue; game-sort orders numeric names first, then Swedish A–Ö, to keep menus consistent with cards.

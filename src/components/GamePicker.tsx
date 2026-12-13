@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { compareGameNames } from "@/lib/game-sort";
 import {
   Anchor,
   ArrowUpRight,
@@ -220,6 +222,65 @@ const categories = [
   },
 ] as const;
 
+const alphabeticalGames = categories.flatMap((category) =>
+  category.games.map((game) => ({
+    label: game.label,
+    to: game.to,
+    search: "mode" in game ? { mode: game.mode } : {},
+  })),
+).sort((a, b) => compareGameNames(a.label, b.label));
+
+export function GameQuickNavigation() {
+  const navigate = useNavigate();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const selectClass = "mt-1 h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+  return (
+    <div className="grid w-full min-w-0 gap-3 sm:grid-cols-2 lg:w-auto lg:grid-cols-[250px_250px]">
+      <label className="min-w-0 text-sm font-medium text-foreground">
+        Kategorier
+        <select
+          className={selectClass}
+          disabled={!ready}
+          defaultValue=""
+          onChange={(event) => {
+            const heading = document.getElementById(`games-${event.currentTarget.value}`);
+            if (heading) {
+              heading.scrollIntoView({ block: "start" });
+              heading.focus({ preventScroll: true });
+            }
+            event.currentTarget.value = "";
+          }}
+        >
+          <option value="">Välj kategori</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>{category.label}</option>
+          ))}
+        </select>
+      </label>
+      <label className="min-w-0 text-sm font-medium text-foreground">
+        Alla spel
+        <select
+          className={selectClass}
+          disabled={!ready}
+          defaultValue=""
+          onChange={(event) => {
+            const game = alphabeticalGames.find((item) => item.label === event.currentTarget.value);
+            event.currentTarget.value = "";
+            if (game) void navigate({ to: game.to, search: game.search });
+          }}
+        >
+          <option value="">Välj spel (0–9, A–Ö)</option>
+          {alphabeticalGames.map((game) => (
+            <option key={game.label} value={game.label}>{game.label}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
 export function GamePicker() {
   return (
     <nav aria-label="Välj mattespel" className="no-print space-y-10">
@@ -242,7 +303,8 @@ export function GamePicker() {
           <div className="mb-4">
             <h2
               id={`games-${category.id}`}
-              className="font-display text-xl font-semibold text-foreground"
+              tabIndex={-1}
+              className="scroll-mt-6 font-display text-xl font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               {category.label}
             </h2>

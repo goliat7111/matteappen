@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GamePicker } from "@/components/GamePicker";
+import { GamePicker, GameQuickNavigation } from "@/components/GamePicker";
 
 export const Route = createFileRoute("/mattespel")({
   head: () => ({
@@ -25,11 +25,14 @@ function GamesHome() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
+        <div className="mx-auto grid max-w-6xl gap-5 px-6 py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+          <div className="min-w-0">
           <h1 className="font-display text-2xl font-semibold">Mattespel</h1>
           <p className="text-sm text-muted-foreground">
             Spel för tavlan och utskrift · välj efter ämnesområde
           </p>
+          </div>
+          <GameQuickNavigation />
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-10">
