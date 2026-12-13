@@ -37,3 +37,5 @@
 - Funktionsmaskinens klassvisning (`FunctionMachineLive`) och utskriftsblad delar regelmotor och stadieval; klassvisningen är startläget eftersom läraren främst kör maskinen på tavlan.
 - Funktionsmaskinens klassvisning har helskärmsläge och egna sifferknappar eftersom en smartboard saknar tangentbord; stadievalet följer med in i helskärmen.
 - Övningar som finns både för tavlan och som blad (Funktionsmaskinen, Sannolikhet) har växeln "1. På tavlan"/"2. Elevblad" och ritar båda lägena från samma frö-baserade uppgiftslista; tavelläget har helskärm.
+
+- GamePicker keeps each game in one subject category with its description and verified board/print capabilities together, so the catalogue does not drift from the available play modes.
