@@ -8,7 +8,7 @@ Utgå från de bifogade Excel-filerna och börja med två flikar/övningstyper f
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://paper-math-pal.lovable.app
+**Live app**: https://matteappen.lovable.app
 
 ## Build with Lovable
 
