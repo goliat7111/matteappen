@@ -68,8 +68,8 @@ function Sannolikhet() {
         <aside className="no-print w-full shrink-0 space-y-5 rounded-lg border bg-card p-5 lg:sticky lg:top-6 lg:w-80">
           <h2 className="font-display text-xl font-semibold">Sannolikhet</h2>
           <div className="grid gap-2">
-            <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>1. Sannolikhetsfrågor</Button>
-            <Button type="button" size="sm" variant={view === "bottle" ? "default" : "outline"} aria-pressed={view === "bottle"} onClick={() => setView("bottle")}>2. Flaskexperiment</Button>
+            <Button type="button" size="sm" variant={view === "bottle" ? "default" : "outline"} aria-pressed={view === "bottle"} onClick={() => setView("bottle")}>1. Flaskexperiment</Button>
+            <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>2. Sannolikhetsfrågor</Button>
             <Button type="button" size="sm" variant={view === "sheet" ? "default" : "outline"} aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>3. Elevblad</Button>
           </div>
           {view === "live" && <>
@@ -90,6 +90,7 @@ function Sannolikhet() {
             </p>
           )}
           {view === "sheet" && <>
+            <Button type="button" variant="secondary" className="w-full" disabled={busy} onClick={newSeed}><Shuffle />Nya slumpade frågor</Button>
             <label className="block space-y-1 text-sm font-medium">
               <span>Utskrift</span>
               <select className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={mode} onChange={(e) => setMode(e.target.value as PrintMode)}>

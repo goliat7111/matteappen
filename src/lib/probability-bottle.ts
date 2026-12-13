@@ -3,6 +3,34 @@ export type WeightedOption = {
   count: number;
 };
 
+export type BottleHint =
+  { kind: "total"; count: number } | { kind: "color"; id: string; count: number };
+
+function countBalls(options: readonly WeightedOption[]): number {
+  let total = 0;
+  for (const option of options) {
+    if (!Number.isSafeInteger(option.count) || option.count < 0) {
+      throw new RangeError("Antalet måste vara ett heltal som inte är negativt.");
+    }
+    total += option.count;
+    if (!Number.isSafeInteger(total)) {
+      throw new RangeError("Det totala antalet är för stort.");
+    }
+  }
+  if (total === 0) throw new RangeError("Det måste finnas minst en kula.");
+  return total;
+}
+
+export function bottleHints(options: readonly WeightedOption[]): BottleHint[] {
+  const total = countBalls(options);
+  return [
+    { kind: "total", count: total },
+    ...options
+      .filter((option) => option.count > 0)
+      .map((option): BottleHint => ({ kind: "color", id: option.id, count: option.count })),
+  ];
+}
+
 export function randomBottleContents(
   colorIds: readonly string[],
   random: () => number = Math.random,
@@ -40,19 +68,7 @@ export function drawWeightedOption(
   options: readonly WeightedOption[],
   random: () => number = Math.random,
 ): string {
-  let total = 0;
-  for (const option of options) {
-    if (!Number.isSafeInteger(option.count) || option.count < 0) {
-      throw new RangeError("Antalet måste vara ett heltal som inte är negativt.");
-    }
-    total += option.count;
-    if (!Number.isSafeInteger(total)) {
-      throw new RangeError("Det totala antalet är för stort.");
-    }
-  }
-  if (total === 0) {
-    throw new RangeError("Det måste finnas minst en kula.");
-  }
+  const total = countBalls(options);
 
   const value = random();
   if (!Number.isFinite(value) || value < 0 || value >= 1) {

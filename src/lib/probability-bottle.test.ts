@@ -1,9 +1,31 @@
 import { describe, expect, it } from "vitest";
 import {
+  bottleHints,
   drawWeightedOption,
   drawWeightedOptions,
   randomBottleContents,
 } from "./probability-bottle";
+
+describe("bottle hints", () => {
+  it("offers the total and the count of each color present", () => {
+    expect(
+      bottleHints([
+        { id: "red", count: 3 },
+        { id: "yellow", count: 1 },
+        { id: "green", count: 0 },
+      ]),
+    ).toEqual([
+      { kind: "total", count: 4 },
+      { kind: "color", id: "red", count: 3 },
+      { kind: "color", id: "yellow", count: 1 },
+    ]);
+  });
+
+  it("rejects empty or invalid contents", () => {
+    expect(() => bottleHints([{ id: "red", count: 0 }])).toThrow(RangeError);
+    expect(() => bottleHints([{ id: "red", count: -1 }])).toThrow(RangeError);
+  });
+});
 
 describe("random bottle contents", () => {
   const colors = ["red", "yellow", "green", "purple", "orange"];

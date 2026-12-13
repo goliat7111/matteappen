@@ -171,6 +171,15 @@ const categories = [
     description: "Resonera, uteslut möjligheter och undersök chansen att något händer.",
     games: [
       {
+        to: "/sannolikhet",
+        label: "Sannolikhet (skaka flaska m.fl.)",
+        icon: Dice5,
+        description:
+          "Undersök sannolikhet med tärningar, kort, lyckohjul och ett interaktivt flaskexperiment.",
+        board: true,
+        print: true,
+      },
+      {
         to: "/sudoku",
         label: "Sudoku",
         icon: Grid2X2,
@@ -184,15 +193,6 @@ const categories = [
         icon: CircleHelp,
         description: "Ställ ja- och nej-frågor och uteslut tal för att hitta det hemliga talet.",
         board: false,
-        print: true,
-      },
-      {
-        to: "/sannolikhet",
-        label: "Sannolikhet",
-        icon: Dice5,
-        description:
-          "Undersök sannolikhet med tärningar, kort, lyckohjul och ett interaktivt flaskexperiment.",
-        board: true,
         print: true,
       },
     ],

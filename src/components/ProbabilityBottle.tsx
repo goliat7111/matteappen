@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Maximize, Minimize, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  bottleHints,
   drawWeightedOption,
   drawWeightedOptions,
   randomBottleContents,
@@ -51,11 +52,13 @@ export function ProbabilityBottle() {
   const [history, setHistory] = useState<string[]>([]);
   const [trialMode, setTrialMode] = useState<"single" | "simulate">("single");
   const [simulationCount, setSimulationCount] = useState(100);
-  const [showOutcomeShares, setShowOutcomeShares] = useState(true);
+  const [showOutcomeShares, setShowOutcomeShares] = useState(false);
+  const [showSimulationContents, setShowSimulationContents] = useState(true);
   const [experimentMode, setExperimentMode] = useState<"setup" | "hidden" | "presentation">(
     "setup",
   );
   const [showAnswer, setShowAnswer] = useState(false);
+  const [hint, setHint] = useState<{ key: string; text: string } | null>(null);
   const [pendingDraws, setPendingDraws] = useState<string[] | null>(null);
   const [full, setFull] = useState(false);
   const [error, setError] = useState("");
@@ -66,7 +69,7 @@ export function ProbabilityBottle() {
   const locked = history.length > 0 || pendingDraws !== null;
   const isConcealedExperiment = experimentMode !== "setup";
   const hideUnseenColors = isConcealedExperiment && !showAnswer;
-  const hideSimulationContents = trialMode === "simulate" && !showOutcomeShares;
+  const hideSimulationContents = trialMode === "simulate" && !showSimulationContents;
   const configurationDisabled = locked || hideSimulationContents;
   const outcomeCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -100,6 +103,7 @@ export function ProbabilityBottle() {
   }, []);
 
   function setColorCount(value: number) {
+    setHint(null);
     const count = Math.max(2, Math.min(MAX_BOTTLE_COLORS, value));
     setColors((previous) => {
       if (count < previous.length) return previous.slice(0, count);
@@ -122,6 +126,7 @@ export function ProbabilityBottle() {
     id: string,
     changes: Partial<Pick<BottleColor, "presetId" | "name" | "hex" | "count">>,
   ) {
+    setHint(null);
     setColors((previous) =>
       previous.map((color) => (color.id === id ? { ...color, ...changes } : color)),
     );
@@ -153,6 +158,26 @@ export function ProbabilityBottle() {
     );
   }
 
+  function showHint() {
+    const choices = bottleHints(colors).filter(
+      (candidate) => (candidate.kind === "total" ? "total" : candidate.id) !== hint?.key,
+    );
+    const selected = choices[Math.floor(Math.random() * choices.length)];
+    if (!selected) throw new Error("Kunde inte välja en ledtråd.");
+    const unit = selected.count === 1 ? "kula" : "kulor";
+    if (selected.kind === "total") {
+      setHint({ key: "total", text: `Det finns totalt ${selected.count} ${unit} i flaskan.` });
+    } else {
+      const colorIndex = colors.findIndex((color) => color.id === selected.id);
+      const color = colors[colorIndex];
+      if (!color) throw new Error("Kunde inte hitta färgen för ledtråden.");
+      setHint({
+        key: selected.id,
+        text: `Det finns ${selected.count} ${unit} med färgen ${colorName(color, colorIndex)}.`,
+      });
+    }
+  }
+
   function startHiddenExperiment() {
     const contents = randomBottleContents(COLOR_PRESETS.map((color) => color.id));
     const nextColors = contents.map((entry, index) => {
@@ -163,6 +188,7 @@ export function ProbabilityBottle() {
     setColors(nextColors);
     setHistory([]);
     setShowAnswer(false);
+    setHint(null);
     setError("");
     setExperimentMode("hidden");
   }
@@ -171,6 +197,7 @@ export function ProbabilityBottle() {
     if (experimentMode === "hidden") setColors(INITIAL_COLORS);
     setHistory([]);
     setShowAnswer(false);
+    setHint(null);
     setError("");
     setExperimentMode("setup");
   }
@@ -222,7 +249,7 @@ export function ProbabilityBottle() {
           disabled={pendingDraws !== null}
           onClick={() => setTrialMode("single")}
         >
-          2.a Skaka en i taget
+          1.a Skaka en i taget
         </Button>
         <Button
           type="button"
@@ -232,7 +259,7 @@ export function ProbabilityBottle() {
           disabled={pendingDraws !== null}
           onClick={() => setTrialMode("simulate")}
         >
-          2.b Simulera skakningar
+          1.b Simulera skakningar
         </Button>
       </div>
 
@@ -252,6 +279,7 @@ export function ProbabilityBottle() {
             disabled={locked || totalBalls === 0}
             onClick={() => {
               setShowAnswer(false);
+              setHint(null);
               setExperimentMode("presentation");
             }}
           >
@@ -636,10 +664,28 @@ export function ProbabilityBottle() {
                     disabled={pendingDraws !== null}
                     onChange={(event) => setShowOutcomeShares(event.currentTarget.checked)}
                   />
-                  {trialMode === "simulate" && !isConcealedExperiment
-                    ? "Visa andelar av utfallen och flaskans innehåll"
-                    : "Visa andelar av utfallen"}
+                  Visa andelar av utfallen
                 </label>
+                {trialMode === "simulate" && !isConcealedExperiment && (
+                  <label className="flex h-10 items-center gap-2 px-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-primary"
+                      checked={showSimulationContents}
+                      disabled={pendingDraws !== null}
+                      onChange={(event) => setShowSimulationContents(event.currentTarget.checked)}
+                    />
+                    Visa flaskans innehåll
+                  </label>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={totalBalls === 0 || pendingDraws !== null}
+                  onClick={showHint}
+                >
+                  {hint ? "Ny ledtråd" : "Visa ledtråd"}
+                </Button>
                 <Button
                   type="button"
                   variant="outline"
@@ -647,12 +693,18 @@ export function ProbabilityBottle() {
                   onClick={() => {
                     setHistory([]);
                     setShowAnswer(false);
+                    setHint(null);
                   }}
                 >
                   <RotateCcw />
                   Nollställ resultat
                 </Button>
               </div>
+              {hint && (
+                <p className="text-sm font-medium" aria-live="polite">
+                  Ledtråd: {hint.text}
+                </p>
+              )}
               {error && (
                 <p role="alert" className="text-sm text-destructive">
                   {error}
