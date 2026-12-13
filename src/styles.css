@@ -2,6 +2,71 @@
 @source "../src";
 @import "tw-animate-css";
 
+@keyframes probability-bottle-shake {
+  0%,
+  100% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  15% {
+    transform: rotate(-9deg) translate(-6px, -6px);
+  }
+  35% {
+    transform: rotate(8deg) translate(6px, 6px);
+  }
+  55% {
+    transform: rotate(-7deg) translate(-4px, -5px);
+  }
+  75% {
+    transform: rotate(5deg) translate(4px, 4px);
+  }
+}
+
+.probability-bottle-inverted {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(180deg);
+  transition: transform 500ms ease-out;
+}
+
+.probability-bottle-shaking {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: probability-bottle-shake 750ms ease-in-out;
+}
+
+@keyframes probability-bottle-shake-inverted {
+  0%,
+  100% {
+    transform: rotate(180deg) translate(0, 0);
+  }
+  15% {
+    transform: rotate(171deg) translate(-6px, -6px);
+  }
+  35% {
+    transform: rotate(188deg) translate(6px, 6px);
+  }
+  55% {
+    transform: rotate(173deg) translate(-4px, -5px);
+  }
+  75% {
+    transform: rotate(185deg) translate(4px, 4px);
+  }
+}
+
+.probability-bottle-shaking.probability-bottle-inverted {
+  animation-name: probability-bottle-shake-inverted;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .probability-bottle-shaking {
+    animation: none;
+  }
+  .probability-bottle-inverted {
+    transition: none;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -993,11 +1058,6 @@ body {
 .division-twelve-page .division-box {
   padding: 1mm;
 }
-.division-progression-page .own-setup-expression {
-  height: 12mm;
-  min-height: 12mm;
-  align-items: flex-start;
-}
 .own-setup-task {
   min-width: 0;
   break-inside: avoid;
@@ -1092,7 +1152,7 @@ body {
   font-weight: bold;
 }
 .division-denominator {
-  padding-top: 1mm;
+  padding-top: 2mm;
 }
 .division-answer {
   min-width: 20mm;
@@ -1914,6 +1974,12 @@ body {
 .hundred-task-equals {
   width: 3mm;
   text-align: center;
+}
+.hundred-tasks-page--division-quick .hundred-tasks-column {
+  padding-right: 6mm;
+}
+.hundred-tasks-page--division-quick .hundred-task {
+  padding-left: 3mm;
 }
 .hundred-tasks-page--division-quick .hundred-task-right {
   flex: 0 0 8mm;

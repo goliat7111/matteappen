@@ -190,7 +190,8 @@ const categories = [
         to: "/sannolikhet",
         label: "Sannolikhet",
         icon: Dice5,
-        description: "Undersök sannolikhet med tärningar, kort, kulor och lyckohjul i tre nivåer.",
+        description:
+          "Undersök sannolikhet med tärningar, kort, lyckohjul och ett interaktivt flaskexperiment.",
         board: true,
         print: true,
       },

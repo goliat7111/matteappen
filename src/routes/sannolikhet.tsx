@@ -6,6 +6,7 @@ import { SheetHeader } from "@/components/SheetHeader";
 import { ZoomControls } from "@/components/ZoomControls";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { Frac, ProbabilityLive } from "@/components/ProbabilityLive";
+import { ProbabilityBottle } from "@/components/ProbabilityBottle";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 import { makeProbabilitySheet, PROBABILITY_LEVELS, type ProbabilityLevel, type ProbabilityQuestion } from "@/lib/sannolikhet";
@@ -13,9 +14,9 @@ import { makeProbabilitySheet, PROBABILITY_LEVELS, type ProbabilityLevel, type P
 export const Route = createFileRoute("/sannolikhet")({
   head: () => ({ meta: [
     { title: "Sannolikhet – Räknebladet" },
-    { name: "description", content: "Sannolikhetsfrågor om tärningar, kort, kulor och lyckohjul i tre nivåer. Visa på tavlan eller skriv ut blad med facit på A4." },
+    { name: "description", content: "Sannolikhetsfrågor och flaskexperiment med kulor. Visa på smartboard eller skriv ut blad med facit på A4." },
     { property: "og:title", content: "Sannolikhet – Räknebladet" },
-    { property: "og:description", content: "Träna sannolikhet i bråkform – på smartboard eller som utskrivet blad med facit." },
+    { property: "og:description", content: "Träna sannolikhet i bråkform och undersök andelar med ett interaktivt flaskexperiment." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -36,7 +37,7 @@ type PrintMode = (typeof PRINT_OPTIONS)[number]["value"];
 const LETTERS = ["A", "B", "C", "D"] as const;
 
 function Sannolikhet() {
-  const [view, setView] = useState<"live" | "sheet">("live");
+  const [view, setView] = useState<"live" | "bottle" | "sheet">("live");
   const [level, setLevel] = useState<ProbabilityLevel>(1);
   const [mode, setMode] = useState<PrintMode>("student");
   const [seed, setSeed] = useState(1);
@@ -66,19 +67,28 @@ function Sannolikhet() {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-lg border bg-card p-5 lg:sticky lg:top-6 lg:w-80">
           <h2 className="font-display text-xl font-semibold">Sannolikhet</h2>
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>1. På tavlan</Button>
-            <Button type="button" size="sm" variant={view === "sheet" ? "default" : "outline"} aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>2. Elevblad</Button>
+          <div className="grid gap-2">
+            <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>1. Sannolikhetsfrågor</Button>
+            <Button type="button" size="sm" variant={view === "bottle" ? "default" : "outline"} aria-pressed={view === "bottle"} onClick={() => setView("bottle")}>2. Flaskexperiment</Button>
+            <Button type="button" size="sm" variant={view === "sheet" ? "default" : "outline"} aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>3. Elevblad</Button>
           </div>
-          <fieldset className="space-y-2">
-            <legend className="mb-1 text-sm font-medium">Nivå</legend>
-            <div className="grid grid-cols-3 gap-2">
-              {PROBABILITY_LEVELS.map((l) => <Button key={l} type="button" size="sm" variant={level === l ? "default" : "outline"} aria-pressed={level === l} onClick={() => setLevel(l)}>{LEVEL_INFO[l].name}</Button>)}
-            </div>
-            <p className="text-sm text-muted-foreground">{LEVEL_INFO[level].info}</p>
-          </fieldset>
-          <Button variant="secondary" className="w-full" onClick={newSeed}><Shuffle />Nya slumpade frågor</Button>
-          {view === "live" && <p className="text-sm text-muted-foreground">Visa en fråga i taget på smartboarden. Tryck på ett alternativ eller på ”Visa svaret”.</p>}
+          {view === "live" && <>
+            <fieldset className="space-y-2">
+              <legend className="mb-1 text-sm font-medium">Nivå</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {PROBABILITY_LEVELS.map((l) => <Button key={l} type="button" size="sm" variant={level === l ? "default" : "outline"} aria-pressed={level === l} onClick={() => setLevel(l)}>{LEVEL_INFO[l].name}</Button>)}
+              </div>
+              <p className="text-sm text-muted-foreground">{LEVEL_INFO[level].info}</p>
+            </fieldset>
+            <Button variant="secondary" className="w-full" onClick={newSeed}><Shuffle />Nya slumpade frågor</Button>
+            <p className="text-sm text-muted-foreground">Visa en fråga i taget på smartboarden. Tryck på ett alternativ eller på ”Visa svaret”.</p>
+          </>}
+          {view === "bottle" && (
+            <p className="text-sm text-muted-foreground">
+              Förbered en egen flaska för förevisning eller slumpa ett dolt innehåll. Skaka en gång
+              i taget eller simulera många skakningar och undersök resultaten.
+            </p>
+          )}
           {view === "sheet" && <>
             <label className="block space-y-1 text-sm font-medium">
               <span>Utskrift</span>
@@ -95,6 +105,7 @@ function Sannolikhet() {
           </>}
         </aside>
         {view === "live" && <main className="min-w-0 flex-1"><ProbabilityLive questions={questions} /></main>}
+        {view === "bottle" && <main className="min-w-0 flex-1"><ProbabilityBottle /></main>}
         {view === "sheet" && <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto">
           {mode !== "key" && <Sheet level={level} questions={questions} answers={false} />}
           {mode !== "student" && <Sheet level={level} questions={questions} answers />}
