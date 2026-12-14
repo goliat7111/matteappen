@@ -37,6 +37,7 @@ import { Route as SubtraktionRouteImport } from './routes/subtraktion'
 import { Route as SudokuRouteImport } from './routes/sudoku'
 import { Route as VemTackerMestRouteImport } from './routes/vem-tacker-mest'
 import { Route as VilketTalRouteImport } from './routes/vilket-tal'
+import { Route as VinkelduellenRouteImport } from './routes/vinkelduellen'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -178,6 +179,11 @@ const VilketTalRoute = VilketTalRouteImport.update({
   path: '/vilket-tal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VinkelduellenRoute = VinkelduellenRouteImport.update({
+  id: '/vinkelduellen',
+  path: '/vinkelduellen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -208,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/sudoku': typeof SudokuRoute
   '/vem-tacker-mest': typeof VemTackerMestRoute
   '/vilket-tal': typeof VilketTalRoute
+  '/vinkelduellen': typeof VinkelduellenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -238,6 +245,7 @@ export interface FileRoutesByTo {
   '/sudoku': typeof SudokuRoute
   '/vem-tacker-mest': typeof VemTackerMestRoute
   '/vilket-tal': typeof VilketTalRoute
+  '/vinkelduellen': typeof VinkelduellenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -269,6 +277,7 @@ export interface FileRoutesById {
   '/sudoku': typeof SudokuRoute
   '/vem-tacker-mest': typeof VemTackerMestRoute
   '/vilket-tal': typeof VilketTalRoute
+  '/vinkelduellen': typeof VinkelduellenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/sudoku'
     | '/vem-tacker-mest'
     | '/vilket-tal'
+    | '/vinkelduellen'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -331,6 +341,7 @@ export interface FileRouteTypes {
     | '/sudoku'
     | '/vem-tacker-mest'
     | '/vilket-tal'
+    | '/vinkelduellen'
   id:
     | '__root__'
     | '/'
@@ -361,6 +372,7 @@ export interface FileRouteTypes {
     | '/sudoku'
     | '/vem-tacker-mest'
     | '/vilket-tal'
+    | '/vinkelduellen'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -392,6 +404,7 @@ export interface RootRouteChildren {
   SudokuRoute: typeof SudokuRoute
   VemTackerMestRoute: typeof VemTackerMestRoute
   VilketTalRoute: typeof VilketTalRoute
+  VinkelduellenRoute: typeof VinkelduellenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -592,6 +605,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VilketTalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vinkelduellen': {
+      id: '/vinkelduellen'
+      path: '/vinkelduellen'
+      fullPath: '/vinkelduellen'
+      preLoaderRoute: typeof VinkelduellenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -624,6 +644,7 @@ const rootRouteChildren: RootRouteChildren = {
   SudokuRoute: SudokuRoute,
   VemTackerMestRoute: VemTackerMestRoute,
   VilketTalRoute: VilketTalRoute,
+  VinkelduellenRoute: VinkelduellenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

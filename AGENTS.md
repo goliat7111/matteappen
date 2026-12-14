@@ -40,6 +40,7 @@
 
 - GamePicker keeps each game in one subject category with its description and verified board/print capabilities together, so the catalogue does not drift from the available play modes.
 - GamePicker quick navigation derives categories and game destinations from the same catalogue; game-sort orders numeric names first, then Swedish A–Ö, to keep menus consistent with cards.
+- Angle duel shares seeded targets and whole-degree scoring between board and paper; measurements stay hidden until both players lock their drawings.
 Matteappens utvecklingsstandard
 Detta projekt följer Matteappens fastställda utvecklingsstandard.
 

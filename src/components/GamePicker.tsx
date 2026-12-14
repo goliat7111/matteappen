@@ -7,6 +7,7 @@ import {
   Box,
   CircleHelp,
   Cog,
+  Compass,
   Dice5,
   Dices,
   Flag,
@@ -148,6 +149,14 @@ const categories = [
         print: true,
       },
       {
+        to: "/vinkelduellen",
+        label: "Vinkelduellen",
+        icon: Compass,
+        description: "Rita vinklar utan gradskiva, mät och tävla om att komma närmast målet.",
+        board: true,
+        print: true,
+      },
+      {
         to: "/vem-tacker-mest",
         label: "Vem täcker mest?",
         icon: Grid2X2,
@@ -223,19 +232,22 @@ const categories = [
   },
 ] as const;
 
-const alphabeticalGames = categories.flatMap((category) =>
-  category.games.map((game) => ({
-    label: game.label,
-    to: game.to,
-    search: "mode" in game ? { mode: game.mode } : {},
-  })),
-).sort((a, b) => compareGameNames(a.label, b.label));
+const alphabeticalGames = categories
+  .flatMap((category) =>
+    category.games.map((game) => ({
+      label: game.label,
+      to: game.to,
+      search: "mode" in game ? { mode: game.mode } : {},
+    })),
+  )
+  .sort((a, b) => compareGameNames(a.label, b.label));
 
 export function GameQuickNavigation() {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const selectClass = "mt-1 h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  const selectClass =
+    "mt-1 h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
   return (
     <div className="grid w-full min-w-0 gap-3 sm:grid-cols-2 lg:w-auto lg:grid-cols-[250px_250px]">
@@ -256,7 +268,9 @@ export function GameQuickNavigation() {
         >
           <option value="">Välj kategori</option>
           {categories.map((category) => (
-            <option key={category.id} value={category.id}>{category.label}</option>
+            <option key={category.id} value={category.id}>
+              {category.label}
+            </option>
           ))}
         </select>
       </label>
@@ -274,7 +288,9 @@ export function GameQuickNavigation() {
         >
           <option value="">Välj spel (0–9, A–Ö)</option>
           {alphabeticalGames.map((game) => (
-            <option key={game.label} value={game.label}>{game.label}</option>
+            <option key={game.label} value={game.label}>
+              {game.label}
+            </option>
           ))}
         </select>
       </label>

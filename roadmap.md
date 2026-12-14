@@ -2,6 +2,8 @@
 
 ## Pågår
 
+- [x] Vinkelduellen (GEO-001): tavelspel och elevblad med spetsiga, räta och senare trubbiga vinklar; matematik, poäng, helskärm, lägesväxling, mobil, PDF och en A4-utskrift kontrollerade
+
 - [x] Mattespel: rullistor överst till höger för kategorier och alla spel i ordningen siffror först, A–Ö; kategorihopp, spellänkar och mobilvy kontrollerade
 
 - [x] Mattespel: sex kategorier, korta spelbeskrivningar och märkning för tavla/utskrift; översikt, länkar och mobilvy kontrollerade
