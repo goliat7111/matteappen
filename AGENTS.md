@@ -40,3 +40,32 @@
 
 - GamePicker keeps each game in one subject category with its description and verified board/print capabilities together, so the catalogue does not drift from the available play modes.
 - GamePicker quick navigation derives categories and game destinations from the same catalogue; game-sort orders numeric names first, then Swedish A–Ö, to keep menus consistent with cards.
+Matteappens utvecklingsstandard
+Detta projekt följer Matteappens fastställda utvecklingsstandard.
+
+Obligatoriska dokument
+Innan nya aktiviteter utvecklas eller befintliga aktiviteter ändras ska följande dokument läsas:
+
+UTVECKLINGSSTANDARD.md
+AKTIVITETSMALL.md
+Grundprinciper
+Följ namnreglerna N-01 till N-05.
+Följ strukturreglerna ST-01 till ST-08.
+Följ kvalitetsreglerna K-01 till K-08.
+Matematisk korrekthet har högsta prioritet.
+Matematiska figurer ska konstrueras genom matematiska beräkningar.
+Återanvänd befintliga komponenter.
+Skydda fungerande funktionalitet.
+Genomför relevanta tester före publicering.
+Dokumentera nya aktiviteter i innehållskatalogen.
+Nya aktiviteter
+Använd aktivitetskortet och checklistorna i AKTIVITETSMALL.md.
+
+Ingen aktivitet får markeras som färdig förrän relevanta kvalitetskontroller är genomförda och dokumenterade.
+
+Befintliga tekniska beslut
+Alla tidigare tekniska beslut i denna fil fortsätter att gälla.
+
+Nya generella regler får inte användas för att automatiskt ersätta fungerande projektspecifika lösningar.
+
+Om regler eller instruktioner verkar stå i konflikt ska konflikten redovisas innan någon kod ändras.
