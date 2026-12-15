@@ -10,7 +10,7 @@ import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 import {
   blanks,
-  formatNumber,
+  formatLive,
   generateFunctionSuggestions,
   makeSheet,
   parseCustomRules,
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/funktionsmaskinen")({
 const STAGE_LABELS: Record<Stage, string> = { "1-3": "Årskurs 1–3", "4-6": "Årskurs 4–6", "7-9": "Årskurs 7–9" };
 const STAGE_INFO: Record<Stage, string> = {
   "1-3": "Ett steg: plus, minus, dubbelt, hälften och gånger 5 eller 10. Tal upp till 100.",
-  "4-6": "De fyra räknesätten med större tal och maskiner med två steg, till exempel · 3 och sedan + 2.",
+  "4-6": "Slumpade regler har två steg: multiplicera och sedan addera eller subtrahera, till exempel · 3 och sedan + 2.",
   "7-9": "Formler med x och y, negativa tal, parenteser, division och x².",
 };
 const TYPE_OPTIONS: { value: TaskType | "mixed"; label: string }[] = [
@@ -140,7 +140,8 @@ function CustomFunctionEditor({
 
 function Funktionsmaskinen() {
   const [view, setView] = useState<"live" | "sheet">("live");
-  const [stage, setStage] = useState<Stage>("1-3");
+  const [stage, setStage] = useState<Stage>("4-6");
+  const [challenge, setChallenge] = useState(false);
   const [type, setType] = useState<TaskType | "mixed">("mixed");
   const [own, setOwn] = useState(true);
   const [useCustomFunctions, setUseCustomFunctions] = useState(false);
@@ -171,8 +172,8 @@ function Funktionsmaskinen() {
   const activeCustomRules =
     useCustomFunctions && !customFunctionError ? parsedCustomFunctions.rules : undefined;
   const machines = useMemo(
-    () => makeSheet(stage, type, MACHINES_PER_SHEET - (own ? 1 : 0), seed, activeCustomRules),
-    [stage, type, own, seed, activeCustomRules],
+    () => makeSheet(stage, type, MACHINES_PER_SHEET - (own ? 1 : 0), seed, activeCustomRules, challenge),
+    [stage, type, own, seed, activeCustomRules, challenge],
   );
 
   async function exportPdf() {
@@ -220,6 +221,14 @@ function Funktionsmaskinen() {
                 : STAGE_INFO[stage]}
             </p>
           </fieldset>
+          {stage === "4-6" && !useCustomFunctions && (
+            <div className="space-y-2">
+              <Button type="button" variant={challenge ? "default" : "outline"} className="w-full" aria-pressed={challenge} onClick={() => setChallenge((value) => !value)}>
+                Utmaning: baklänges-subtraktion
+              </Button>
+              <p className="text-sm text-muted-foreground">Lägger till regler som 20 − intalet. Utvärdet kan bli negativt.</p>
+            </div>
+          )}
           {useCustomFunctions && (
             <>
               <label className="flex items-start gap-2 text-sm">
@@ -312,6 +321,8 @@ function Funktionsmaskinen() {
             <FunctionMachineLive
               stage={stage}
               setStage={setStage}
+              challenge={challenge && stage === "4-6" && !useCustomFunctions}
+              setChallenge={setChallenge}
               {...(activeCustomRules ? { customRules: activeCustomRules } : {})}
               useCustomRules={useCustomFunctions}
             />
@@ -324,8 +335,8 @@ function Funktionsmaskinen() {
             </p>
           ) : (
             <>
-              {mode !== "key" && <Sheet stage={stage} machines={machines} own={own} answers={false} customFunctions={useCustomFunctions} />}
-              {mode !== "student" && <Sheet stage={stage} machines={machines} own={own} answers customFunctions={useCustomFunctions} />}
+              {mode !== "key" && <Sheet stage={stage} machines={machines} own={own} answers={false} customFunctions={useCustomFunctions} challenge={stage === "4-6" && challenge && !useCustomFunctions} />}
+              {mode !== "student" && <Sheet stage={stage} machines={machines} own={own} answers customFunctions={useCustomFunctions} challenge={stage === "4-6" && challenge && !useCustomFunctions} />}
             </>
           )}
         </main>}
@@ -341,18 +352,18 @@ function Funktionsmaskinen() {
   );
 }
 
-function Sheet({ stage, machines, own, answers, customFunctions }: { stage: Stage; machines: Machine[]; own: boolean; answers: boolean; customFunctions: boolean }) {
+function Sheet({ stage, machines, own, answers, customFunctions, challenge }: { stage: Stage; machines: Machine[]; own: boolean; answers: boolean; customFunctions: boolean; challenge: boolean }) {
   const formula = stage === "7-9" || customFunctions;
   const total = machines.length + (own ? 1 : 0);
   return (
     <div className="a4-page flex h-[297mm] flex-col" data-sheet={answers ? "key" : "student"}>
-      <SheetHeader title={answers ? "Funktionsmaskinen – facit" : "Funktionsmaskinen"} subtitle={STAGE_LABELS[stage]} score={answers ? "" : `/ ${total}`} />
+      <SheetHeader title={answers ? "Funktionsmaskinen – facit" : "Funktionsmaskinen"} subtitle={`${STAGE_LABELS[stage]}${challenge ? " · Utmaning" : ""}`} score={answers ? "" : `/ ${total}`} />
       <section className="my-[3mm] text-[12px] leading-snug text-sheet-ink game-sheet-instructions">
         <h3 className="mb-1 text-[14px] font-bold">Så här fungerar maskinen</h3>
         <ol className="list-decimal space-y-0.5 pl-5">
           <li>Ett tal går in i maskinen. Maskinen gör alltid samma sak med talet – det är maskinens regel.</li>
           <li>{formula ? "Talet som går in kallas x och talet som kommer ut kallas y." : "Ett nytt tal kommer ut på andra sidan."}</li>
-          <li>Fyll i de tomma rutorna. Står det ett frågetecken på maskinen ska du lista ut regeln{formula ? " och skriva den som en formel" : ""}.</li>
+          <li>Fyll i de tomma rutorna. Står det ett frågetecken på maskinen ska du lista ut regeln{formula ? " och skriva den som en formel" : ""}.{challenge && " Utvärdet kan vara negativt."}</li>
           <li>Arbeta tillsammans och förklara för varandra hur ni tänker.</li>
         </ol>
       </section>
@@ -407,8 +418,8 @@ function MachineBox({ n, machine, stage, formula, answers }: { n: number; machin
   const cells = machine.inputs.map((x, i) => {
     const b = empty[i] ?? { input: false, output: false };
     return {
-      input: b.input && !answers ? "" : formatNumber(x),
-      output: b.output && !answers ? "" : formatNumber(machine.outputs[i] ?? 0),
+      input: b.input && !answers ? "" : formatLive(x),
+      output: b.output && !answers ? "" : formatLive(machine.outputs[i] ?? 0),
       inputAnswer: b.input && answers,
       outputAnswer: b.output && answers,
     };

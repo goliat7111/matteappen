@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { compareGameNames } from "@/lib/game-sort";
+import { compareGameNames, searchGames } from "@/lib/game-sort";
 import {
   Anchor,
   ArrowUpRight,
@@ -251,6 +251,7 @@ export function GameQuickNavigation({
 }) {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
+  const [query, setQuery] = useState("");
   useEffect(() => setReady(true), []);
   const selectClass =
     "mt-1 h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -265,9 +266,10 @@ export function GameQuickNavigation({
         })),
     )
     .sort((a, b) => compareGameNames(a.label, b.label));
+  const searchResults = searchGames(alphabeticalGames, query);
 
   return (
-    <div className="grid w-full min-w-0 gap-3 sm:grid-cols-2 lg:w-auto lg:grid-cols-[250px_250px]">
+    <div className="grid w-full min-w-0 items-start gap-3 sm:grid-cols-2 lg:w-auto lg:grid-cols-[200px_200px_200px]">
       <label className="min-w-0 text-sm font-medium text-foreground">
         Visa övningar
         <select
@@ -306,6 +308,41 @@ export function GameQuickNavigation({
           ))}
         </select>
       </label>
+      <div className="min-w-0 text-sm font-medium text-foreground">
+        <label htmlFor="game-search">Sök spel</label>
+        <input
+          id="game-search"
+          type="search"
+          className={selectClass}
+          placeholder="Skriv ett spelnamn"
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+          aria-controls="game-search-results"
+        />
+        <div id="game-search-results" aria-live="polite">
+          {query.trim() &&
+            (searchResults.length > 0 ? (
+              <ul
+                aria-label="Sökförslag"
+                className="mt-1 max-h-60 overflow-y-auto rounded-lg border border-border bg-card"
+              >
+                {searchResults.map((game) => (
+                  <li key={game.label}>
+                    <Link
+                      to={game.to}
+                      search={game.search}
+                      className="block px-3 py-2 hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                      {game.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-muted-foreground">Inga spel matchar sökningen.</p>
+            ))}
+        </div>
+      </div>
     </div>
   );
 }

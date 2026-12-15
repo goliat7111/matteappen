@@ -16,6 +16,7 @@ export const GIVEN_PAIRS = 3;
 export type RuleKind =
   | "add" // x + a
   | "sub" // x − a
+  | "reverseSub" // a − x
   | "mul" // a · x
   | "div" // x / a
   | "mulAdd" // a · x + b
@@ -93,7 +94,26 @@ const MINUS = "\u2212";
 const DOT = "\u00b7";
 
 export function formatNumber(n: number): string {
-  return n < 0 ? `${MINUS}${Math.abs(n)}` : String(n);
+  const text = String(Math.abs(n)).replace(".", ",");
+  return n < 0 ? `${MINUS}${text}` : text;
+}
+
+/** Svenskt talformat: minustecken och decimalkomma, högst två decimaler. */
+export function formatLive(n: number): string {
+  const text = String(Math.round(Math.abs(n) * 100) / 100).replace(".", ",");
+  return n < 0 ? `\u2212${text}` : text;
+}
+
+export function isCorrectLiveGuess(guess: number, output: number): boolean {
+  const displayedOutput = Number(formatLive(output).replace(",", ".").replace("\u2212", "-"));
+  return guess === output || guess === displayedOutput;
+}
+
+export function hasAtMostOneDecimal(value: number): boolean {
+  if (!Number.isFinite(value)) return false;
+  const rounded = Math.round(value * 10) / 10;
+  const tolerance = Math.min(Number.EPSILON * Math.max(1, Math.abs(value)) * 8, 1e-8);
+  return Math.abs(value - rounded) <= tolerance;
 }
 
 export function applyRule(rule: Rule, x: number): number {
@@ -101,6 +121,7 @@ export function applyRule(rule: Rule, x: number): number {
   switch (rule.kind) {
     case "add": return x + a;
     case "sub": return x - a;
+    case "reverseSub": return a - x;
     case "mul": return a * x;
     case "div": return x / a;
     case "mulAdd": return a * x + b;
@@ -111,6 +132,20 @@ export function applyRule(rule: Rule, x: number): number {
   }
 }
 
+export type LiveTry = { input: number; output: number; shown: boolean };
+
+export function recordLiveTry(
+  tries: readonly LiveTry[],
+  rule: Rule,
+  input: number,
+  guessFirst: boolean,
+): LiveTry[] {
+  return [
+    ...tries.map((attempt) => ({ ...attempt, shown: true })),
+    { input, output: applyRule(rule, input), shown: !guessFirst || tries.length === 0 },
+  ];
+}
+
 const signed = (n: number) => (n < 0 ? `${MINUS} ${Math.abs(n)}` : `+ ${n}`);
 
 /** Stegen som står på maskinen i årskurs 1–6, t.ex. ["· 3", "+ 2"]. */
@@ -119,6 +154,7 @@ export function ruleSteps(rule: Rule, stage: Stage): string[] {
   switch (rule.kind) {
     case "add": return [`+ ${a}`];
     case "sub": return [`${MINUS} ${a}`];
+    case "reverseSub": return [`${a} ${MINUS} intalet`];
     case "mul": return [stage === "1-3" && a === 2 ? "dubbelt" : `${DOT} ${a}`];
     case "div": return [stage === "1-3" && a === 2 ? "hälften" : `/ ${a}`];
     case "mulAdd": return [`${DOT} ${a}`, `+ ${b}`];
@@ -137,6 +173,7 @@ export function ruleFormula(rule: Rule): string {
   switch (rule.kind) {
     case "add": return `y = x + ${a}`;
     case "sub": return `y = x ${MINUS} ${a}`;
+    case "reverseSub": return `y = ${a} ${MINUS} x`;
     case "mul": return `y = ${kx}`;
     case "div": return `y = x/${a}`;
     case "mulAdd": return `y = ${kx}${tail}`;
@@ -234,11 +271,7 @@ function makeRule(stage: Stage, type: TaskType, r: Rand): { rule: Rule; pool: nu
     return { rule: { kind: "mul", a: pick(r, [5, 10]), b: 0 }, pool: range(0, 10) };
   }
   if (stage === "4-6") {
-    const kind = pick(r, ["add", "sub", "mul", "div", "mulAdd", "mulAdd", "mulSub"] as const);
-    if (kind === "add") { const a = int(r, 11, 99); return { rule: { kind, a, b: 0 }, pool: range(5, 150) }; }
-    if (kind === "sub") { const a = int(r, 11, 60); return { rule: { kind, a, b: 0 }, pool: range(a, a + 120) }; }
-    if (kind === "mul") { const a = int(r, 3, 12); return { rule: { kind, a, b: 0 }, pool: range(0, 12) }; }
-    if (kind === "div") { const a = int(r, 3, 10); return { rule: { kind, a, b: 0 }, pool: range(a, a * 12, a) }; }
+    const kind = pick(r, ["mulAdd", "mulSub"] as const);
     const a = int(r, 2, 9);
     if (kind === "mulAdd") return { rule: { kind, a, b: int(r, 1, 10) }, pool: range(0, 10) };
     return { rule: { kind, a, b: int(r, 1, a) }, pool: range(1, 10) };
@@ -258,7 +291,13 @@ function makeRule(stage: Stage, type: TaskType, r: Rand): { rule: Rule; pool: nu
 }
 
 function makeMachineFromRule(type: TaskType, rule: Rule, pool: number[], r: Rand): Machine {
-  let inputs = sample(r, pool, ROWS_PER_MACHINE);
+  let inputs = rule.kind === "reverseSub"
+    ? [
+        rule.a - 1,
+        rule.a + 1,
+        ...sample(r, pool.filter((x) => x !== rule.a - 1 && x !== rule.a + 1), ROWS_PER_MACHINE - 2),
+      ]
+    : sample(r, pool, ROWS_PER_MACHINE);
   if (type === "rule") {
     // De färdiga paren står i storleksordning så att mönstret går att upptäcka.
     inputs = [
@@ -278,9 +317,34 @@ function makeCustomMachine(type: TaskType, rule: Rule, r: Rand): Machine {
   return makeMachineFromRule(type, rule, pool, r);
 }
 
-export function makeMachine(stage: Stage, type: TaskType, r: Rand): Machine {
+function makeReverseMachine(type: TaskType, r: Rand): Machine {
+  const a = int(r, 10, 25);
+  return makeMachineFromRule(type, { kind: "reverseSub", a, b: 0 }, range(0, a + 10), r);
+}
+
+export function makeMachine(stage: Stage, type: TaskType, r: Rand, challenge = false): Machine {
+  if (stage === "4-6" && challenge && r() < 1 / 3) return makeReverseMachine(type, r);
   const { rule, pool } = makeRule(stage, type, r);
   return makeMachineFromRule(type, rule, pool, r);
+}
+
+function addDecimalResult(machines: Machine[], stage: Stage): void {
+  for (const machine of machines) {
+    const index = machine.inputs.length - 1;
+    const input = machine.inputs[index];
+    if (input === undefined) continue;
+    for (let tenths = 1; tenths <= 10; tenths++) {
+      const candidate = Math.round((input + tenths / 10) * 10) / 10;
+      if (machine.inputs.includes(candidate)) continue;
+      const output = applyRule(machine.rule, candidate);
+      if (!hasAtMostOneDecimal(output) || Number.isInteger(Math.round(output * 10) / 10)) continue;
+      if (stage !== "7-9" && (candidate < 0 || output < 0)) continue;
+      if (stage === "1-3" && (candidate > 100 || output > 100)) continue;
+      machine.inputs[index] = candidate;
+      machine.outputs[index] = output;
+      return;
+    }
+  }
 }
 
 /** Ett helt blad. Vid blandat fördelas uppgiftstyperna jämnt; egna regler används i turordning. */
@@ -290,6 +354,7 @@ export function makeSheet(
   count: number,
   seed: number,
   customRules: readonly Rule[] = [],
+  challenge = false,
 ): Machine[] {
   const r = seededRandom(seed);
   const types: TaskType[] =
@@ -303,13 +368,19 @@ export function makeSheet(
       machines.push(makeCustomMachine(t, customRule, r));
       continue;
     }
-    let machine = makeMachine(stage, t, r);
+    let machine = makeMachine(stage, t, r, challenge);
     // Undvik samma regel två gånger på bladet.
     for (let tries = 0; tries < 20 && machines.some((m) => sameRule(m.rule, machine.rule)); tries++) {
-      machine = makeMachine(stage, t, r);
+      machine = makeMachine(stage, t, r, challenge);
+    }
+    if (stage === "4-6" && challenge && customRules.length === 0 && machines.length > 1 &&
+        !machines.some((machine) => machine.rule.kind === "reverseSub")) {
+      const last = machines.length - 1;
+      machines[last] = makeReverseMachine(types[last]!, r);
     }
     machines.push(machine);
   }
+  if (seededRandom(seed ^ 0x5a17)() < 0.25) addDecimalResult(machines, stage);
   return machines;
 }
 

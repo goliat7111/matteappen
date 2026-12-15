@@ -7,6 +7,7 @@ import { ZoomControls } from "@/components/ZoomControls";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { Frac, ProbabilityLive } from "@/components/ProbabilityLive";
 import { ProbabilityBottle } from "@/components/ProbabilityBottle";
+import { BottleRecordingSheet } from "@/components/SheetProbability";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 import { makeProbabilitySheet, PROBABILITY_LEVELS, type ProbabilityLevel, type ProbabilityQuestion } from "@/lib/sannolikhet";
@@ -37,7 +38,7 @@ type PrintMode = (typeof PRINT_OPTIONS)[number]["value"];
 const LETTERS = ["A", "B", "C", "D"] as const;
 
 function Sannolikhet() {
-  const [view, setView] = useState<"live" | "bottle" | "sheet">("live");
+  const [view, setView] = useState<"live" | "bottle" | "bottle-sheet" | "sheet">("live");
   const [level, setLevel] = useState<ProbabilityLevel>(1);
   const [mode, setMode] = useState<PrintMode>("student");
   const [seed, setSeed] = useState(1);
@@ -68,7 +69,7 @@ function Sannolikhet() {
         <aside className="no-print w-full shrink-0 space-y-5 rounded-lg border bg-card p-5 lg:sticky lg:top-6 lg:w-80">
           <h2 className="font-display text-xl font-semibold">Sannolikhet</h2>
           <div className="grid gap-2">
-            <Button type="button" size="sm" variant={view === "bottle" ? "default" : "outline"} aria-pressed={view === "bottle"} onClick={() => setView("bottle")}>1. Flaskexperiment</Button>
+            <Button type="button" size="sm" variant={view === "bottle" || view === "bottle-sheet" ? "default" : "outline"} aria-pressed={view === "bottle" || view === "bottle-sheet"} onClick={() => setView("bottle")}>1. Flaskexperiment</Button>
             <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>2. Sannolikhetsfrågor</Button>
             <Button type="button" size="sm" variant={view === "sheet" ? "default" : "outline"} aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>3. Elevblad</Button>
           </div>
@@ -83,11 +84,16 @@ function Sannolikhet() {
             <Button variant="secondary" className="w-full" onClick={newSeed}><Shuffle />Nya slumpade frågor</Button>
             <p className="text-sm text-muted-foreground">Visa en fråga i taget på smartboarden. Tryck på ett alternativ eller på ”Visa svaret”.</p>
           </>}
-          {view === "bottle" && (
-            <p className="text-sm text-muted-foreground">
-              Förbered en egen flaska för förevisning eller slumpa ett dolt innehåll. Skaka en gång
-              i taget eller simulera många skakningar och undersök resultaten.
-            </p>
+          {(view === "bottle" || view === "bottle-sheet") && (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Förbered en egen flaska för förevisning eller slumpa ett dolt innehåll. Skaka en gång
+                i taget eller simulera många skakningar och undersök resultaten.
+              </p>
+              <Button type="button" variant="secondary" className="w-full" onClick={() => setView(view === "bottle" ? "bottle-sheet" : "bottle")}>
+                {view === "bottle" ? "Visa flaskprotokoll" : "Tillbaka till flaskexperimentet"}
+              </Button>
+            </>
           )}
           {view === "sheet" && <>
             <Button type="button" variant="secondary" className="w-full" disabled={busy} onClick={newSeed}><Shuffle />Nya slumpade frågor</Button>
@@ -104,9 +110,18 @@ function Sannolikhet() {
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </>}
+          {view === "bottle-sheet" && <>
+            <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
+            <div className="space-y-2">
+              <Button variant="outline" className="h-auto w-full whitespace-normal" disabled={busy} onClick={exportPdf}><Download />{busy ? "Skapar PDF…" : "Förhandsgranska & ladda ner PDF"}</Button>
+              <Button className="w-full" onClick={() => window.print()}><Printer />Skriv ut</Button>
+            </div>
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          </>}
         </aside>
         {view === "live" && <main className="min-w-0 flex-1"><ProbabilityLive questions={questions} /></main>}
-        {view === "bottle" && <main className="min-w-0 flex-1"><ProbabilityBottle /></main>}
+        {(view === "bottle" || view === "bottle-sheet") && <main className={`no-print min-w-0 flex-1 ${view === "bottle-sheet" ? "hidden" : ""}`}><ProbabilityBottle /></main>}
+        {view === "bottle-sheet" && <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto"><BottleRecordingSheet /></main>}
         {view === "sheet" && <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto">
           {mode !== "key" && <Sheet level={level} questions={questions} answers={false} />}
           {mode !== "student" && <Sheet level={level} questions={questions} answers />}
@@ -116,7 +131,7 @@ function Sannolikhet() {
         <div className="flex max-h-[95vh] w-full max-w-4xl flex-col gap-3 rounded-lg bg-background p-4">
           <div className="flex items-center justify-between"><h2 className="font-semibold">Förhandsgranskning av PDF</h2><Button variant="outline" onClick={() => setPreview(null)}>Stäng</Button></div>
           <PdfPagesPreview images={preview.images} />
-          <Button onClick={() => saveBlob(preview.blob, "sannolikhet")}><Download />Ladda ner PDF</Button>
+          <Button onClick={() => saveBlob(preview.blob, view === "bottle-sheet" ? "flaskprotokoll" : "sannolikhet")}><Download />Ladda ner PDF</Button>
         </div>
       </div>}
     </div>

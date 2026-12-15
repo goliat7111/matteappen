@@ -1,55 +1,73 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Delete, Eye, EyeOff, Maximize, Minimize, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  applyRule,
   makeSheet,
+  recordLiveTry,
+  applyRule,
+  formatLive,
+  formatNumber,
+  hasAtMostOneDecimal,
+  isCorrectLiveGuess,
   ruleLabel,
   ruleFormula,
   STAGES,
   type Rule,
   type Stage,
+  type LiveTry,
 } from "@/lib/funktionsmaskinen";
-
-type Try = { input: number; output: number; shown: boolean };
-
-/** Svenskt talformat: minustecken och decimalkomma, högst två decimaler. */
-export function formatLive(n: number): string {
-  const text = String(Math.round(Math.abs(n) * 100) / 100).replace(".", ",");
-  return n < 0 ? `\u2212${text}` : text;
-}
 
 /** Maskinen som läraren kör inför klassen: stoppa in tal, se vad som kommer ut, avslöja regeln. */
 const KEYS = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "\u2212", "0", ","] as const;
+const FUNCTION_KEYS = ["7", "8", "9", "x", "y", "=", "4", "5", "6", "+", "−", "·", "1", "2", "3", "/", "(", ")", "0", ",", "²"] as const;
+
+function appendKey(value: string, key: string): string {
+  if (key === "\u2212") return value.startsWith("\u2212") ? value.slice(1) : `\u2212${value}`;
+  if (key === "," && value.includes(",")) return value;
+  return value.length >= 8 ? value : value + key;
+}
 
 export function FunctionMachineLive({
   stage,
   setStage,
+  challenge,
+  setChallenge,
   customRules,
   useCustomRules = false,
 }: {
   stage: Stage;
   setStage: (s: Stage) => void;
+  challenge: boolean;
+  setChallenge: (value: boolean) => void;
   customRules?: readonly Rule[];
   useCustomRules?: boolean;
 }) {
   const [full, setFull] = useState(false);
   const formula = stage === "7-9" || useCustomRules;
   const [seed, setSeed] = useState(1);
-  const [tries, setTries] = useState<Try[]>([]);
+  const [tries, setTries] = useState<LiveTry[]>([]);
   const [value, setValue] = useState("");
   const [guessFirst, setGuessFirst] = useState(false);
+  const [guess, setGuess] = useState("");
+  const [guessCorrect, setGuessCorrect] = useState(false);
+  const [guessError, setGuessError] = useState("");
+  const [proposedFunction, setProposedFunction] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [error, setError] = useState("");
 
-  const reset = () => { setTries([]); setRevealed(false); setValue(""); setError(""); };
-  const newMachine = () => { setSeed(1 + Math.floor(Math.random() * 1_000_000_000)); reset(); };
-  useEffect(newMachine, [stage]);
+  const resetGuess = useCallback(() => { setGuess(""); setGuessCorrect(false); setGuessError(""); }, []);
+  const reset = useCallback(() => { setTries([]); setRevealed(false); setValue(""); setError(""); setProposedFunction(""); resetGuess(); }, [resetGuess]);
+  const newMachine = useCallback(() => { setSeed(1 + Math.floor(Math.random() * 1_000_000_000)); reset(); }, [reset]);
+  useEffect(newMachine, [stage, challenge, newMachine]);
   useEffect(() => {
     setTries([]);
     setRevealed(false);
     setValue("");
     setError("");
+    setGuess("");
+    setGuessCorrect(false);
+    setGuessError("");
+    setProposedFunction("");
   }, [customRules]);
 
   // Helskärm för smartboard: sidan täcker skärmen och webbläsarens helskärm slås på om det går.
@@ -67,32 +85,51 @@ export function FunctionMachineLive({
       void document.documentElement.requestFullscreen?.().catch(() => {});
     }
   }
-  const press = (key: string) => setValue((v) => {
-    if (key === "\u2212") return v.startsWith("\u2212") ? v.slice(1) : `\u2212${v}`;
-    if (key === "," && v.includes(",")) return v;
-    return v.length >= 8 ? v : v + key;
-  });
-
   const rule = useMemo(() => {
     if (useCustomRules) {
       if (!customRules?.length) return undefined;
       return customRules[Math.abs(seed) % customRules.length];
     }
-    return makeSheet(stage, "rule", 1, seed)[0]?.rule;
-  }, [customRules, seed, stage, useCustomRules]);
+    return makeSheet(stage, "rule", 1, seed, [], challenge)[0]?.rule;
+  }, [customRules, seed, stage, useCustomRules, challenge]);
   const last = tries[tries.length - 1];
   const waiting = last !== undefined && !last.shown;
 
   function insert(e: FormEvent) {
     e.preventDefault();
-    if (!rule) return;
+    if (!rule || waiting) return;
     const input = Number(value.trim().replace(",", ".").replace("\u2212", "-"));
     if (value.trim() === "" || !Number.isFinite(input)) { setError("Skriv ett tal, till exempel 4."); return; }
+    if (!hasAtMostOneDecimal(applyRule(rule, input))) {
+      setError("Resultatet får ha högst en decimal. Välj ett annat intal.");
+      return;
+    }
     setError("");
-    setTries((cur) => [...cur.map((t) => ({ ...t, shown: true })), { input, output: applyRule(rule, input), shown: !guessFirst }]);
+    setTries((cur) => recordLiveTry(cur, rule, input, guessFirst));
     setValue("");
+    resetGuess();
   }
-  const showLast = () => setTries((cur) => cur.map((t) => ({ ...t, shown: true })));
+  const showLast = () => {
+    setTries((cur) => cur.map((t) => ({ ...t, shown: true })));
+    resetGuess();
+  };
+
+  function submitGuess(e: FormEvent) {
+    e.preventDefault();
+    if (!waiting || !last) return;
+    const number = Number(guess.trim().replace(",", ".").replace("\u2212", "-"));
+    if (guess.trim() === "" || !Number.isFinite(number)) {
+      setGuessError("Skriv ett tal, till exempel 4.");
+      return;
+    }
+    setGuessError("");
+    if (isCorrectLiveGuess(number, last.output)) {
+      setTries((cur) => cur.map((t) => ({ ...t, shown: true })));
+      setGuessCorrect(true);
+    } else {
+      setGuess("");
+    }
+  }
 
   return (
     <div data-live-machine data-full={full} className={full ? "fixed inset-0 z-50 space-y-8 overflow-auto bg-card p-6 sm:p-10" : "w-full space-y-6 rounded-lg border bg-card p-4 sm:p-8"}>
@@ -100,6 +137,7 @@ export function FunctionMachineLive({
         {full && <div className="flex items-center gap-2" role="group" aria-label="Stadium">
           {STAGES.map((s) => <Button key={s} size="lg" variant={stage === s ? "default" : "outline"} aria-pressed={stage === s} onClick={() => setStage(s)}>Åk {s.replace("-", "–")}</Button>)}
         </div>}
+        {full && stage === "4-6" && !useCustomRules && <Button type="button" variant={challenge ? "default" : "outline"} aria-pressed={challenge} onClick={() => setChallenge(!challenge)}>Utmaning: baklänges-subtraktion</Button>}
         <Button variant="secondary" disabled={!rule} onClick={newMachine}><Shuffle />Ny maskin</Button>
         <Button variant="outline" disabled={!rule} onClick={() => setRevealed((v) => !v)}>{revealed ? <EyeOff /> : <Eye />}{revealed ? "Dölj regeln" : "Visa regeln"}</Button>
         <label className="flex items-center gap-2 text-sm">
@@ -115,7 +153,7 @@ export function FunctionMachineLive({
           <input id="machine-in" inputMode="decimal" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)}
             className="h-20 w-full rounded-lg border-2 border-input bg-background text-center text-4xl font-bold" />
           <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Sifferknappar">
-            {KEYS.map((k) => <Button key={k} type="button" variant="outline" className={full ? "h-14 text-2xl" : "h-10 text-lg"} onClick={() => press(k)}>{k}</Button>)}
+            {KEYS.map((k) => <Button key={k} type="button" variant="outline" className={full ? "h-14 text-2xl" : "h-10 text-lg"} onClick={() => setValue((v) => appendKey(v, k))}>{k}</Button>)}
           </div>
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-1.5">
             <Button type="button" variant="outline" size="lg" aria-label="Sudda sista siffran" onClick={() => setValue((v) => v.slice(0, -1))}><Delete /></Button>
@@ -123,8 +161,47 @@ export function FunctionMachineLive({
           </div>
         </form>
         <span aria-hidden className="hidden pt-16 text-5xl md:block">→</span>
-        <div data-live-rule className={`mt-9 flex min-h-32 items-center justify-center rounded-2xl border-4 border-foreground bg-secondary px-4 py-6 text-center text-3xl font-bold ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
-          {revealed ? (useCustomRules ? ruleFormula(rule) : ruleLabel(rule, stage)) : "?"}
+        <div className="space-y-4">
+          <div>
+            <p role="status" className={`flex h-9 items-center justify-center text-lg font-semibold text-primary ${full ? "sm:text-2xl" : ""}`}>
+              {guessCorrect ? "Rätt gissat!" : ""}
+            </p>
+            <div data-live-rule className={`flex min-h-32 items-center justify-center rounded-2xl border-4 border-foreground bg-secondary px-4 py-6 text-center text-3xl font-bold ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
+              {revealed ? (useCustomRules ? ruleFormula(rule) : ruleLabel(rule, stage)) : "?"}
+            </div>
+          </div>
+          {full && (
+            <div className="mx-auto max-w-xs space-y-2 text-center">
+              <label htmlFor="machine-proposal" className="block text-lg font-semibold">Vårt förslag på funktion</label>
+              <input id="machine-proposal" autoComplete="off" value={proposedFunction} onChange={(event) => setProposedFunction(event.target.value)} placeholder="t.ex. y = 20 − x"
+                className="h-14 w-full rounded-lg border-2 border-input bg-background px-2 text-center text-2xl font-bold" />
+              <p className="text-sm text-muted-foreground">Förslaget kontrolleras inte automatiskt.</p>
+              <details className="text-left">
+                <summary className="cursor-pointer rounded-md px-2 py-1 text-center text-sm font-medium underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">Visa funktionsknappar</summary>
+                <div className="mt-2 grid grid-cols-6 gap-1" role="group" aria-label="Funktionsknappar">
+                  {FUNCTION_KEYS.map((key) => <Button key={key} type="button" variant="outline" className="h-11 min-w-0 px-1 text-lg" onClick={() => setProposedFunction((current) => current + key)}>{key}</Button>)}
+                  <Button type="button" variant="outline" className="h-11 min-w-0 px-1" aria-label="Sudda sista tecknet i funktionsförslaget" onClick={() => setProposedFunction((current) => current.slice(0, -1))}><Delete /></Button>
+                  <Button type="button" variant="outline" className="col-span-2 h-11 min-w-0 px-1" onClick={() => setProposedFunction("")}>Rensa</Button>
+                </div>
+              </details>
+            </div>
+          )}
+          {(guessFirst || waiting || guessCorrect) && (
+            <form onSubmit={submitGuess} className="mx-auto max-w-xs space-y-2 text-center">
+              <label htmlFor="machine-guess" className="block text-lg font-semibold">Vår gissning (ut)</label>
+              <input id="machine-guess" inputMode="decimal" autoComplete="off" value={guess} disabled={!waiting} onChange={(e) => { setGuess(e.target.value); setGuessError(""); }}
+                className="h-16 w-full rounded-lg border-2 border-input bg-background text-center text-3xl font-bold disabled:opacity-70" />
+              <p className="text-sm text-muted-foreground">Svaret är ett heltal eller har högst en decimal.</p>
+              <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Sifferknappar för gissning">
+                {KEYS.map((k) => <Button key={k} type="button" variant="outline" disabled={!waiting} className={full ? "h-14 text-2xl" : "h-10 text-lg"} onClick={() => { setGuess((v) => appendKey(v, k)); setGuessError(""); }}>{k}</Button>)}
+              </div>
+              <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-1.5">
+                <Button type="button" variant="outline" size="lg" disabled={!waiting} aria-label="Sudda sista siffran i gissningen" onClick={() => { setGuess((v) => v.slice(0, -1)); setGuessError(""); }}><Delete /></Button>
+                <Button type="submit" size="lg" disabled={!waiting}>Kontrollera gissningen</Button>
+              </div>
+              {guessError && <p role="alert" className="text-sm text-destructive">{guessError}</p>}
+            </form>
+          )}
         </div>
         <span aria-hidden className="hidden pt-16 text-5xl md:block">→</span>
         <div className="space-y-2 text-center">
@@ -133,45 +210,43 @@ export function FunctionMachineLive({
             {last === undefined ? "" : last.shown ? formatLive(last.output) : "?"}
           </div>
           <Button variant="outline" className="w-full" disabled={!waiting} onClick={showLast}>Visa vad som kommer ut</Button>
+          <section aria-labelledby="machine-tries-heading" className="pt-4 text-left">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h3 id="machine-tries-heading" className="text-lg font-semibold">Det här har vi provat</h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={tries.length === 0}
+                onClick={reset}
+              >
+                Rensa tabellen
+              </Button>
+            </div>
+            {tries.length === 0 ? (
+              <p className="text-muted-foreground">
+                Skriv ett tal i rutan In och tryck på Stoppa in.
+                {guessFirst && " Det första resultatet visas direkt, sedan får klassen gissa."}
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {tries.map((t, i) => (
+                  <div
+                    key={i}
+                    data-live-try
+                    className={`overflow-hidden rounded-md border text-center font-semibold ${full ? "min-w-20 text-3xl" : "min-w-16 text-xl"}`}
+                  >
+                    <div className="border-b bg-muted px-2 py-1">{formatNumber(t.input)}</div>
+                    <div className="px-2 py-1 text-primary">
+                      {t.shown ? formatLive(t.output) : "?"}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       </div>}
       {rule && error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-
-      {rule && (
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-lg font-semibold">Det här har vi provat</h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={tries.length === 0}
-              onClick={reset}
-            >
-              Rensa tabellen
-            </Button>
-          </div>
-          {tries.length === 0 ? (
-            <p className="text-muted-foreground">
-              Skriv ett tal i rutan In och tryck på Stoppa in.
-            </p>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {tries.map((t, i) => (
-                <div
-                  key={i}
-                  data-live-try
-                  className={`overflow-hidden rounded-md border text-center font-semibold ${full ? "min-w-28 text-4xl" : "min-w-20 text-2xl"}`}
-                >
-                  <div className="border-b bg-muted px-3 py-1">{formatLive(t.input)}</div>
-                  <div className="px-3 py-1 text-primary">
-                    {t.shown ? formatLive(t.output) : "?"}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

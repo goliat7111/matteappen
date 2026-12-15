@@ -40,3 +40,11 @@ describe("filtrering av spelkatalogen", () => {
     expect(markup).toContain("Bråk, decimaler och procent");
   });
 });
+
+describe("sökning i spelkatalogen", () => {
+  it("visar en märkt sökruta", () => {
+    const markup = renderFilter("all");
+    expect(markup).toContain('for="game-search"');
+    expect(markup).toContain('type="search"');
+  });
+});

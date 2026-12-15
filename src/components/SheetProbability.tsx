@@ -84,6 +84,64 @@ function DiceProtocol() {
   );
 }
 
+export function BottleRecordingSheet() {
+  return (
+    <div className="a4-page flex h-[297mm] flex-col text-sheet-ink" data-sheet="bottle-protocol">
+      <SheetHeader title="Flaskexperiment" subtitle="Resultat och andelar" score=" " />
+      <div className="game-sheet-instructions mt-[4mm] leading-snug">
+        <p>Skriv in färgerna och sätt ett streck för varje resultat. Räkna sedan ihop strecken.</p>
+        <p>
+          När du har gjort minst en skakning är andelen för en färg antalet resultat för färgen
+          delat med det totala antalet skakningar.
+        </p>
+        <p>
+          Vid fler än fyra färger: använd ett blad till och skriv samma totala antal skakningar på
+          båda bladen.
+        </p>
+      </div>
+      <table className="mt-[4mm] w-full table-fixed border-collapse text-[11pt]">
+        <thead>
+          <tr>
+            <th scope="col" className="w-[28mm] border border-sheet-ink p-[2mm] text-left">
+              Färg
+            </th>
+            <th scope="col" className="border border-sheet-ink p-[2mm] text-left">
+              Streck för varje resultat
+            </th>
+            <th scope="col" className="w-[25mm] border border-sheet-ink p-[2mm] text-left">
+              Antal
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: 4 }, (_, index) => (
+            <tr key={index} className="h-[21mm]">
+              <th
+                scope="row"
+                className="border border-sheet-ink p-[2mm] text-left align-top font-normal"
+              >
+                {index + 1}.
+              </th>
+              <td className="border border-sheet-ink" />
+              <td className="border border-sheet-ink" />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="my-[4mm] text-[11pt]">Totalt antal skakningar: __________________</p>
+      <h3 className="text-[12pt] font-bold">Räkna ut andelarna</h3>
+      <p className="mt-[1mm] text-[10pt]">Antal för färgen / totalt antal skakningar = andel</p>
+      <div className="mt-[3mm] grid flex-1 grid-cols-2 grid-rows-2 gap-[3mm]">
+        {Array.from({ length: 4 }, (_, index) => (
+          <section key={index} className="rounded-[2mm] border border-sheet-ink p-[3mm]">
+            <h4 className="text-[11pt] font-semibold">Färg {index + 1}: __________________</h4>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SheetProbability({ protocol }: { protocol: ProbabilityProtocol }) {
   const title = protocol === "bottles" ? "Flaskor" : protocol === "coins" ? "Mynt" : "Tärningar";
   return (
