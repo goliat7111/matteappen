@@ -548,6 +548,148 @@ body {
   flex-direction: column;
   height: 297mm;
 }
+.fraction-understanding-page {
+  display: flex;
+  flex-direction: column;
+  height: 297mm;
+}
+.fraction-understanding-note {
+  margin: 2mm 0 0;
+  font-size: 9pt;
+}
+.fraction-understanding-grid {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  margin-top: 3mm;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 2mm;
+}
+.fraction-understanding-grid--expanded {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.fraction-understanding-grid--expanded .fraction-understanding-task {
+  font-size: 11pt;
+}
+.fraction-understanding-extra-figure {
+  display: block;
+  width: 100%;
+  height: 25mm;
+  margin: 3mm 0;
+}
+.fraction-understanding-task {
+  min-width: 0;
+  min-height: 0;
+  padding: 2mm;
+  border: 0.3mm solid #bbb;
+  font-size: 10pt;
+  line-height: 1.2;
+}
+.fraction-understanding-task-heading {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9pt;
+}
+.fraction-understanding-task-heading span {
+  color: #555;
+  font-size: 7pt;
+}
+.fraction-understanding-figure {
+  display: block;
+  width: 100%;
+  height: 28mm;
+  margin-top: 1mm;
+}
+.fraction-understanding-options {
+  display: flex;
+  align-items: center;
+  margin-top: 1mm;
+}
+.fraction-understanding-option {
+  width: 33.333%;
+  text-align: center;
+  font-size: 8pt;
+}
+.fraction-understanding-option svg {
+  display: block;
+  width: 100%;
+  height: 15mm;
+}
+.fraction-understanding-dots {
+  display: block;
+  width: 100%;
+  height: 21mm;
+}
+.fraction-understanding-answer {
+  color: #b91c1c;
+  font-weight: bold;
+}
+.fraction-progress-expression,
+.fraction-progress-term,
+.fraction-progress-final {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1mm;
+}
+.fraction-progress-expression {
+  min-height: 15mm;
+  margin-top: 2mm;
+  font-size: 15pt;
+}
+.fraction-progress-expression .fraction-wall-value {
+  font-size: 15pt;
+}
+.fraction-progress-compound {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 9pt;
+  line-height: 1;
+}
+.fraction-progress-compound > span:first-child {
+  border-bottom: 0.3mm solid currentColor;
+  padding-bottom: 1mm;
+}
+.fraction-progress-compound .fraction-wall-value {
+  font-size: 9pt;
+}
+.fraction-progress-pictures {
+  display: flex;
+  gap: 4mm;
+  justify-content: center;
+  margin: 2mm 0;
+}
+.fraction-progress-pictures svg {
+  width: 30mm;
+  height: 7mm;
+}
+.fraction-progress-answer {
+  color: #b91c1c;
+  text-align: center;
+  margin-top: 3mm;
+}
+.fraction-progress-final {
+  margin-top: 2mm;
+  font-size: 12pt;
+}
+.fraction-progress-grid--compact .fraction-progress-expression {
+  min-height: 12mm;
+  margin-top: 0;
+  font-size: 12pt;
+}
+.fraction-progress-grid--compact .fraction-progress-expression .fraction-wall-value {
+  font-size: 12pt;
+}
+.fraction-progress-grid--compact .fraction-progress-pictures {
+  margin: 0;
+}
+.fraction-progress-grid--compact .fraction-progress-answer,
+.fraction-progress-grid--compact .fraction-progress-final {
+  margin-top: 0;
+}
 .fraction-add-instruction {
   margin: 3mm 0 0;
   font-size: 10pt;

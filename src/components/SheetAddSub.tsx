@@ -57,8 +57,8 @@ export function AddSubSetup({
           ? {
               gridTemplateColumns: `repeat(${totalCols}, minmax(0, 1fr))`,
               gridTemplateRows: `repeat(${totalRows}, minmax(0, 1fr))`,
-            width: "100%",
-            height: "100%",
+              width: "100%",
+              height: "100%",
               ...cellStyle,
             }
           : {
@@ -117,6 +117,7 @@ export function SheetAddSub({
   showHeader = true,
   startIndex = 0,
   scoreTotal = tasks.length,
+  subtitleOverride,
 }: {
   tasks: AddSubTask[];
   answers: boolean;
@@ -126,6 +127,7 @@ export function SheetAddSub({
   showHeader?: boolean;
   startIndex?: number;
   scoreTotal?: number;
+  subtitleOverride?: string;
 }) {
   const op = tasks[0]?.op ?? "add";
   const title = op === "add" ? "Addition" : "Subtraktion";
@@ -153,7 +155,7 @@ export function SheetAddSub({
       {showHeader && (
         <SheetHeader
           title={answers ? `${title} – Facit` : title}
-          subtitle={subtitle}
+          subtitle={subtitleOverride ?? subtitle}
           score={`av ${scoreTotal}`}
         />
       )}

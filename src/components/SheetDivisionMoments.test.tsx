@@ -65,6 +65,86 @@ describe("divisionsmomentens blad", () => {
     expect(render([task], 54, false)).not.toContain("Vänd andra talet");
   });
 
+  it("visar kvoten av täljarna när bråken har samma nämnare", () => {
+    const task: DivisionMomentTask = {
+      dividend: { kind: "fraction", numerator: 2, denominator: 5 },
+      divisor: { kind: "fraction", numerator: 4, denominator: 5 },
+    };
+    const sheet = (answers: boolean) =>
+      renderToStaticMarkup(
+        <SheetDivisionMoments
+          tasks={[task]}
+          moment={50}
+          label="Test"
+          answers={answers}
+          showPictures={false}
+          fractionWorking="common-denominator"
+        />,
+      );
+    expect(sheet(true)).toContain("Samma nämnare: dividera täljarna.");
+    expect(sheet(true)).toContain('aria-label="2/4"');
+    expect(sheet(true)).toContain('aria-label="1/2"');
+    expect(sheet(true)).not.toContain("Vänd andra talet");
+    expect(sheet(false)).not.toContain("Samma nämnare: dividera täljarna.");
+    expect(render([task], 50)).toContain("Vänd andra talet och multiplicera.");
+  });
+
+  it("visar heltalskvoten med direkt division av täljarna", () => {
+    const task: DivisionMomentTask = {
+      dividend: { kind: "fraction", numerator: 4, denominator: 5 },
+      divisor: { kind: "fraction", numerator: 2, denominator: 5 },
+    };
+    const key = renderToStaticMarkup(
+      <SheetDivisionMoments
+        tasks={[task]}
+        moment={50}
+        label="Test"
+        answers
+        showPictures={false}
+        fractionWorking="common-denominator"
+      />,
+    );
+    expect(key).toContain('aria-label="4/2"');
+    expect(key).toContain("Samma nämnare: dividera täljarna.");
+    expect(key).not.toContain("Vänd andra talet");
+  });
+
+  it("visar direkt division av täljaren för 5/7 delat med 5", () => {
+    const task: DivisionMomentTask = {
+      dividend: { kind: "fraction", numerator: 5, denominator: 7 },
+      divisor: { kind: "decimal", value: 5, decimals: 0 },
+    };
+    const key = renderToStaticMarkup(
+      <SheetDivisionMoments
+        tasks={[task]}
+        moment={48}
+        label="Test"
+        answers
+        showPictures={false}
+        fractionWorking="direct-numerator"
+      />,
+    );
+    expect(key).toContain("Dela täljaren: 5 ÷ 5 = 1.");
+    expect(key).toContain('aria-label="1/7"');
+    expect(key).not.toContain("Vänd andra talet");
+    const reducible: DivisionMomentTask = {
+      dividend: { kind: "fraction", numerator: 6, denominator: 8 },
+      divisor: { kind: "decimal", value: 3, decimals: 0 },
+    };
+    const reducedKey = renderToStaticMarkup(
+      <SheetDivisionMoments
+        tasks={[reducible]}
+        moment={48}
+        label="Test"
+        answers
+        showPictures={false}
+        fractionWorking="direct-numerator"
+      />,
+    );
+    expect(reducedKey).toContain('aria-label="2/8"');
+    expect(reducedKey).toContain('aria-label="1/4"');
+  });
+
   it("skiljer på att dela lika och att gruppera", () => {
     const task: DivisionMomentTask = {
       dividend: { kind: "decimal", value: 6, decimals: 0 },

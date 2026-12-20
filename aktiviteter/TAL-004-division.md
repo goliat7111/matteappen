@@ -14,11 +14,11 @@
 
 ## Funktion och matematisk modell
 
-Det separata nivåläget innehåller 54 moment i sju huvudnivåer. Det tidigare inställningsläget och dess progressionsserie finns kvar.
+Det separata nivåläget innehåller 54 numrerade moment i sju huvudnivåer. Moment 34 är uppdelat i 34 a med ensiffrig nämnare och 34 b med tvåsiffrig nämnare. Moment 48 är uppdelat i 48 a, där bråkets täljare kan delas direkt med heltalet, och 48 b, där den inte kan det. Moment 50 är indelat i 50 a med samma nämnare och heltalskvot, 50 b med samma nämnare och bråkkvot, 50 c med olika nämnare och enkel heltalskvot 1–5 samt 50 d med olika nämnare och mer krävande kvoter. I 50 c är täljarnas respektive nämnarnas samband enkla multiplar. Det tidigare inställningsläget och dess progressionsserie finns kvar.
 
 Delningsdivision och innehållsdivision har olika instruktioner och valbart bildstöd. Tabelluppgifter utan bilder har 45 uppgifter; övriga blad har 12. För uppställningsmomenten kan läraren välja egen uppställning eller kort division. Elevblad, facit, utskrift, PDF och nya slumpade varianter är valbara.
 
-Mellanrester och nollor i kvoten analyseras positionsvis. Slutrest anges separat. Decimala och rationella svar beräknas från heltal och förkortade bråk. Periodiska svar beräknas till minst tre decimaler och avrundas till två; avrundningsmomentet anger en, två eller tre decimaler vid varje uppgift. Exakta svar avrundas inte. Bråkfacit visar invertering och förkortning; decimal nämnare förlängs till heltal.
+Mellanrester och nollor i kvoten analyseras positionsvis. Slutrest anges separat. Decimala och rationella svar beräknas från heltal och förkortade bråk. Periodiska svar beräknas till minst tre decimaler och avrundas till två; avrundningsmomentet anger en, två eller tre decimaler vid varje uppgift. Exakta svar avrundas inte. Bråkfacit visar direkt division av täljaren i 48 a, kvoten av täljarna i 50 a/b samt invertering och förkortning i 48 b och 50 c/d. Decimal nämnare förlängs till heltal.
 
 ## Teknik
 
@@ -35,6 +35,9 @@ Mellanrester och nollor i kvoten analyseras positionsvis. Slutrest anges separat
 - [x] Matematiska resultat, taltyper, mellanrester, slutrester och nollor i kvoten testas automatiskt.
 - [x] Periodiska svar, exakt decimalresultat, bråkomvandling och de två gruppmodellerna testas automatiskt.
 - [x] Alla 54 moment och sidornas yttre gränser har kontrollerats i webbläsarens utskriftsläge.
+- [x] Moment 34 a och 34 b har kontrollerats för korrekt nämnare och exakt kvot; 34 a har även kontrollerats i utskriftsläge och PDF-förhandsvisning.
+- [x] Moment 48 a/b och tidigare versioner av 50 a/b har kontrollerats matematiskt och i utskriftsläge; 50 a även i PDF-förhandsvisning.
+- [x] Moment 50 a–d har testats matematiskt och kontrollerats med elevblad och facit i utskriftsläge; 50 c även i PDF-förhandsvisning.
 - [x] Bildstödets 12/45 uppgifter, återgång till den äldre progressionsserien samt PDF-förhandsvisning för moment 1, 43 och 54 har kontrollerats.
 - [x] Större ändring D: påverkade funktioner, matematik, tester och innehållskatalog dokumenterade. Äldre divisionslägen behålls.
 - [ ] Sluttest C: fysisk utskrift, samtliga skärmstorlekar och publicerad version återstår att kontrollera.

@@ -90,6 +90,7 @@ export function SheetFractionAddition({
   op = "add",
   offset = 0,
   showWorking = false,
+  subtitleOverride,
 }: {
   tasks: readonly FractionAdditionTask[];
   answers: boolean;
@@ -98,6 +99,7 @@ export function SheetFractionAddition({
   op?: "add" | "sub";
   offset?: number;
   showWorking?: boolean;
+  subtitleOverride?: string;
 }) {
   const hasComparisons = tasks.some((task) => task.kind === "comparison");
   const hasAdditions = tasks.some(
@@ -119,7 +121,8 @@ export function SheetFractionAddition({
       <SheetHeader
         title={answers ? `${title} – Facit` : title}
         subtitle={
-          hasOrdering
+          subtitleOverride ??
+          (hasOrdering
             ? "Bråk"
             : hasComparisons
               ? hasAdditions
@@ -127,7 +130,7 @@ export function SheetFractionAddition({
                 : "Jämförelse av bråk"
               : op === "sub"
                 ? "Subtraktion av bråk"
-                : "Addition av bråk"
+                : "Addition av bråk")
         }
         score={`av ${tasks.length}`}
       />

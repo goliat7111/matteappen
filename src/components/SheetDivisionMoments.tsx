@@ -131,6 +131,56 @@ function FractionWorking({ task }: { task: DivisionMomentTask }) {
   );
 }
 
+function SameDenominatorWorking({ task }: { task: DivisionMomentTask }) {
+  const a = rationalValue(task.dividend);
+  const b = rationalValue(task.divisor);
+  if (a.d !== b.d || b.n <= 0) throw new Error("Bråken måste ha samma nämnare.");
+  const result = divisionMomentResult(task);
+  const reduced = result.n !== a.n || result.d !== b.n;
+  return (
+    <>
+      <p className="fraction-working-explanation">Samma nämnare: dividera täljarna.</p>
+      <div className="multiplication-conversion">
+        <span>=</span>
+        <Rational n={a.n} d={b.n} />
+        {reduced && (
+          <>
+            <span>=</span>
+            <Rational {...result} />
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+function DirectNumeratorWorking({ task }: { task: DivisionMomentTask }) {
+  const a = rationalValue(task.dividend);
+  const b = rationalValue(task.divisor);
+  if (b.d !== 1 || b.n <= 0 || a.n % b.n !== 0)
+    throw new Error("Täljaren måste kunna delas med heltalet.");
+  const numerator = a.n / b.n;
+  const result = divisionMomentResult(task);
+  const reduced = result.n !== numerator || result.d !== a.d;
+  return (
+    <>
+      <p className="fraction-working-explanation">
+        Dela täljaren: {a.n} ÷ {b.n} = {numerator}.
+      </p>
+      <div className="multiplication-conversion">
+        <span>=</span>
+        <Rational n={numerator} d={a.d} />
+        {reduced && (
+          <>
+            <span>=</span>
+            <Rational {...result} />
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
 function Groups({
   task,
   moment,
@@ -188,12 +238,16 @@ export function SheetDivisionMoments({
   tasks,
   moment,
   label,
+  subtitleOverride,
+  fractionWorking = "invert",
   answers,
   showPictures,
 }: {
   tasks: readonly DivisionMomentTask[];
   moment: number;
   label: string;
+  subtitleOverride?: string;
+  fractionWorking?: "direct-numerator" | "common-denominator" | "invert";
   answers: boolean;
   showPictures: boolean;
 }) {
@@ -214,7 +268,7 @@ export function SheetDivisionMoments({
     <div className="a4-page fraction-add-page">
       <SheetHeader
         title={answers ? "Division – Facit" : "Division"}
-        subtitle={`${moment}. ${label}`}
+        subtitle={subtitleOverride ?? `${moment}. ${label}`}
         score={`av ${tasks.length}`}
       />
       <p className="fraction-add-instruction">
@@ -279,7 +333,15 @@ export function SheetDivisionMoments({
                     : "Samma tecken ger en positiv kvot."}
                 </p>
               )}
-              {answers && fractional && <FractionWorking task={task} />}
+              {answers &&
+                fractional &&
+                (fractionWorking === "common-denominator" ? (
+                  <SameDenominatorWorking task={task} />
+                ) : fractionWorking === "direct-numerator" ? (
+                  <DirectNumeratorWorking task={task} />
+                ) : (
+                  <FractionWorking task={task} />
+                ))}
               {moment <= 2 && showPictures && (
                 <Groups task={task} moment={moment} answers={answers} />
               )}

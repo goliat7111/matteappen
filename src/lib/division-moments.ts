@@ -60,9 +60,9 @@ export const DIVISION_MOMENTS = [
   "Nämnare mellan 0 och 1",
   "Båda talen i decimalform",
   "Olika antal decimaler",
-  "Bråk dividerat med heltal",
+  "Bråk dividerat med heltal – täljaren kan inte delas direkt",
   "Heltal dividerat med bråk",
-  "Bråk dividerat med bråk",
+  "Olika nämnare – utmaning",
   "Blandad form",
   "Ett negativt tal",
   "Två negativa tal",
@@ -126,6 +126,23 @@ export const DIVISION_GRADES = [
   "8",
 ] as const;
 
+export const DIVISION_MOMENT_34A = "34a";
+export const DIVISION_MOMENT_34A_LABEL = "Enkel exakt division med ensiffrig nämnare";
+export const DIVISION_MOMENT_48A = "48a";
+export const DIVISION_MOMENT_48A_LABEL = "Bråk dividerat med heltal – täljaren kan delas direkt";
+export const DIVISION_MOMENT_50A = "50a";
+export const DIVISION_MOMENT_50A_LABEL = "Samma nämnare – heltalskvot";
+export const DIVISION_MOMENT_50B = "50b";
+export const DIVISION_MOMENT_50C = "50c";
+export const DIVISION_SPLIT_MOMENTS = [
+  { number: 34, id: DIVISION_MOMENT_34A, label: DIVISION_MOMENT_34A_LABEL },
+  { number: 48, id: DIVISION_MOMENT_48A, label: DIVISION_MOMENT_48A_LABEL },
+  { number: 50, id: DIVISION_MOMENT_50A, label: DIVISION_MOMENT_50A_LABEL },
+  { number: 50, id: DIVISION_MOMENT_50B, label: "Samma nämnare – bråkkvot" },
+  { number: 50, id: DIVISION_MOMENT_50C, label: "Olika nämnare – enkel heltalskvot" },
+] as const;
+export type DivisionMomentId = number | (typeof DIVISION_SPLIT_MOMENTS)[number]["id"];
+
 export type DivisionMomentTask = {
   dividend: MultiplicationFactor;
   divisor: MultiplicationFactor;
@@ -168,6 +185,43 @@ export function divisionMomentResult(task: DivisionMomentTask) {
 }
 
 const pools = new Map<number, DivisionTask[]>();
+type FractionDivisionPair = { a: number; d: number; b: number; e: number };
+const fractionDivisionPools = new Map<boolean, FractionDivisionPair[]>();
+
+function isSimpleFractionDivision({ a, d, b, e }: FractionDivisionPair) {
+  const numerator = a * e;
+  const denominator = d * b;
+  return (
+    d !== e &&
+    a <= 4 &&
+    b <= 4 &&
+    (a % b === 0 || b % a === 0) &&
+    (d % e === 0 || e % d === 0) &&
+    numerator % denominator === 0 &&
+    numerator / denominator <= 5
+  );
+}
+
+function fractionDivisionPool(simple: boolean): FractionDivisionPair[] {
+  const cached = fractionDivisionPools.get(simple);
+  if (cached) return cached;
+  const pairs: FractionDivisionPair[] = [];
+  for (let d = 2; d <= 9; d++) {
+    for (let e = 2; e <= (simple ? 10 : 9); e++) {
+      if (d === e) continue;
+      for (let a = 1; a < d; a++) {
+        for (let b = 1; b < e; b++) {
+          const pair = { a, d, b, e };
+          if (isSimpleFractionDivision(pair) === simple) pairs.push(pair);
+        }
+      }
+    }
+  }
+  if (!pairs.length) throw new Error("Hittade inga passande bråkdivisioner.");
+  fractionDivisionPools.set(simple, pairs);
+  return pairs;
+}
+
 function integerPool(moment: number): DivisionTask[] {
   const cached = pools.get(moment);
   if (cached) return cached;
@@ -218,14 +272,14 @@ function integerPool(moment: number): DivisionTask[] {
 }
 
 export function generateDivisionMoment(
-  moment: number,
+  moment: DivisionMomentId,
   count: number,
   random = Math.random,
 ): DivisionMomentTask[] {
   if (
-    !Number.isInteger(moment) ||
-    moment < 1 ||
-    moment > DIVISION_MOMENTS.length ||
+    (typeof moment === "number"
+      ? !Number.isInteger(moment) || moment < 1 || moment > DIVISION_MOMENTS.length
+      : !DIVISION_SPLIT_MOMENTS.some((split) => split.id === moment)) ||
     !Number.isInteger(count) ||
     count < 1
   )
@@ -269,6 +323,31 @@ export function generateDivisionMoment(
     };
   };
   return Array.from({ length: count }, (_, index) => {
+    if (moment === DIVISION_MOMENT_34A) {
+      const b = rand(2, 9);
+      return whole(b * rand(Math.ceil(100 / b), 99), b);
+    }
+    if (moment === DIVISION_MOMENT_48A) {
+      const b = rand(2, 6);
+      const d = rand(b + 1, 9);
+      return { dividend: fraction(b * rand(1, Math.floor((d - 1) / b)), d), divisor: integer(b) };
+    }
+    if (moment === DIVISION_MOMENT_50A) {
+      const d = rand(3, 9);
+      const b = rand(1, Math.floor((d - 1) / 2));
+      const a = b * rand(2, Math.floor((d - 1) / b));
+      return { dividend: fraction(a, d), divisor: fraction(b, d) };
+    }
+    if (moment === DIVISION_MOMENT_50B) {
+      const d = rand(3, 9);
+      const b = rand(2, d - 1);
+      const a = pick(range(1, d - 1).filter((value) => value % b !== 0));
+      return { dividend: fraction(a, d), divisor: fraction(b, d) };
+    }
+    if (moment === DIVISION_MOMENT_50C) {
+      const { a, d, b, e } = pick(fractionDivisionPool(true));
+      return { dividend: fraction(a, d), divisor: fraction(b, e) };
+    }
     if (moment >= 17 && moment <= 33) {
       const setup = pick(integerPool(moment));
       return {
@@ -373,16 +452,17 @@ export function generateDivisionMoment(
     }
     if (moment === 48) {
       const d = rand(2, 9);
-      return { dividend: fraction(rand(1, d - 1), d), divisor: integer(rand(2, 6)) };
+      const b = rand(2, 6);
+      const n = pick(range(1, d - 1).filter((value) => value % b !== 0));
+      return { dividend: fraction(n, d), divisor: integer(b) };
     }
     if (moment === 49) {
       const d = rand(2, 9);
       return { dividend: integer(rand(2, 9)), divisor: fraction(rand(1, d - 1), d) };
     }
     if (moment === 50) {
-      const d = rand(2, 9);
-      const e = rand(2, 9);
-      return { dividend: fraction(rand(1, d - 1), d), divisor: fraction(rand(1, e - 1), e) };
+      const { a, d, b, e } = pick(fractionDivisionPool(false));
+      return { dividend: fraction(a, d), divisor: fraction(b, e) };
     }
     if (moment === 51) {
       const d = rand(2, 6);

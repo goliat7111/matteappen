@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
 import {
   DIVISION_GRADES,
   DIVISION_GROUPS,
+  DIVISION_MOMENT_48A,
+  DIVISION_MOMENT_50A,
+  DIVISION_MOMENT_50B,
   DIVISION_MOMENTS,
+  DIVISION_SPLIT_MOMENTS,
   generateDivisionMoment,
+  type DivisionMomentId,
   type DivisionMomentTask,
 } from "@/lib/division-moments";
 import { showKey, showSheet, type PrintContent } from "@/lib/print-content";
@@ -19,9 +24,32 @@ import { ZoomControls } from "./ZoomControls";
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
 
+function momentNumberFor(moment: DivisionMomentId): number {
+  if (typeof moment === "number") return moment;
+  const split = DIVISION_SPLIT_MOMENTS.find((item) => item.id === moment);
+  if (!split) throw new Error("Okänt divisionsmoment.");
+  return split.number;
+}
+
+function momentDetails(moment: DivisionMomentId) {
+  const number = momentNumberFor(moment);
+  const variants = DIVISION_SPLIT_MOMENTS.filter((item) => item.number === number);
+  const index = variants.findIndex((item) => item.id === moment);
+  const suffix = variants.length
+    ? String.fromCharCode(97 + (index < 0 ? variants.length : index))
+    : "";
+  const label = index >= 0 ? variants[index]!.label : DIVISION_MOMENTS[number - 1]!;
+  return {
+    number,
+    label,
+    display: `${number}${suffix ? ` ${suffix}` : ""}`,
+    file: `${number}${suffix}`,
+  };
+}
+
 export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
   const [group, setGroup] = useState(0);
-  const [moment, setMoment] = useState(1);
+  const [moment, setMoment] = useState<DivisionMomentId>(1);
   const [pictures, setPictures] = useState(true);
   const [ownSetup, setOwnSetup] = useState(true);
   const [tasks, setTasks] = useState<DivisionMomentTask[]>([]);
@@ -49,9 +77,10 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
     };
   }, []);
 
-  const regenerate = (nextMoment: number, nextGroup: number, nextPictures = pictures) => {
+  const regenerate = (nextMoment: DivisionMomentId, nextGroup: number, nextPictures = pictures) => {
     try {
-      const count = nextMoment <= 12 && (nextMoment > 2 || !nextPictures) ? 45 : 12;
+      const number = momentNumberFor(nextMoment);
+      const count = number <= 12 && (number > 2 || !nextPictures) ? 45 : 12;
       const next = generateDivisionMoment(nextMoment, count);
       setTasks(next);
       setMoment(nextMoment);
@@ -77,7 +106,8 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
       const url = URL.createObjectURL(result.blob);
       previewUrl.current = url;
       setPreview({ ...result, url });
-      setFileName(`division-moment-${moment}-${new Date().toISOString().slice(0, 10)}`);
+      const fileMoment = momentDetails(moment).file;
+      setFileName(`division-moment-${fileMoment}-${new Date().toISOString().slice(0, 10)}`);
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -95,9 +125,9 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
     closePreview();
   };
   const selectedGroup = DIVISION_GROUPS[group]!;
-  const label = DIVISION_MOMENTS[moment - 1]!;
+  const { number: momentNumber, display: momentDisplay, label } = momentDetails(moment);
   const sheet = (answers: boolean) => {
-    if (moment >= 13 && moment <= 42) {
+    if (momentNumber >= 13 && momentNumber <= 42) {
       const setups = tasks.map((task) => {
         if (!task.setup) throw new Error("Divisionsuppställningen saknas.");
         return task.setup;
@@ -107,15 +137,23 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
           tasks={setups}
           answers={answers}
           ownSetup={ownSetup}
-          subtitleOverride={`${moment}. ${label}`}
+          subtitleOverride={`${momentDisplay}. ${label}`}
         />
       );
     }
     return (
       <SheetDivisionMoments
         tasks={tasks}
-        moment={moment}
+        moment={momentNumber}
         label={label}
+        subtitleOverride={`${momentDisplay}. ${label}`}
+        fractionWorking={
+          moment === DIVISION_MOMENT_48A
+            ? "direct-numerator"
+            : moment === DIVISION_MOMENT_50A || moment === DIVISION_MOMENT_50B
+              ? "common-denominator"
+              : "invert"
+        }
         answers={answers}
         showPictures={pictures}
       />
@@ -157,7 +195,11 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
               value={group}
               onChange={(event) => {
                 const next = Number(event.target.value);
-                regenerate(DIVISION_GROUPS[next]!.first, next);
+                const first = DIVISION_GROUPS[next]!.first;
+                regenerate(
+                  DIVISION_SPLIT_MOMENTS.find((item) => item.number === first)?.id ?? first,
+                  next,
+                );
               }}
             >
               {DIVISION_GROUPS.map((item, index) => (
@@ -172,21 +214,36 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
             <select
               className="mt-1 block w-full rounded-md border border-input bg-background px-2 py-1.5"
               value={moment}
-              onChange={(event) => regenerate(Number(event.target.value), group)}
+              onChange={(event) => {
+                const extra = DIVISION_SPLIT_MOMENTS.find((item) => item.id === event.target.value);
+                regenerate(extra?.id ?? Number(event.target.value), group);
+              }}
             >
               {DIVISION_MOMENTS.slice(selectedGroup.first - 1, selectedGroup.last).map(
-                (text, index) => (
-                  <option key={selectedGroup.first + index} value={selectedGroup.first + index}>
-                    {selectedGroup.first + index}. {text}
-                  </option>
-                ),
+                (text, index) => {
+                  const number = selectedGroup.first + index;
+                  const extras = DIVISION_SPLIT_MOMENTS.filter((item) => item.number === number);
+                  return (
+                    <Fragment key={number}>
+                      {extras.map((extra, i) => (
+                        <option key={extra.id} value={extra.id}>
+                          {number} {String.fromCharCode(97 + i)}. {extra.label}
+                        </option>
+                      ))}
+                      <option value={number}>
+                        {number}
+                        {extras.length ? ` ${String.fromCharCode(97 + extras.length)}` : ""}. {text}
+                      </option>
+                    </Fragment>
+                  );
+                },
               )}
             </select>
           </label>
           <p className="text-xs text-muted-foreground">
-            Rekommenderad årskurs: {DIVISION_GRADES[moment - 1]}
+            Rekommenderad årskurs: {DIVISION_GRADES[momentNumber - 1]}
           </p>
-          {moment <= 2 && (
+          {momentNumber <= 2 && (
             <button
               type="button"
               className={buttonClass(pictures)}
@@ -195,7 +252,7 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
               {pictures ? "Utan bildstöd" : "Med bildstöd"}
             </button>
           )}
-          {moment >= 13 && moment <= 42 && (
+          {momentNumber >= 13 && momentNumber <= 42 && (
             <fieldset>
               <legend className="mb-2 text-sm font-medium">Uppställning</legend>
               <div className="flex flex-wrap gap-2">

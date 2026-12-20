@@ -52,6 +52,33 @@ function FractionPage() {
             Övningar
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Link to="/brakforstaelse" className={cardClass}>
+              <div>
+                <h3 className="font-display text-lg font-semibold">Bråkförståelse</h3>
+                <p className="text-sm text-muted-foreground">
+                  Skapa nivåbaserade arbetsblad om helheter, delar och antal.
+                </p>
+              </div>
+              <ArrowRight className={arrowClass} />
+            </Link>
+            <Link to="/brakaddition-nivaer" className={cardClass}>
+              <div>
+                <h3 className="font-display text-lg font-semibold">Nivåbaserad bråkaddition</h3>
+                <p className="text-sm text-muted-foreground">
+                  Skapa arbetsblad och facit utifrån additionsmoment A01–A48.
+                </p>
+              </div>
+              <ArrowRight className={arrowClass} />
+            </Link>
+            <Link to="/braksubtraktion-nivaer" className={cardClass}>
+              <div>
+                <h3 className="font-display text-lg font-semibold">Nivåbaserad bråksubtraktion</h3>
+                <p className="text-sm text-muted-foreground">
+                  Skapa arbetsblad och facit utifrån subtraktionsmoment S01–S50.
+                </p>
+              </div>
+              <ArrowRight className={arrowClass} />
+            </Link>
             <Link to="/addition" search={{ exercise: "fractions" }} className={cardClass}>
               <div>
                 <h3 className="font-display text-lg font-semibold">Addera bråk</h3>

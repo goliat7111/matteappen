@@ -17,6 +17,37 @@ async function renderRoute(path: string) {
 }
 
 describe("bråkens direktlänkar", () => {
+  it("visar den fristående bråkförståelsen utan att ersätta äldre övningar", async () => {
+    const overview = await renderRoute("/brak");
+    expect(overview).toContain('href="/brakforstaelse"');
+    expect(overview).toContain("Addera bråk");
+    expect(overview).toContain("Subtrahera bråk");
+    const sheet = await renderRoute("/brakforstaelse");
+    expect(sheet).toContain("Bråkförståelse");
+    expect(sheet).toContain('data-moment="B01"');
+    expect(sheet).toContain("Skapa nya arbetsblad");
+  });
+
+  it("visar den nivåbaserade bråkadditionen som en separat övning", async () => {
+    const overview = await renderRoute("/brak");
+    expect(overview).toContain('href="/brakaddition-nivaer"');
+    expect(overview).toContain("Addera bråk");
+    const sheet = await renderRoute("/brakaddition-nivaer");
+    expect(sheet).toContain("Nivåbaserad bråkaddition");
+    expect(sheet).toContain('data-moment="A01"');
+    expect(sheet).toContain("Skapa nya arbetsblad");
+  });
+
+  it("visar nivåbaserad bråksubtraktion utan att ersätta tidigare övningar", async () => {
+    const overview = await renderRoute("/brak");
+    expect(overview).toContain('href="/braksubtraktion-nivaer"');
+    expect(overview).toContain("Subtrahera bråk");
+    const sheet = await renderRoute("/braksubtraktion-nivaer");
+    expect(sheet).toContain("Nivåbaserad bråksubtraktion");
+    expect(sheet).toContain('data-moment="S01"');
+    expect(sheet).toContain("Skapa nya arbetsblad");
+  });
+
   it.each(["/addition?exercise=fractions", "/subtraktion?exercise=fractions"])(
     "öppnar bråkövningen på %s utan att slumpa på servern",
     async (path) => {

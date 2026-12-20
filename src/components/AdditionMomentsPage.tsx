@@ -23,6 +23,7 @@ import { SheetAddSub } from "./SheetAddSub";
 import { SheetFractionAddition } from "./SheetFractionAddition";
 import { SheetSignedAddition } from "./SheetSignedAddition";
 import { ZoomControls } from "./ZoomControls";
+import { AdditionWorksheetsPage } from "./AdditionWorksheetsPage";
 
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
@@ -40,6 +41,7 @@ export function AdditionMomentsPage({
 }) {
   const [level, setLevel] = useState(1);
   const [moment, setMoment] = useState(1);
+  const [multipleMoments, setMultipleMoments] = useState(false);
   const [tasks, setTasks] = useState<AdditionMomentTask[]>([]);
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
@@ -170,6 +172,9 @@ export function AdditionMomentsPage({
     (clean && setupTasks.length === 12 && showSheet(content) ? 2 : showSheet(content) ? 1 : 0) +
     (showKey(content) ? 1 : 0);
 
+  if (op === "add" && multipleMoments)
+    return <AdditionWorksheetsPage onBack={() => setMultipleMoments(false)} />;
+
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
@@ -211,6 +216,15 @@ export function AdditionMomentsPage({
               )}
             </div>
           </fieldset>
+          {op === "add" && (
+            <button
+              type="button"
+              onClick={() => setMultipleMoments(true)}
+              className="w-full rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent"
+            >
+              Arbetsblad med flera moment
+            </button>
+          )}
           <label className="block text-sm font-medium">
             Huvudnivå
             <select

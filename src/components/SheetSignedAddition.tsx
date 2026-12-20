@@ -63,18 +63,20 @@ export function SheetSignedAddition({
   answers,
   op = "add",
   showFractionWorking = false,
+  subtitleOverride,
 }: {
   tasks: readonly (readonly SignedTerm[])[];
   answers: boolean;
   op?: "add" | "sub";
   showFractionWorking?: boolean;
+  subtitleOverride?: string;
 }) {
   const title = op === "add" ? "Addition" : "Subtraktion";
   return (
     <div className="a4-page fraction-add-page">
       <SheetHeader
         title={answers ? `${title} – Facit` : title}
-        subtitle={op === "sub" ? "Subtraktion" : "Negativa tal"}
+        subtitle={subtitleOverride ?? (op === "sub" ? "Subtraktion" : "Negativa tal")}
         score={`av ${tasks.length}`}
       />
       <p className="fraction-add-instruction">
