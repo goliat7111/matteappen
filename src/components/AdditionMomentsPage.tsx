@@ -157,10 +157,13 @@ export function AdditionMomentsPage({
           colors={false}
           showPictures={showPictures}
           op={op}
+          showWorking
         />
       );
     if (signedTasks.length > 0)
-      return <SheetSignedAddition tasks={signedTasks} answers={answers} op={op} />;
+      return (
+        <SheetSignedAddition tasks={signedTasks} answers={answers} op={op} showFractionWorking />
+      );
     return null;
   };
   const actualPageCount =

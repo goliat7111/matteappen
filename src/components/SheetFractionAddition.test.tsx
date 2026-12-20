@@ -15,6 +15,67 @@ const draft: FractionAdditionDraft = {
 };
 
 describe("bråkadditionsblad", () => {
+  it("visar gemensam nämnare och förkortning endast i nivåfacit", () => {
+    const task = parseFractionAddition({
+      terms: [
+        { kind: "fraction", whole: "0", n: "1", d: "2" },
+        { kind: "fraction", whole: "0", n: "1", d: "6" },
+      ],
+      graphic: "none",
+      level: null,
+      kind: "addition",
+    })!;
+    const key = renderToStaticMarkup(
+      <SheetFractionAddition
+        tasks={[task]}
+        answers
+        colors={false}
+        showPictures={false}
+        showWorking
+      />,
+    );
+    const sheet = renderToStaticMarkup(
+      <SheetFractionAddition
+        tasks={[task]}
+        answers={false}
+        colors={false}
+        showPictures={false}
+        showWorking
+      />,
+    );
+    expect(key).toContain('aria-label="3/6"');
+    expect(key).toContain('aria-label="4/6"');
+    expect(key).toContain("Gemensam nämnare: 6.");
+    expect(key).toContain("Förkorta 4 och 6 med 2.");
+    expect(sheet).not.toContain("fraction-working-expression");
+  });
+
+  it("visar rätt mellanled vid subtraktion av blandade tal", () => {
+    const task = parseFractionAddition({
+      terms: [
+        { kind: "mixed", whole: "2", n: "1", d: "3" },
+        { kind: "mixed", whole: "4", n: "3", d: "5" },
+      ],
+      graphic: "none",
+      level: null,
+      kind: "subtraction",
+    })!;
+    const key = renderToStaticMarkup(
+      <SheetFractionAddition
+        tasks={[task]}
+        op="sub"
+        answers
+        colors={false}
+        showPictures={false}
+        showWorking
+      />,
+    );
+    expect(key).toContain('aria-label="35/15"');
+    expect(key).toContain('aria-label="69/15"');
+    expect(key).toContain('aria-label="34/15"');
+    expect(key).toContain("Gemensam nämnare: 15.");
+  });
+
   it("visar tre termer, förkortat svar och blandad form i facit", () => {
     const markup = renderToStaticMarkup(
       <SheetFractionAddition

@@ -3,6 +3,27 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SheetSignedAddition } from "./SheetSignedAddition";
 
 describe("SheetSignedAddition", () => {
+  it("visar gemensam nämnare vid subtraktion av negativa bråk", () => {
+    const markup = renderToStaticMarkup(
+      <SheetSignedAddition
+        op="sub"
+        answers
+        showFractionWorking
+        tasks={[
+          [
+            { kind: "fraction", numerator: -3, denominator: 4 },
+            { kind: "fraction", numerator: -2, denominator: 5 },
+          ],
+        ]}
+      />,
+    );
+    expect(markup).toContain('aria-label="15/20"');
+    expect(markup).toContain('aria-label="8/20"');
+    expect(markup).toContain('aria-label="7/20"');
+    expect(markup).toContain("Gemensam nämnare: 20.");
+    expect(markup).toContain("<span>(</span><span>−</span>");
+  });
+
   it("writes negative decimal terms and their exact answer", () => {
     const markup = renderToStaticMarkup(
       <SheetSignedAddition

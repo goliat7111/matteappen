@@ -573,6 +573,78 @@ body {
   padding: 3mm 1mm;
   border: 0.3mm solid #bbb;
 }
+.multiplication-moments-grid--compact {
+  grid-template-rows: repeat(5, minmax(0, 1fr)) 3mm repeat(5, minmax(0, 1fr)) 3mm repeat(
+      5,
+      minmax(0, 1fr)
+    );
+  gap: 0 2mm;
+}
+.multiplication-moments-grid--compact .fraction-add-task {
+  display: flex;
+  align-items: center;
+  padding: 0 1mm;
+  border: 0;
+}
+.multiplication-moments-grid--compact .fraction-add-number {
+  position: static;
+  width: 9mm;
+  flex: none;
+}
+.multiplication-moments-grid--compact .fraction-add-expression {
+  min-height: 0;
+  justify-content: flex-start;
+}
+.multiplication-conversion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2mm;
+  margin-top: 2mm;
+  font-size: 11pt;
+}
+.multiplication-conversion .fraction-wall-value {
+  font-size: 11pt;
+}
+.multiplication-conversion--reduced {
+  margin-top: 1mm;
+}
+.multiplication-conversion-explanation {
+  margin: 1mm 0 0;
+  text-align: center;
+  font-size: 8pt;
+  line-height: 1.15;
+}
+.fraction-working-expression {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7mm;
+  font-size: 9pt;
+}
+.fraction-working-expression .fraction-wall-value {
+  font-size: 9pt;
+}
+.fraction-working-explanation {
+  margin: 1mm 0 0;
+  text-align: center;
+  font-size: 8pt;
+  line-height: 1.15;
+}
+.multiplication-conversion-fraction {
+  position: relative;
+  display: block;
+  width: 13mm;
+  height: 16mm;
+}
+.multiplication-conversion-fraction::after {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: 0.3mm solid #222;
+  content: "";
+}
 .fraction-add-number {
   position: absolute;
   top: 1mm;
@@ -591,6 +663,9 @@ body {
 }
 .fraction-add-expression .fraction-wall-value {
   font-size: 11pt;
+}
+.fraction-add-task--working .fraction-add-expression {
+  min-height: 10mm;
 }
 .fraction-add-expression .fraction-wall-bar {
   margin-bottom: 0.25em;
@@ -1313,12 +1388,15 @@ body {
 .clean-worksheet.addsub-page--three-terms .own-setup-task:nth-child(even) .addsub-expression--long {
   justify-content: flex-end;
 }
-.addsub-page--three-terms:not(.clean-worksheet) .own-setup-task:nth-child(even):has(.addsub-expression--long) {
+.addsub-page--three-terms:not(.clean-worksheet)
+  .own-setup-task:nth-child(even):has(.addsub-expression--long) {
   justify-self: end;
   width: 80mm;
   min-width: 100%;
 }
-.addsub-page--three-terms:not(.clean-worksheet) .own-setup-task:nth-child(even):has(.addsub-expression--long) .addsub-box {
+.addsub-page--three-terms:not(.clean-worksheet)
+  .own-setup-task:nth-child(even):has(.addsub-expression--long)
+  .addsub-box {
   /* Match the ordinary three-column box on the padded A4 sheet. */
   width: calc((210mm - 28mm - 12mm) / 3);
 }

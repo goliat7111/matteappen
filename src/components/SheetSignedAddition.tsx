@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { signedSum, type SignedTerm } from "@/lib/addition-moments";
 import { formatDecimal } from "@/lib/worksheets";
 import { FractionValue } from "./SheetFractionCircles";
+import { FractionSumWorking } from "./FractionSumWorking";
 import { SheetHeader } from "./SheetHeader";
 
 function SignedTermValue({ term, parentheses }: { term: SignedTerm; parentheses: boolean }) {
@@ -61,10 +62,12 @@ export function SheetSignedAddition({
   tasks,
   answers,
   op = "add",
+  showFractionWorking = false,
 }: {
   tasks: readonly (readonly SignedTerm[])[];
   answers: boolean;
   op?: "add" | "sub";
+  showFractionWorking?: boolean;
 }) {
   const title = op === "add" ? "Addition" : "Subtraktion";
   return (
@@ -99,6 +102,16 @@ export function SheetSignedAddition({
                 <span className="fraction-add-answer-line" aria-label="Skriv svar" />
               )}
             </div>
+            {answers && showFractionWorking && terms.some((term) => term.kind === "fraction") && (
+              <FractionSumWorking
+                op={op}
+                values={terms.map((term) =>
+                  term.kind === "fraction"
+                    ? { n: term.numerator, d: term.denominator }
+                    : { n: term.value, d: 10 ** term.decimals },
+                )}
+              />
+            )}
           </section>
         ))}
       </div>

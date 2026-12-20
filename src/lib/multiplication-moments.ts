@@ -124,6 +124,10 @@ export type MultiplicationMomentTask =
   | { kind: "setup"; task: SetupTask }
   | { kind: "expression"; factors: MultiplicationFactor[]; groups: boolean };
 
+function gcd(a: number, b: number): number {
+  return b === 0 ? Math.abs(a) : gcd(b, a % b);
+}
+
 export function multiplicationResult(factors: readonly MultiplicationFactor[]): {
   n: number;
   d: number;
@@ -147,11 +151,13 @@ export function generateMultiplicationMoment(
   moment: number,
   count: number,
   random = Math.random,
+  groupTableLimit: 10 | 12 = 10,
 ): MultiplicationMomentTask[] {
   if (!Number.isInteger(moment) || moment < 1 || moment > 49)
     throw new RangeError("Okänt multiplikationsmoment.");
-  if (!Number.isInteger(count) || count < 1 || count > 24)
-    throw new RangeError("Antalet uppgifter måste vara mellan 1 och 24.");
+  const maxCount = moment <= MULTIPLICATION_GROUPS[1].last ? 45 : 24;
+  if (!Number.isInteger(count) || count < 1 || count > maxCount)
+    throw new RangeError(`Antalet uppgifter måste vara mellan 1 och ${maxCount}.`);
   const r = (min: number, max: number) => min + Math.floor(random() * (max - min + 1));
   const decimal = (value: number, decimals = 0): MultiplicationFactor => ({
     kind: "decimal",
@@ -211,8 +217,51 @@ export function generateMultiplicationMoment(
     12: 8,
     13: 7,
   };
+  if (moment === 1) {
+    const tables: number[] = [];
+    while (tables.length < count) {
+      const round = Array.from({ length: groupTableLimit }, (_, index) => index + 1);
+      for (let i = round.length - 1; i > 0; i--) {
+        const j = r(0, i);
+        [round[i], round[j]] = [round[j]!, round[i]!];
+      }
+      tables.push(...round);
+    }
+    return tables
+      .slice(0, count)
+      .map((table) => expr([decimal(table), decimal(r(1, groupTableLimit))], true));
+  }
+  if (moment === 44) {
+    const bothCount = Math.round(count / 6);
+    const firstDirection = r(0, 1) === 0;
+    const directions = Array.from({ length: count }, (_, index) => {
+      if (index < bothCount) return "both";
+      return ((index - bothCount) % 2 === 0) === firstDirection ? "first" : "second";
+    });
+    for (let i = directions.length - 1; i > 0; i--) {
+      const j = r(0, i);
+      const direction = directions[i]!;
+      directions[i] = directions[j]!;
+      directions[j] = direction;
+    }
+    return directions.map((direction) => {
+      for (let i = 0; i < 10000; i++) {
+        const b = r(2, 20),
+          d = r(2, 20);
+        const a = r(1, b - 1),
+          c = r(1, d - 1);
+        if (
+          gcd(a, b) === 1 &&
+          gcd(c, d) === 1 &&
+          gcd(a, d) > 1 === (direction !== "second") &&
+          gcd(c, b) > 1 === (direction !== "first")
+        )
+          return expr([fraction(a, b), fraction(c, d)]);
+      }
+      throw new Error("Kunde inte skapa en uppgift för moment 44.");
+    });
+  }
   const create = (): MultiplicationMomentTask => {
-    if (moment === 1) return expr([decimal(r(2, 5)), decimal(r(2, 5))], true);
     if (fixedTables[moment] !== undefined)
       return expr([decimal(fixedTables[moment]!), decimal(r(0, 10))]);
     if (moment === 9) {
@@ -262,23 +311,24 @@ export function generateMultiplicationMoment(
         e = r(2, 9);
       return expr([fraction(r(1, d - 1), d), fraction(r(1, e - 1), e)]);
     }
-    if (moment === 44) {
-      const [a, b, c, d] = [
-        [14, 15, 25, 28],
-        [6, 7, 14, 15],
-        [8, 9, 15, 16],
-      ][r(0, 2)]!;
-      return expr([fraction(a!, b!), fraction(c!, d!)]);
-    }
     if (moment === 45) {
-      const d = r(2, 8),
-        e = r(2, 8);
-      return expr([fraction(r(1, d - 1), d, r(1, 4)), fraction(r(1, e - 1), e, r(1, 4))]);
+      for (let i = 0; i < 10000; i++) {
+        const d = r(2, 8),
+          e = r(2, 8);
+        const a = r(1, d - 1),
+          wholeA = r(1, 4);
+        const b = r(1, e - 1),
+          wholeB = r(1, 4);
+        if ((wholeA * d + a) * (wholeB * e + b) <= 999 && d * e <= 100)
+          return expr([fraction(a, d, wholeA), fraction(b, e, wholeB)]);
+      }
+      throw new Error("Kunde inte skapa en uppgift för moment 45.");
     }
     if (moment === 46) return expr([decimal(-r(1, 12)), decimal(r(1, 12))]);
     if (moment === 47) return expr([decimal(-r(1, 12)), decimal(-r(1, 12))]);
     if (moment === 48) return expr([decimal(-r(1, 9)), decimal(r(1, 9)), decimal(-r(1, 9))]);
-    return expr([decimal(-r(11, 99), 2), fraction(-r(1, 4), 5)]);
+    const denominator = r(2, 12);
+    return expr([decimal(-r(11, 99), 2), fraction(-r(1, denominator - 1), denominator)]);
   };
   return Array.from({ length: count }, create);
 }

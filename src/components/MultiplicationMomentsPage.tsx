@@ -24,6 +24,8 @@ const buttonClass = (selected: boolean) =>
 export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
   const [level, setLevel] = useState(1);
   const [moment, setMoment] = useState(1);
+  const [groupTableLimit, setGroupTableLimit] = useState<10 | 12>(10);
+  const [showGroupPictures, setShowGroupPictures] = useState(true);
   const [tasks, setTasks] = useState<MultiplicationMomentTask[]>([]);
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
@@ -41,12 +43,29 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
   const previewUrl = useRef<string | null>(null);
   const { mainProps, zoom, setZoom, zoomStep } = useSheetZoom();
 
-  const regenerate = (nextMoment: number, nextLevel: number) => {
+  const regenerate = (
+    nextMoment: number,
+    nextLevel: number,
+    nextGroupTableLimit = groupTableLimit,
+    nextShowGroupPictures = showGroupPictures,
+  ) => {
     try {
-      const next = generateMultiplicationMoment(nextMoment, 12);
+      const count =
+        nextMoment <= MULTIPLICATION_GROUPS[1].last &&
+        (nextMoment !== 1 || nextGroupTableLimit === 12 || !nextShowGroupPictures)
+          ? 45
+          : 12;
+      const next = generateMultiplicationMoment(
+        nextMoment,
+        count,
+        Math.random,
+        nextGroupTableLimit,
+      );
       setTasks(next);
       setMoment(nextMoment);
       setLevel(nextLevel);
+      setGroupTableLimit(nextGroupTableLimit);
+      setShowGroupPictures(nextShowGroupPictures);
       setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Uppgifterna kunde inte skapas.");
@@ -99,7 +118,16 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
   );
   const sheet = (answers: boolean) => {
     if (expressions.length)
-      return <SheetMultiplicationMoments tasks={expressions} answers={answers} />;
+      return (
+        <SheetMultiplicationMoments
+          tasks={expressions}
+          answers={answers}
+          showPictures={moment !== 1 || (groupTableLimit === 10 && showGroupPictures)}
+          compact={moment <= MULTIPLICATION_GROUPS[1].last && tasks.length === 45}
+          showConversion={moment === 45}
+          showFractionWorking={(moment >= 42 && moment <= 45) || moment === 49}
+        />
+      );
     if (!setups.length) return null;
     const top = setups.map((task) => task.digits.length);
     const bottom = setups.map((task) => task.m.length);
@@ -197,6 +225,41 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
           <p className="text-xs text-muted-foreground">
             Rekommenderad årskurs: {MULTIPLICATION_GRADES[moment - 1]}
           </p>
+          {moment === 1 && (
+            <>
+              <fieldset>
+                <legend className="mb-2 text-sm font-medium">Multiplikationstabeller</legend>
+                <div className="flex flex-wrap gap-2">
+                  {([10, 12] as const).map((limit) => (
+                    <button
+                      key={limit}
+                      type="button"
+                      className={buttonClass(groupTableLimit === limit)}
+                      aria-pressed={groupTableLimit === limit}
+                      onClick={() => regenerate(moment, level, limit)}
+                    >
+                      {limit === 10 ? "1–10" : "1–12 · Utmaning"}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <div>
+                <button
+                  type="button"
+                  className={`${buttonClass(groupTableLimit === 10 && showGroupPictures)} disabled:cursor-not-allowed disabled:opacity-60`}
+                  disabled={groupTableLimit === 12}
+                  onClick={() => regenerate(moment, level, groupTableLimit, !showGroupPictures)}
+                >
+                  {groupTableLimit === 10 && showGroupPictures ? "Utan bildstöd" : "Med bildstöd"}
+                </button>
+                {groupTableLimit === 12 && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Utmaningen visas utan bildstöd.
+                  </p>
+                )}
+              </div>
+            </>
+          )}
           {setups.length > 0 && (
             <>
               <SetupStyleToggle

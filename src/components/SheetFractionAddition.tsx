@@ -10,6 +10,7 @@ import {
 import type { MatchValue } from "@/lib/para-ihop";
 import { subtractFractionTerms } from "@/lib/fraction-subtraction";
 import { FractionCircle, FractionRectangle, FractionValue } from "./SheetFractionCircles";
+import { FractionSumWorking } from "./FractionSumWorking";
 import { SheetHeader } from "./SheetHeader";
 
 function FractionPictures({
@@ -88,6 +89,7 @@ export function SheetFractionAddition({
   showPictures,
   op = "add",
   offset = 0,
+  showWorking = false,
 }: {
   tasks: readonly FractionAdditionTask[];
   answers: boolean;
@@ -95,6 +97,7 @@ export function SheetFractionAddition({
   showPictures: boolean;
   op?: "add" | "sub";
   offset?: number;
+  showWorking?: boolean;
 }) {
   const hasComparisons = tasks.some((task) => task.kind === "comparison");
   const hasAdditions = tasks.some(
@@ -154,11 +157,15 @@ export function SheetFractionAddition({
           const size = Math.min(
             18,
             (groupWidth - (columns - 1) * 0.5) / columns,
-            (23 - (rows - 1) * 0.5) / rows,
+            ((answers && showWorking ? 15 : 23) - (rows - 1) * 0.5) / rows,
           );
           const number = offset + index + 1;
           return (
-            <section key={number} className="fraction-add-task" aria-label={`Uppgift ${number}`}>
+            <section
+              key={number}
+              className={`fraction-add-task${answers && showWorking ? " fraction-add-task--working" : ""}`}
+              aria-label={`Uppgift ${number}`}
+            >
               <span className="fraction-add-number">{number})</span>
               {task.kind === "ordering" && (
                 <div className="fraction-add-ordering-label">Sortera från minst till störst</div>
@@ -191,6 +198,14 @@ export function SheetFractionAddition({
                   </>
                 )}
               </div>
+              {answers &&
+                showWorking &&
+                (task.kind === "addition" || task.kind === "subtraction") && (
+                  <FractionSumWorking
+                    values={values}
+                    op={task.kind === "subtraction" ? "sub" : "add"}
+                  />
+                )}
               {answers && (task.kind === "addition" || task.kind === "subtraction") && (
                 <div className="fraction-add-expression fraction-add-expression--answer">
                   <span>=</span>
