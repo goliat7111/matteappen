@@ -386,11 +386,12 @@ export function AddSubPage({
     );
   }
 
-  if (op === "add" && exercise === "setup" && additionMoments) {
+  if (exercise === "setup" && additionMoments) {
     return (
       <AdditionMomentsPage
+        op={op}
         onSettings={() => { setAdditionMoments(false); setAdditionProgression(false); }}
-        onPreviousLevels={() => { setAdditionMoments(false); setAdditionProgression(true); }}
+        {...(op === "add" ? { onPreviousLevels: () => { setAdditionMoments(false); setAdditionProgression(true); } } : {})}
         onAllExercises={() => { setAdditionMoments(false); setExercise(null); }}
       />
     );
@@ -490,6 +491,17 @@ export function AddSubPage({
                   10-kamrater (add.)
                 </button>
               )}
+            </fieldset>
+          )}
+          {op === "sub" && exercise === "setup" && !speedSheet && (
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium">Komplexitet</legend>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={btn(true)}>Egna inställningar</button>
+                <button type="button" className={btn(false)} onClick={() => setAdditionMoments(true)}>
+                  Nivåbaserat
+                </button>
+              </div>
             </fieldset>
           )}
           {addFriends ? (

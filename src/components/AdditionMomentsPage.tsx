@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
 import {
@@ -8,6 +8,12 @@ import {
   generateAdditionMoment,
   type AdditionMomentTask,
 } from "@/lib/addition-moments";
+import {
+  SUBTRACTION_GROUPS,
+  SUBTRACTION_GRADES,
+  SUBTRACTION_MOMENTS,
+  generateSubtractionMoment,
+} from "@/lib/subtraction-moments";
 import { pagesLabel, showKey, showSheet, type PrintContent } from "@/lib/print-content";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { PdfPagesPreview } from "./PdfPagesPreview";
@@ -22,12 +28,14 @@ const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
 
 export function AdditionMomentsPage({
+  op = "add",
   onSettings,
   onPreviousLevels,
   onAllExercises,
 }: {
+  op?: "add" | "sub";
   onSettings: () => void;
-  onPreviousLevels: () => void;
+  onPreviousLevels?: () => void;
   onAllExercises: () => void;
 }) {
   const [level, setLevel] = useState(1);
@@ -49,25 +57,36 @@ export function AdditionMomentsPage({
   const [fileName, setFileName] = useState("");
   const previewUrl = useRef<string | null>(null);
   const { mainProps, zoom, setZoom, zoomStep } = useSheetZoom();
+  const title = op === "add" ? "Addition" : "Subtraktion";
+  const groups = op === "add" ? ADDITION_GROUPS : SUBTRACTION_GROUPS;
+  const moments = op === "add" ? ADDITION_MOMENTS : SUBTRACTION_MOMENTS;
+  const grades = op === "add" ? ADDITION_GRADES : SUBTRACTION_GRADES;
 
-  const regenerate = (nextMoment: number, nextLevel: number) => {
-    try {
-      const count = (nextMoment >= 25 && nextMoment <= 27) || nextMoment === 33 ? 8 : 12;
-      const nextTasks = generateAdditionMoment(nextMoment, count);
-      setTasks(nextTasks);
-      setLevel(nextLevel);
-      setMoment(nextMoment);
-      setError("");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Uppgifterna kunde inte skapas.");
-    }
-  };
+  const regenerate = useCallback(
+    (nextMoment: number, nextLevel: number) => {
+      try {
+        const count =
+          op === "add" && ((nextMoment >= 25 && nextMoment <= 27) || nextMoment === 33) ? 8 : 12;
+        const nextTasks =
+          op === "add"
+            ? generateAdditionMoment(nextMoment, count)
+            : generateSubtractionMoment(nextMoment, count);
+        setTasks(nextTasks);
+        setLevel(nextLevel);
+        setMoment(nextMoment);
+        setError("");
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Uppgifterna kunde inte skapas.");
+      }
+    },
+    [op],
+  );
   useEffect(() => {
     regenerate(1, 1);
     return () => {
       if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
     };
-  }, []);
+  }, [regenerate]);
 
   const closePreview = () => {
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
@@ -84,7 +103,9 @@ export function AdditionMomentsPage({
       const url = URL.createObjectURL(result.blob);
       previewUrl.current = url;
       setPreview({ ...result, url });
-      setFileName(`addition-moment-${moment}-${new Date().toISOString().slice(0, 10)}`);
+      setFileName(
+        `${op === "add" ? "addition" : "subtraktion"}-moment-${moment}-${new Date().toISOString().slice(0, 10)}`,
+      );
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -102,7 +123,7 @@ export function AdditionMomentsPage({
     closePreview();
   };
 
-  const group = ADDITION_GROUPS.find((item) => item.level === level)!;
+  const group = groups.find((item) => item.level === level)!;
   const setupTasks = tasks.flatMap((entry) => (entry.kind === "setup" ? [entry.task] : []));
   const fractionTasks = tasks.flatMap((entry) => (entry.kind === "fraction" ? [entry.task] : []));
   const signedTasks = tasks.flatMap((entry) => (entry.kind === "signed" ? [entry.terms] : []));
@@ -135,10 +156,11 @@ export function AdditionMomentsPage({
           answers={answers}
           colors={false}
           showPictures={showPictures}
+          op={op}
         />
       );
     if (signedTasks.length > 0)
-      return <SheetSignedAddition tasks={signedTasks} answers={answers} />;
+      return <SheetSignedAddition tasks={signedTasks} answers={answers} op={op} />;
     return null;
   };
   const actualPageCount =
@@ -155,7 +177,7 @@ export function AdditionMomentsPage({
           >
             <ArrowLeft className="h-4 w-4" /> Alla räknesätt
           </Link>
-          <h1 className="font-display text-2xl font-semibold">Addition</h1>
+          <h1 className="font-display text-2xl font-semibold">{title}</h1>
           <p className="text-sm text-muted-foreground">Nivåbaserade uppgifter · A4</p>
         </div>
       </header>
@@ -167,7 +189,8 @@ export function AdditionMomentsPage({
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
             onClick={onAllExercises}
           >
-            <ArrowLeft className="h-4 w-4" /> Alla additionsövningar
+            <ArrowLeft className="h-4 w-4" /> Alla{" "}
+            {op === "add" ? "additionsövningar" : "subtraktionsövningar"}
           </button>
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Komplexitet</legend>
@@ -178,9 +201,11 @@ export function AdditionMomentsPage({
               <button type="button" className={buttonClass(true)} aria-pressed="true">
                 Nivåbaserat
               </button>
-              <button type="button" className={buttonClass(false)} onClick={onPreviousLevels}>
-                Tidigare nivåer
-              </button>
+              {onPreviousLevels && (
+                <button type="button" className={buttonClass(false)} onClick={onPreviousLevels}>
+                  Tidigare nivåer
+                </button>
+              )}
             </div>
           </fieldset>
           <label className="block text-sm font-medium">
@@ -189,13 +214,11 @@ export function AdditionMomentsPage({
               className="mt-1 block w-full rounded-md border border-input bg-background px-2 py-1.5"
               value={level}
               onChange={(event) => {
-                const next = ADDITION_GROUPS.find(
-                  (item) => item.level === Number(event.target.value),
-                );
+                const next = groups.find((item) => item.level === Number(event.target.value));
                 if (next) regenerate(next.first, next.level);
               }}
             >
-              {ADDITION_GROUPS.map((item) => (
+              {groups.map((item) => (
                 <option key={item.level} value={item.level}>
                   Nivå {item.level} – {item.label}
                 </option>
@@ -209,7 +232,7 @@ export function AdditionMomentsPage({
               value={moment}
               onChange={(event) => regenerate(Number(event.target.value), level)}
             >
-              {ADDITION_MOMENTS.slice(group.first - 1, group.last).map((label, index) => {
+              {moments.slice(group.first - 1, group.last).map((label, index) => {
                 const number = group.first + index;
                 return (
                   <option key={number} value={number}>
@@ -220,7 +243,7 @@ export function AdditionMomentsPage({
             </select>
           </label>
           <p className="text-xs text-muted-foreground">
-            Rekommenderad årskurs: {ADDITION_GRADES[moment - 1]}
+            Rekommenderad årskurs: {grades[moment - 1]}
           </p>
           {setupTasks.length > 0 && (
             <>

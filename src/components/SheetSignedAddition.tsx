@@ -21,8 +21,17 @@ function SignedTermValue({ term, parentheses }: { term: SignedTerm; parentheses:
   );
 }
 
-function SignedAnswer({ terms }: { terms: readonly SignedTerm[] }) {
-  const result = signedSum(terms);
+function SignedAnswer({ terms, op }: { terms: readonly SignedTerm[]; op: "add" | "sub" }) {
+  const result = signedSum(
+    op === "add"
+      ? terms
+      : terms.map((term, index) => {
+          if (index === 0) return term;
+          return term.kind === "decimal"
+            ? { ...term, value: -term.value }
+            : { ...term, numerator: -term.numerator };
+        }),
+  );
   const decimals = Math.max(...terms.map((term) => (term.kind === "decimal" ? term.decimals : 0)));
   if (terms.every((term) => term.kind === "decimal")) {
     const scaled = result.n * (10 ** decimals / result.d);
@@ -51,19 +60,26 @@ function SignedAnswer({ terms }: { terms: readonly SignedTerm[] }) {
 export function SheetSignedAddition({
   tasks,
   answers,
+  op = "add",
 }: {
   tasks: readonly (readonly SignedTerm[])[];
   answers: boolean;
+  op?: "add" | "sub";
 }) {
+  const title = op === "add" ? "Addition" : "Subtraktion";
   return (
     <div className="a4-page fraction-add-page">
       <SheetHeader
-        title={answers ? "Addition – Facit" : "Addition"}
-        subtitle="Negativa tal"
+        title={answers ? `${title} – Facit` : title}
+        subtitle={op === "sub" ? "Subtraktion" : "Negativa tal"}
         score={`av ${tasks.length}`}
       />
       <p className="fraction-add-instruction">
-        {answers ? "Facit." : "Beräkna summan och skriv svaret."}
+        {answers
+          ? "Facit."
+          : op === "add"
+            ? "Beräkna summan och skriv svaret."
+            : "Beräkna differensen och skriv svaret."}
       </p>
       <div className="fraction-add-grid">
         {tasks.map((terms, index) => (
@@ -72,13 +88,13 @@ export function SheetSignedAddition({
             <div className="fraction-add-expression">
               {terms.map((term, termIndex) => (
                 <Fragment key={termIndex}>
-                  {termIndex > 0 && <span>+</span>}
+                  {termIndex > 0 && <span>{op === "add" ? "+" : "−"}</span>}
                   <SignedTermValue term={term} parentheses={termIndex > 0} />
                 </Fragment>
               ))}
               <span>=</span>
               {answers ? (
-                <SignedAnswer terms={terms} />
+                <SignedAnswer terms={terms} op={op} />
               ) : (
                 <span className="fraction-add-answer-line" aria-label="Skriv svar" />
               )}
