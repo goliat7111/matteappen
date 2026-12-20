@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdditionRouteImport } from './routes/addition'
 import { Route as AlgebrakapplopningRouteImport } from './routes/algebrakapplopning'
+import { Route as BingobrickorRouteImport } from './routes/bingobrickor'
 import { Route as BlandadeMallarRouteImport } from './routes/blandade-mallar'
 import { Route as BlockmodellenRouteImport } from './routes/blockmodellen'
 import { Route as BrakRouteImport } from './routes/brak'
@@ -52,6 +53,11 @@ const AdditionRoute = AdditionRouteImport.update({
 const AlgebrakapplopningRoute = AlgebrakapplopningRouteImport.update({
   id: '/algebrakapplopning',
   path: '/algebrakapplopning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BingobrickorRoute = BingobrickorRouteImport.update({
+  id: '/bingobrickor',
+  path: '/bingobrickor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlandadeMallarRoute = BlandadeMallarRouteImport.update({
@@ -189,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/addition': typeof AdditionRoute
   '/algebrakapplopning': typeof AlgebrakapplopningRoute
+  '/bingobrickor': typeof BingobrickorRoute
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
   '/brak': typeof BrakRoute
@@ -220,6 +227,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/addition': typeof AdditionRoute
   '/algebrakapplopning': typeof AlgebrakapplopningRoute
+  '/bingobrickor': typeof BingobrickorRoute
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
   '/brak': typeof BrakRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/addition': typeof AdditionRoute
   '/algebrakapplopning': typeof AlgebrakapplopningRoute
+  '/bingobrickor': typeof BingobrickorRoute
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
   '/brak': typeof BrakRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/'
     | '/addition'
     | '/algebrakapplopning'
+    | '/bingobrickor'
     | '/blandade-mallar'
     | '/blockmodellen'
     | '/brak'
@@ -316,6 +326,7 @@ export interface FileRouteTypes {
     | '/'
     | '/addition'
     | '/algebrakapplopning'
+    | '/bingobrickor'
     | '/blandade-mallar'
     | '/blockmodellen'
     | '/brak'
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/'
     | '/addition'
     | '/algebrakapplopning'
+    | '/bingobrickor'
     | '/blandade-mallar'
     | '/blockmodellen'
     | '/brak'
@@ -379,6 +391,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdditionRoute: typeof AdditionRoute
   AlgebrakapplopningRoute: typeof AlgebrakapplopningRoute
+  BingobrickorRoute: typeof BingobrickorRoute
   BlandadeMallarRoute: typeof BlandadeMallarRoute
   BlockmodellenRoute: typeof BlockmodellenRoute
   BrakRoute: typeof BrakRoute
@@ -428,6 +441,13 @@ declare module '@tanstack/react-router' {
       path: '/algebrakapplopning'
       fullPath: '/algebrakapplopning'
       preLoaderRoute: typeof AlgebrakapplopningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bingobrickor': {
+      id: '/bingobrickor'
+      path: '/bingobrickor'
+      fullPath: '/bingobrickor'
+      preLoaderRoute: typeof BingobrickorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blandade-mallar': {
@@ -619,6 +639,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdditionRoute: AdditionRoute,
   AlgebrakapplopningRoute: AlgebrakapplopningRoute,
+  BingobrickorRoute: BingobrickorRoute,
   BlandadeMallarRoute: BlandadeMallarRoute,
   BlockmodellenRoute: BlockmodellenRoute,
   BrakRoute: BrakRoute,

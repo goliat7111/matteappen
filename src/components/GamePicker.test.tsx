@@ -29,6 +29,7 @@ describe("filtrering av spelkatalogen", () => {
   it("visar utskrivbara spel, inklusive spel som också fungerar på tavlan", () => {
     const markup = renderFilter("print");
     expect(markup).toContain("Mattebingo");
+    expect(markup).toContain("Bingobrickor");
     expect(markup).toContain("Först till 21");
     expect(markup).not.toContain("PLING-PLONG matematik");
   });

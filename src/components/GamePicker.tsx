@@ -216,6 +216,14 @@ const categories = [
     description: "Träna ord och kunskaper i fler skolämnen.",
     games: [
       {
+        to: "/bingobrickor",
+        label: "Bingobrickor",
+        icon: Grid2X2,
+        description: "Skapa sex bingobrickor med egna ord, begrepp, glosor eller korta meningar.",
+        board: false,
+        print: true,
+      },
+      {
         to: "/ordgomma",
         label: "Ordgömma",
         icon: Search,

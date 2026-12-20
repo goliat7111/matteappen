@@ -1690,7 +1690,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2mm;
-  font-size: 12pt;
+  font-size: 13pt;
   line-height: 1;
 }
 .reverse-division-fraction {
@@ -1941,7 +1941,7 @@ body {
 .hundred-tasks-page--align-units .hundred-task {
   padding-left: 4mm;
   transform: translateX(-3mm);
-  font-size: 12pt;
+  font-size: 13pt;
 }
 .hundred-tasks-page--align-units .hundred-task-answer:not(.hundred-task-result) {
   margin-right: 0;
@@ -2275,7 +2275,7 @@ body {
 }
 .booklet-notes p {
   font-family: var(--font-display);
-  font-size: 5mm;
+  font-size: 4.6mm;
   text-align: center;
   margin-bottom: 4mm;
 }
@@ -2642,6 +2642,355 @@ body {
   font-size: 2.2mm;
   margin-top: 2mm;
   padding-top: 1.5mm;
+}
+
+.traditional-bingo-page {
+  padding: 8mm;
+  flex-shrink: 0;
+}
+.traditional-bingo-page.landscape {
+  height: 210mm;
+}
+.traditional-bingo-page.portrait-page {
+  height: 297mm;
+}
+.traditional-bingo-grid {
+  height: 100%;
+  display: grid;
+  box-sizing: border-box;
+}
+.traditional-bingo-grid--landscape {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 2mm;
+  align-items: stretch;
+  background-image: var(--cut-v), var(--cut-v);
+  background-repeat: repeat-y, repeat-y;
+  background-position:
+    calc(33.333% - 0.333mm + 1px) 0,
+    calc(66.667% + 0.333mm + 2px) 0;
+}
+.traditional-bingo-grid--landscape-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 2mm;
+  align-items: stretch;
+  background-image: var(--cut-v), var(--cut-v), var(--cut-v);
+  background-repeat: repeat-y, repeat-y, repeat-y;
+  background-position:
+    calc(25% - 0.5mm + 0.75px) 0,
+    calc(50% + 1.5px) 0,
+    calc(75% + 0.5mm + 2.25px) 0;
+}
+.traditional-bingo-grid--portrait {
+  position: relative;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 5mm 4mm;
+  align-items: stretch;
+}
+.traditional-bingo-grid--portrait::before,
+.traditional-bingo-grid--portrait::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+.traditional-bingo-grid--portrait::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  background-image: var(--cut-v);
+  background-repeat: repeat-y;
+  background-position: 0 0;
+}
+.traditional-bingo-grid--portrait::after {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background-image: var(--cut-h);
+  background-repeat: repeat-x;
+  background-position: 0 0;
+}
+.traditional-bingo-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  break-inside: avoid;
+}
+.traditional-bingo-top-field {
+  width: 100%;
+  height: 30mm;
+  min-height: 30mm;
+  max-height: 30mm;
+  margin-bottom: 2mm;
+  border: 0.6mm solid #111;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 1mm 1mm;
+  box-sizing: border-box;
+  font-size: 3mm;
+  line-height: 1;
+}
+.traditional-bingo-header {
+  width: 100%;
+  height: 10mm;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 0.6mm solid #111;
+  border-bottom: 0;
+  background: #fff;
+  font-size: 16pt;
+  line-height: 1;
+  font-weight: 700;
+}
+.traditional-bingo-header > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 0.35mm solid #111;
+  background: #b3b3b3;
+}
+.traditional-bingo-header > span:last-child {
+  border-right: 0;
+}
+.traditional-bingo-panels {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 3mm;
+  border: 0;
+}
+.traditional-bingo-panel {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  aspect-ratio: 5 / 5;
+  border: 0.6mm solid #111;
+  box-sizing: border-box;
+}
+.traditional-bingo-panel + .traditional-bingo-panel {
+  border-left: 0.6mm solid #111;
+}
+.traditional-bingo-number {
+  min-width: 0;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-right: 0.35mm solid #111;
+  border-bottom: 0.35mm solid #111;
+  font-size: 12pt;
+  line-height: 1;
+  font-weight: 600;
+  background: #fff;
+}
+.traditional-bingo-number:nth-child(5n) {
+  border-right: 0;
+}
+.traditional-bingo-number:nth-last-child(-n + 5) {
+  border-bottom: 0;
+}
+.traditional-bingo-grid--landscape .traditional-bingo-card {
+  width: 64mm;
+  height: 194mm;
+  margin: auto;
+  justify-content: flex-start;
+}
+.traditional-bingo-grid--landscape-four .traditional-bingo-card {
+  width: 64mm;
+  height: 194mm;
+  margin: auto;
+  justify-content: flex-start;
+}
+.traditional-bingo-grid--landscape .traditional-bingo-top-field,
+.traditional-bingo-grid--landscape-four .traditional-bingo-top-field {
+  height: 30mm;
+  min-height: 30mm;
+  max-height: 30mm;
+}
+.traditional-bingo-grid--landscape .traditional-bingo-panels {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: 3mm;
+  flex: 1;
+}
+.traditional-bingo-grid--landscape .traditional-bingo-panels--50,
+.traditional-bingo-grid--landscape-four .traditional-bingo-panels--50 {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.traditional-bingo-grid--landscape .traditional-bingo-panels--25,
+.traditional-bingo-grid--landscape-four .traditional-bingo-panels--25,
+.traditional-bingo-grid--portrait .traditional-bingo-panels--25 {
+  grid-template-rows: minmax(0, 1fr);
+}
+.traditional-bingo-card--25 {
+  height: auto !important;
+  align-self: center;
+}
+.traditional-bingo-grid--landscape .traditional-bingo-card--25,
+.traditional-bingo-grid--landscape-four .traditional-bingo-card--25 {
+  width: 64mm;
+}
+.traditional-bingo-grid--portrait .traditional-bingo-card--25 {
+  width: 82mm;
+  height: auto;
+  align-self: start;
+  margin-top: 0;
+}
+.traditional-bingo-card--25 .traditional-bingo-panels {
+  aspect-ratio: 1;
+  width: 100%;
+  flex: none;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+.traditional-bingo-card--25 .traditional-bingo-panel {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+}
+.traditional-bingo-grid--landscape-four .traditional-bingo-panels {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: 3mm;
+  flex: 1;
+}
+.traditional-bingo-grid--landscape .traditional-bingo-number {
+  aspect-ratio: auto;
+}
+.traditional-bingo-grid--landscape-four .traditional-bingo-number {
+  aspect-ratio: auto;
+}
+.traditional-bingo-grid--landscape .traditional-bingo-panel {
+  aspect-ratio: auto;
+  flex: 1;
+  min-height: 0;
+}
+.traditional-bingo-grid--landscape-four .traditional-bingo-panel {
+  aspect-ratio: auto;
+  flex: 1;
+  min-height: 0;
+}
+.traditional-bingo-grid--landscape .traditional-bingo-panel + .traditional-bingo-panel {
+  border-left: 0.6mm solid #111;
+  border-top: 0.6mm solid #111;
+}
+.traditional-bingo-grid--landscape-four .traditional-bingo-panel + .traditional-bingo-panel {
+  border-left: 0.6mm solid #111;
+  border-top: 0.6mm solid #111;
+}
+.traditional-bingo-grid--portrait .traditional-bingo-card {
+  width: 82mm;
+  max-width: 100%;
+  height: 100%;
+  margin: 0 auto;
+}
+.traditional-bingo-grid--portrait .traditional-bingo-top-field {
+  height: 20mm;
+  min-height: 20mm;
+  max-height: 20mm;
+}
+.traditional-bingo-grid--portrait .traditional-bingo-header {
+  height: 8mm;
+  flex-shrink: 0;
+}
+.traditional-bingo-grid--portrait .traditional-bingo-panels {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  row-gap: 3mm;
+  column-gap: 0;
+}
+.traditional-bingo-grid--portrait .traditional-bingo-panels--50 {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.traditional-bingo-grid--portrait .traditional-bingo-panel {
+  aspect-ratio: auto;
+  min-height: 0;
+}
+.traditional-bingo-grid--portrait .traditional-bingo-panel + .traditional-bingo-panel {
+  border-left: 0.6mm solid #111;
+  border-top: 0.6mm solid #111;
+}
+.traditional-bingo-grid--portrait .traditional-bingo-number {
+  aspect-ratio: auto;
+  font-size: 12pt;
+}
+
+.custom-bingo-page {
+  height: 297mm;
+  padding: 8mm 10mm;
+  flex-shrink: 0;
+}
+.custom-bingo-grid {
+  height: 281mm;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  column-gap: 8mm;
+  row-gap: 5mm;
+}
+.custom-bingo-card {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  break-inside: avoid;
+}
+.custom-bingo-card h2 {
+  height: 8mm;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 4.5mm;
+  line-height: 1;
+  font-weight: 700;
+}
+.custom-bingo-cells {
+  width: 76mm;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  border-top: 0.6mm solid #111;
+  border-left: 0.6mm solid #111;
+  box-sizing: border-box;
+  background: #fff;
+  color: #111;
+}
+.custom-bingo-word {
+  min-width: 0;
+  min-height: 0;
+  padding: 1.2mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 0.35mm solid #111;
+  border-bottom: 0.35mm solid #111;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: center;
+  font-size: 4.2mm;
+  line-height: 1.05;
+  font-weight: 600;
+  background: #fff;
+}
+.custom-bingo-word--medium {
+  font-size: 3.2mm;
+}
+.custom-bingo-word--small {
+  font-size: 2.5mm;
 }
 
 .bingo-page {
