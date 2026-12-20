@@ -13,9 +13,9 @@ import type { FractionAdditionProgressTask } from "@/lib/fraction-addition-progr
 const INITIAL_MOMENTS = [1, 2, 3, 4];
 
 export type FractionProgressConfig = {
-  operation: "add" | "sub";
+  operation: "add" | "sub" | "mul";
   title: string;
-  prefix: "A" | "S";
+  prefix: "A" | "S" | "M";
   lastMoment: number;
   moments: readonly { id: number; name: string }[];
   presets: readonly (readonly [number, number])[];
@@ -172,8 +172,8 @@ export function FractionProgressPage({ config }: { config: FractionProgressConfi
               />
             </label>
             <p className="text-xs text-muted-foreground">
-              De första momenten har högst tolv uppgifter per sida. Mer omfattande uppgifter får
-              sex. Momenten fördelas så jämnt som möjligt.
+              Uppgifterna fördelas på sex eller tolv per sida beroende på innehåll. Momenten
+              fördelas så jämnt som möjligt.
             </p>
             <Button type="button" className="w-full" onClick={createTasks}>
               <Shuffle />

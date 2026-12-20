@@ -74,6 +74,7 @@ export type AdditionTerm =
   | { kind: "whole"; n: number; d: 1 }
   | { kind: "mixed"; n: number; d: number; whole: number; part: number; negative: boolean }
   | { kind: "decimal" | "percent"; n: number; d: number; text: string }
+  | { kind: "power"; n: number; d: number; base: { n: number; d: number }; exponent: number }
   | {
       kind: "compound";
       n: number;

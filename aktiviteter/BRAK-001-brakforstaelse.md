@@ -44,6 +44,6 @@ Uppgifter skapas med ett frö. Elevblad, facit, direktutskrift och PDF-förhands
 - [x] Användaren rapporterar att direktutskriften fungerade efter att testinställningen återställdes.
 - [ ] Sluttest C: fullständig tillgänglighets- och skärmstorlekskontroll samt publicerad version återstår.
 
-Smartboard- och helskärmsläge är inte tillämpliga eftersom denna funktion endast skapar utskrivbart material. Addition A01–A48 och subtraktion S01–S50 finns som separata aktiviteter under test, BRAK-002 och BRAK-003. Momenten M01–M50 och D01–D60 är ännu inte implementerade i den nya bråkmatrisen. Den befintliga PDF-exporten rapporterar en känd varning om externa typsnitt; förhandsvisningen skapades.
+Smartboard- och helskärmsläge är inte tillämpliga eftersom denna funktion endast skapar utskrivbart material. Addition A01–A48, subtraktion S01–S50 och multiplikation M01–M50 finns som separata aktiviteter under test, BRAK-002–BRAK-004. Momenten D01–D60 är ännu inte implementerade i den nya bråkmatrisen. Den befintliga PDF-exporten rapporterar en känd varning om externa typsnitt; förhandsvisningen skapades.
 
 Vid en tidigare direktutskrift kom även sidans inställningar med. En testinställning som kunde ha påverkat utskriften återställdes och användaren rapporterar därefter att direktutskriften fungerar.

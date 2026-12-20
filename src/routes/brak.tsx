@@ -79,6 +79,17 @@ function FractionPage() {
               </div>
               <ArrowRight className={arrowClass} />
             </Link>
+            <Link to="/brakmultiplikation-nivaer" className={cardClass}>
+              <div>
+                <h3 className="font-display text-lg font-semibold">
+                  Nivåbaserad bråkmultiplikation
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Skapa arbetsblad och facit utifrån multiplikationsmoment M01–M50.
+                </p>
+              </div>
+              <ArrowRight className={arrowClass} />
+            </Link>
             <Link to="/addition" search={{ exercise: "fractions" }} className={cardClass}>
               <div>
                 <h3 className="font-display text-lg font-semibold">Addera bråk</h3>

@@ -656,6 +656,14 @@ body {
 .fraction-progress-compound .fraction-wall-value {
   font-size: 9pt;
 }
+.fraction-progress-power > span {
+  display: inline-flex;
+  align-items: center;
+}
+.fraction-progress-power sup {
+  align-self: flex-start;
+  font-size: 0.65em;
+}
 .fraction-progress-pictures {
   display: flex;
   gap: 4mm;
@@ -665,6 +673,10 @@ body {
 .fraction-progress-pictures svg {
   width: 30mm;
   height: 7mm;
+}
+.fraction-progress-pictures--multiplication svg {
+  width: 38mm;
+  height: 14mm;
 }
 .fraction-progress-answer {
   color: #b91c1c;

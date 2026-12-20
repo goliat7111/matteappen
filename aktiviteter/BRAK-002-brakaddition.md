@@ -20,9 +20,9 @@ Uppgifterna genereras med fröbaserad slump. Elevblad och facit utgår från sam
 
 ## Teknik
 
-- Route: `src/routes/brakaddition-nivaer.tsx`; ingång i `src/routes/brak.tsx`. Inställningar delas med bråksubtraktion via `src/components/FractionProgressPage.tsx`.
+- Route: `src/routes/brakaddition-nivaer.tsx`; ingång i `src/routes/brak.tsx`. Inställningar delas med bråksubtraktion och bråkmultiplikation via `src/components/FractionProgressPage.tsx`.
 - Matematik och moment: `src/lib/fraction-addition-progress.ts`.
-- Elevblad och facit: `src/components/SheetFractionAdditionProgress.tsx`, delas med bråksubtraktion, med layout i `src/styles.css`.
+- Elevblad och facit: `src/components/SheetFractionAdditionProgress.tsx`, delas med bråksubtraktion och bråkmultiplikation, med layout i `src/styles.css`.
 - Gemensamma delar: `SheetHeader`, `FractionSumWorking`, `PrintContentChoice`, `ZoomControls`, `PdfPagesPreview` och befintlig PDF-export.
 - Utvecklingsbranch: `feature/brakforstaelse`.
 

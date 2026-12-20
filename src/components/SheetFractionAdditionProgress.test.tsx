@@ -51,6 +51,65 @@ describe("nivåbaserad bråkaddition på blad och facit", () => {
     expect(sheet).toContain("<strong>7.</strong>");
   });
 
+  describe("nivåbaserad bråkmultiplikation på blad och facit", () => {
+    it("visar antal, bildstöd och potenser utan att avslöja facit", () => {
+      const multiplicationTasks: FractionAdditionProgressTask[] = [
+        {
+          moment: 1,
+          pictures: true,
+          terms: [
+            { kind: "fraction", n: 1, d: 2 },
+            { kind: "whole", n: 8, d: 1 },
+          ],
+        },
+        {
+          moment: 16,
+          pictures: true,
+          terms: [
+            { kind: "fraction", n: 1, d: 2 },
+            { kind: "fraction", n: 1, d: 2 },
+          ],
+        },
+        {
+          moment: 48,
+          pictures: false,
+          terms: [{ kind: "power", n: 4, d: 9, base: { n: -2, d: 3 }, exponent: 2 }],
+        },
+        {
+          moment: 49,
+          pictures: false,
+          terms: [{ kind: "power", n: 9, d: 4, base: { n: 2, d: 3 }, exponent: -2 }],
+        },
+      ];
+      const renderMultiplication = (answers: boolean) =>
+        renderToStaticMarkup(
+          <SheetFractionAdditionProgress
+            tasks={multiplicationTasks}
+            page={0}
+            pageCount={1}
+            pageSize={6}
+            answers={answers}
+            operation="mul"
+          />,
+        );
+      const sheet = renderMultiplication(false);
+      const key = renderMultiplication(true);
+      expect(sheet).toContain('data-moment="M01"');
+      expect(sheet).toContain("8 prickar");
+      expect(sheet).not.toContain("8 prickar, 4 markerade");
+      expect(key).toContain("8 prickar, 4 markerade");
+      expect(sheet).toContain("En halv rektangel är grå; hälften av den är mörk");
+      expect(sheet).toContain('width="45" height="18" fill="#777"');
+      expect(sheet).toContain("<span>av</span>");
+      expect(sheet).toContain('fraction-progress-power">(<span>−');
+      expect(sheet).toContain("<sup>2</sup>");
+      expect(sheet).toContain("<sup>−2</sup>");
+      expect(sheet).not.toContain('class="fraction-progress-answer"');
+      expect(key).toContain("Negativ exponent: vänd basen och beräkna potensen.");
+      expect(key).toContain('aria-label="9/4"');
+    });
+  });
+
   describe("nivåbaserad bråksubtraktion på blad och facit", () => {
     it("visar borttagna delar och korrekt facit utan att avslöja svaret på elevbladet", () => {
       const subTasks: FractionAdditionProgressTask[] = [
