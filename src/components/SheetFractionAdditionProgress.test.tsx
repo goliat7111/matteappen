@@ -108,6 +108,78 @@ describe("nivåbaserad bråkaddition på blad och facit", () => {
       expect(key).toContain("Negativ exponent: vänd basen och beräkna potensen.");
       expect(key).toContain('aria-label="9/4"');
     });
+
+    describe("nivåbaserad bråkdivision på blad och facit", () => {
+      it("visar bildstöd, inverser och sammansatta bråk utan att dividera med noll", () => {
+        const divisionTasks: FractionAdditionProgressTask[] = [
+          {
+            moment: 11,
+            pictures: true,
+            terms: [
+              { kind: "fraction", n: 1, d: 2 },
+              { kind: "whole", n: 2, d: 1 },
+            ],
+          },
+          {
+            moment: 59,
+            pictures: false,
+            terms: [
+              { kind: "fraction", n: 5, d: 6 },
+              { kind: "fraction", n: 11, d: 20 },
+            ],
+            divisionStack: {
+              top: [
+                { n: 1, d: 2 },
+                { n: 1, d: 3 },
+              ],
+              bottom: [
+                { n: 3, d: 4 },
+                { n: 1, d: 5 },
+              ],
+            },
+          },
+          {
+            moment: 60,
+            pictures: false,
+            terms: [
+              { kind: "fraction", n: 1, d: 3 },
+              { kind: "fraction", n: 0, d: 1 },
+            ],
+            divisionStack: {
+              top: [{ n: 1, d: 3 }],
+              bottom: [
+                { n: 1, d: 2 },
+                { n: 2, d: 4 },
+              ],
+            },
+          },
+        ];
+        const renderDivision = (answers: boolean) =>
+          renderToStaticMarkup(
+            <SheetFractionAdditionProgress
+              tasks={divisionTasks}
+              page={0}
+              pageCount={1}
+              pageSize={6}
+              answers={answers}
+              operation="div"
+            />,
+          );
+        const sheet = renderDivision(false);
+        const key = renderDivision(true);
+        expect(sheet).toContain('data-moment="D11"');
+        expect(sheet).toContain('width="45" height="18" fill="#ddd"');
+        expect(sheet).toContain('width="22.5" height="18" fill="#777"');
+        expect(sheet).toContain('data-moment="D59"');
+        expect(sheet).toContain("Avgör om uttrycket är definierat och förklara.");
+        expect(sheet).not.toContain("Inte definierat:");
+        expect(key).toContain('aria-label="20/11"');
+        expect(key).toContain('aria-label="100/66"');
+        expect(key).toContain('aria-label="50/33"');
+        expect(key).toContain("Inte definierat: nämnaren är 0");
+        expect(key).not.toContain('/0"');
+      });
+    });
   });
 
   describe("nivåbaserad bråksubtraktion på blad och facit", () => {

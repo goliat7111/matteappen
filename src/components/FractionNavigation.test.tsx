@@ -59,6 +59,16 @@ describe("bråkens direktlänkar", () => {
     expect(sheet).toContain("Skapa nya arbetsblad");
   });
 
+  it("visar nivåbaserad bråkdivision som en separat övning", async () => {
+    const overview = await renderRoute("/brak");
+    expect(overview).toContain('href="/brakdivision-nivaer"');
+    expect(overview).toContain('href="/brakmultiplikation-nivaer"');
+    const sheet = await renderRoute("/brakdivision-nivaer");
+    expect(sheet).toContain("Nivåbaserad bråkdivision");
+    expect(sheet).toContain('data-moment="D01"');
+    expect(sheet).toContain("Skapa nya arbetsblad");
+  });
+
   it.each(["/addition?exercise=fractions", "/subtraktion?exercise=fractions"])(
     "öppnar bråkövningen på %s utan att slumpa på servern",
     async (path) => {

@@ -656,6 +656,11 @@ body {
 .fraction-progress-compound .fraction-wall-value {
   font-size: 9pt;
 }
+.fraction-progress-stack-part {
+  display: flex;
+  align-items: center;
+  gap: 0.6mm;
+}
 .fraction-progress-power > span {
   display: inline-flex;
   align-items: center;

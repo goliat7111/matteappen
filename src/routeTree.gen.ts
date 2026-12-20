@@ -17,6 +17,7 @@ import { Route as BlandadeMallarRouteImport } from './routes/blandade-mallar'
 import { Route as BlockmodellenRouteImport } from './routes/blockmodellen'
 import { Route as BrakRouteImport } from './routes/brak'
 import { Route as BrakadditionNivaerRouteImport } from './routes/brakaddition-nivaer'
+import { Route as BrakdivisionNivaerRouteImport } from './routes/brakdivision-nivaer'
 import { Route as BrakforstaelseRouteImport } from './routes/brakforstaelse'
 import { Route as BrakmultiplikationNivaerRouteImport } from './routes/brakmultiplikation-nivaer'
 import { Route as BraksubtraktionNivaerRouteImport } from './routes/braksubtraktion-nivaer'
@@ -82,6 +83,11 @@ const BrakRoute = BrakRouteImport.update({
 const BrakadditionNivaerRoute = BrakadditionNivaerRouteImport.update({
   id: '/brakaddition-nivaer',
   path: '/brakaddition-nivaer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrakdivisionNivaerRoute = BrakdivisionNivaerRouteImport.update({
+  id: '/brakdivision-nivaer',
+  path: '/brakdivision-nivaer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrakforstaelseRoute = BrakforstaelseRouteImport.update({
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/blockmodellen': typeof BlockmodellenRoute
   '/brak': typeof BrakRoute
   '/brakaddition-nivaer': typeof BrakadditionNivaerRoute
+  '/brakdivision-nivaer': typeof BrakdivisionNivaerRoute
   '/brakforstaelse': typeof BrakforstaelseRoute
   '/brakmultiplikation-nivaer': typeof BrakmultiplikationNivaerRoute
   '/braksubtraktion-nivaer': typeof BraksubtraktionNivaerRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/blockmodellen': typeof BlockmodellenRoute
   '/brak': typeof BrakRoute
   '/brakaddition-nivaer': typeof BrakadditionNivaerRoute
+  '/brakdivision-nivaer': typeof BrakdivisionNivaerRoute
   '/brakforstaelse': typeof BrakforstaelseRoute
   '/brakmultiplikation-nivaer': typeof BrakmultiplikationNivaerRoute
   '/braksubtraktion-nivaer': typeof BraksubtraktionNivaerRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/blockmodellen': typeof BlockmodellenRoute
   '/brak': typeof BrakRoute
   '/brakaddition-nivaer': typeof BrakadditionNivaerRoute
+  '/brakdivision-nivaer': typeof BrakdivisionNivaerRoute
   '/brakforstaelse': typeof BrakforstaelseRoute
   '/brakmultiplikation-nivaer': typeof BrakmultiplikationNivaerRoute
   '/braksubtraktion-nivaer': typeof BraksubtraktionNivaerRoute
@@ -336,6 +345,7 @@ export interface FileRouteTypes {
     | '/blockmodellen'
     | '/brak'
     | '/brakaddition-nivaer'
+    | '/brakdivision-nivaer'
     | '/brakforstaelse'
     | '/brakmultiplikation-nivaer'
     | '/braksubtraktion-nivaer'
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
     | '/blockmodellen'
     | '/brak'
     | '/brakaddition-nivaer'
+    | '/brakdivision-nivaer'
     | '/brakforstaelse'
     | '/brakmultiplikation-nivaer'
     | '/braksubtraktion-nivaer'
@@ -408,6 +419,7 @@ export interface FileRouteTypes {
     | '/blockmodellen'
     | '/brak'
     | '/brakaddition-nivaer'
+    | '/brakdivision-nivaer'
     | '/brakforstaelse'
     | '/brakmultiplikation-nivaer'
     | '/braksubtraktion-nivaer'
@@ -445,6 +457,7 @@ export interface RootRouteChildren {
   BlockmodellenRoute: typeof BlockmodellenRoute
   BrakRoute: typeof BrakRoute
   BrakadditionNivaerRoute: typeof BrakadditionNivaerRoute
+  BrakdivisionNivaerRoute: typeof BrakdivisionNivaerRoute
   BrakforstaelseRoute: typeof BrakforstaelseRoute
   BrakmultiplikationNivaerRoute: typeof BrakmultiplikationNivaerRoute
   BraksubtraktionNivaerRoute: typeof BraksubtraktionNivaerRoute
@@ -529,6 +542,13 @@ declare module '@tanstack/react-router' {
       path: '/brakaddition-nivaer'
       fullPath: '/brakaddition-nivaer'
       preLoaderRoute: typeof BrakadditionNivaerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brakdivision-nivaer': {
+      id: '/brakdivision-nivaer'
+      path: '/brakdivision-nivaer'
+      fullPath: '/brakdivision-nivaer'
+      preLoaderRoute: typeof BrakdivisionNivaerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/brakforstaelse': {
@@ -725,6 +745,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlockmodellenRoute: BlockmodellenRoute,
   BrakRoute: BrakRoute,
   BrakadditionNivaerRoute: BrakadditionNivaerRoute,
+  BrakdivisionNivaerRoute: BrakdivisionNivaerRoute,
   BrakforstaelseRoute: BrakforstaelseRoute,
   BrakmultiplikationNivaerRoute: BrakmultiplikationNivaerRoute,
   BraksubtraktionNivaerRoute: BraksubtraktionNivaerRoute,

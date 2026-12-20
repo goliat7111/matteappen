@@ -87,6 +87,10 @@ export type FractionAdditionProgressTask = {
   moment: number;
   terms: AdditionTerm[];
   pictures: boolean;
+  divisionStack?: {
+    top: readonly { n: number; d: number }[];
+    bottom: readonly { n: number; d: number }[];
+  };
 };
 
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));

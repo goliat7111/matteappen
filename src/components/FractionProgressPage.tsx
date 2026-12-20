@@ -13,9 +13,9 @@ import type { FractionAdditionProgressTask } from "@/lib/fraction-addition-progr
 const INITIAL_MOMENTS = [1, 2, 3, 4];
 
 export type FractionProgressConfig = {
-  operation: "add" | "sub" | "mul";
+  operation: "add" | "sub" | "mul" | "div";
   title: string;
-  prefix: "A" | "S" | "M";
+  prefix: "A" | "S" | "M" | "D";
   lastMoment: number;
   moments: readonly { id: number; name: string }[];
   presets: readonly (readonly [number, number])[];

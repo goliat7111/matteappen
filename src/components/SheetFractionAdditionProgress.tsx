@@ -4,6 +4,10 @@ import { FractionValue } from "@/components/SheetFractionCircles";
 import { FractionSumWorking } from "@/components/FractionSumWorking";
 import { fractionMultiplicationProduct } from "@/lib/fraction-multiplication-progress";
 import {
+  fractionDivisionResult,
+  type FractionDivisionResult,
+} from "@/lib/fraction-division-progress";
+import {
   fractionProgressResult,
   type AdditionTerm,
   type FractionAdditionProgressTask,
@@ -191,26 +195,109 @@ function ProductWorking({ task }: { task: FractionAdditionProgressTask }) {
   );
 }
 
+function DivisionStack({
+  stack,
+}: {
+  stack: NonNullable<FractionAdditionProgressTask["divisionStack"]>;
+}) {
+  return (
+    <span className="fraction-progress-compound">
+      {[stack.top, stack.bottom].map((row, rowIndex) => (
+        <span key={rowIndex} className="fraction-progress-stack-part">
+          {row.map((term, index) => (
+            <Fragment key={index}>
+              {index > 0 && <span>{rowIndex === 0 ? "+" : "−"}</span>}
+              <FractionValue numerator={term.n} denominator={term.d} />
+            </Fragment>
+          ))}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function DivisionPicture({ task }: { task: FractionAdditionProgressTask }) {
+  const [first, divisor] = task.terms;
+  if (!first || !divisor || divisor.n <= 0)
+    throw new Error("Bildstöd för division kräver en positiv divisor.");
+  const initialWidth = (90 * first.n) / first.d;
+  const resultWidth = (initialWidth * divisor.d) / divisor.n;
+  return (
+    <svg viewBox="0 0 100 22" role="img" aria-label="En halv är markerad; hälften av den är mörk">
+      <rect x="5" y="2" width={initialWidth} height="18" fill="#ddd" />
+      <rect x="5" y="2" width={resultWidth} height="18" fill="#777" />
+      <rect x="5" y="2" width="90" height="18" fill="none" stroke="black" strokeWidth="1.5" />
+      <line x1={5 + initialWidth} y1="2" x2={5 + initialWidth} y2="20" stroke="black" />
+      <line x1={5 + resultWidth} y1="2" x2={5 + resultWidth} y2="20" stroke="black" />
+    </svg>
+  );
+}
+
+function DivisionWorking({
+  task,
+  result,
+}: {
+  task: FractionAdditionProgressTask;
+  result: Extract<FractionDivisionResult, { defined: true }>;
+}) {
+  const first = task.terms[0]!;
+  return (
+    <>
+      <div className="fraction-working-expression">
+        <span>=</span>
+        {first.n < 0 && <span>−</span>}
+        <FractionValue numerator={Math.abs(first.n)} denominator={first.d} />
+        {task.terms.slice(1).map((term, index) => (
+          <span key={index} className="fraction-add-term">
+            <span>×</span>
+            {term.n < 0 && <span>(−</span>}
+            <FractionValue numerator={term.d} denominator={Math.abs(term.n)} />
+            {term.n < 0 && <span>)</span>}
+          </span>
+        ))}
+        <span>=</span>
+        {result.rawN < 0 && <span>−</span>}
+        <FractionValue numerator={Math.abs(result.rawN)} denominator={result.rawD} />
+      </div>
+      <p className="fraction-working-explanation">
+        {task.divisionStack ? "Beräkna först täljare och nämnare. " : ""}
+        Dividera genom att multiplicera med inversen.
+      </p>
+    </>
+  );
+}
+
 function Answer({
   task,
   operation,
 }: {
   task: FractionAdditionProgressTask;
-  operation: "add" | "sub" | "mul";
+  operation: "add" | "sub" | "mul" | "div";
 }) {
+  const division = operation === "div" ? fractionDivisionResult(task.terms) : null;
+  if (division && !division.defined) {
+    return (
+      <div className="fraction-progress-answer">
+        Inte definierat: nämnaren är 0 och division med noll är inte definierad.
+      </div>
+    );
+  }
   const answer =
-    operation === "mul"
+    division ??
+    (operation === "mul"
       ? fractionMultiplicationProduct(task.terms)
-      : fractionProgressResult(task.terms, operation);
+      : fractionProgressResult(task.terms, operation === "sub" ? "sub" : "add"));
   const absolute = Math.abs(answer.n);
   const wholePart = Math.floor(absolute / answer.d);
   const remainder = absolute % answer.d;
   return (
     <div className="fraction-progress-answer">
-      {operation === "mul" ? (
+      {division ? (
+        <DivisionWorking task={task} result={division} />
+      ) : operation === "mul" ? (
         <ProductWorking task={task} />
       ) : (
-        <FractionSumWorking values={task.terms} op={operation} />
+        <FractionSumWorking values={task.terms} op={operation === "sub" ? "sub" : "add"} />
       )}
       <div className="fraction-progress-final">
         <span>=</span>
@@ -242,29 +329,34 @@ export function SheetFractionAdditionProgress({
   pageCount: number;
   answers: boolean;
   pageSize: 6 | 12;
-  operation?: "add" | "sub" | "mul";
+  operation?: "add" | "sub" | "mul" | "div";
 }) {
   const subtraction = operation === "sub";
   const multiplication = operation === "mul";
-  const prefix = multiplication ? "M" : subtraction ? "S" : "A";
-  const title = multiplication
-    ? "Bråkmultiplikation"
-    : subtraction
-      ? "Bråksubtraktion"
-      : "Bråkaddition";
+  const division = operation === "div";
+  const prefix = division ? "D" : multiplication ? "M" : subtraction ? "S" : "A";
+  const title = division
+    ? "Bråkdivision"
+    : multiplication
+      ? "Bråkmultiplikation"
+      : subtraction
+        ? "Bråksubtraktion"
+        : "Bråkaddition";
   return (
     <div className="a4-page fraction-understanding-page" data-sheet={answers ? "key" : "student"}>
       <SheetHeader
         title={answers ? `${title} – facit` : title}
-        subtitle={`${prefix}01–${prefix}${subtraction || multiplication ? "50" : "48"} · Sida ${page + 1} av ${pageCount}`}
+        subtitle={`${prefix}01–${prefix}${division ? "60" : subtraction || multiplication ? "50" : "48"} · Sida ${page + 1} av ${pageCount}`}
         score={answers ? "" : `/\u00a0${tasks.length}`}
       />
       <p className="fraction-understanding-note">
         {answers
-          ? multiplication
-            ? "Facit visar produkter och förkortade svar."
-            : "Facit visar gemensam nämnare och förkortade svar."
-          : `Beräkna ${multiplication ? "produkten" : subtraction ? "differensen" : "summan"} och förkorta svaret när det går.`}
+          ? division
+            ? "Facit visar kvoter och förklarar division med noll."
+            : multiplication
+              ? "Facit visar produkter och förkortade svar."
+              : "Facit visar gemensam nämnare och förkortade svar."
+          : `Beräkna ${division ? "kvoten" : multiplication ? "produkten" : subtraction ? "differensen" : "summan"} och förkorta svaret när det går.`}
       </p>
       <div
         className={`fraction-understanding-grid ${pageSize === 6 ? "fraction-understanding-grid--expanded" : "fraction-progress-grid--compact"}`}
@@ -283,22 +375,28 @@ export function SheetFractionAdditionProgress({
               </span>
             </div>
             <div className="fraction-progress-expression">
-              {task.terms.map((term, termIndex) => (
-                <Fragment key={termIndex}>
-                  {termIndex > 0 && (
-                    <span>
-                      {multiplication
-                        ? task.moment <= 5 || task.moment === 15
-                          ? "av"
-                          : "×"
-                        : subtraction
-                          ? "−"
-                          : "+"}
-                    </span>
-                  )}
-                  <DisplayTerm term={term} parentheses={termIndex > 0} />
-                </Fragment>
-              ))}
+              {division && task.divisionStack ? (
+                <DivisionStack stack={task.divisionStack} />
+              ) : (
+                task.terms.map((term, termIndex) => (
+                  <Fragment key={termIndex}>
+                    {termIndex > 0 && (
+                      <span>
+                        {division
+                          ? "÷"
+                          : multiplication
+                            ? task.moment <= 5 || task.moment === 15
+                              ? "av"
+                              : "×"
+                            : subtraction
+                              ? "−"
+                              : "+"}
+                      </span>
+                    )}
+                    <DisplayTerm term={term} parentheses={termIndex > 0} />
+                  </Fragment>
+                ))
+              )}
               {!answers && (
                 <>
                   <span>=</span>
@@ -306,11 +404,18 @@ export function SheetFractionAdditionProgress({
                 </>
               )}
             </div>
+            {division && task.moment === 60 && (
+              <p className="fraction-working-explanation">
+                Avgör om uttrycket är definierat och förklara.
+              </p>
+            )}
             {task.pictures && (
               <div
-                className={`fraction-progress-pictures ${multiplication ? "fraction-progress-pictures--multiplication" : ""}`}
+                className={`fraction-progress-pictures ${multiplication || division ? "fraction-progress-pictures--multiplication" : ""}`}
               >
-                {multiplication ? (
+                {division ? (
+                  <DivisionPicture task={task} />
+                ) : multiplication ? (
                   <MultiplicationPicture task={task} answers={answers} />
                 ) : subtraction ? (
                   <SubtractionBar terms={task.terms} />
