@@ -13,6 +13,7 @@ import { ZoomControls } from "@/components/ZoomControls";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { Button } from "@/components/ui/button";
 import { SetupStyleToggle } from "@/components/SetupStyleToggle";
+import { MultiplicationMomentsPage } from "@/components/MultiplicationMomentsPage";
 
 export const Route = createFileRoute("/multiplikation")({
   head: () => ({
@@ -39,6 +40,7 @@ export const Route = createFileRoute("/multiplikation")({
 type Tab = "100" | "setup" | "snabba";
 
 function MultiplikationPage() {
+  const [showMoments, setShowMoments] = useState(false);
   const [tab, setTab] = useState<Tab>("100");
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
@@ -128,6 +130,8 @@ function MultiplikationPage() {
     closePreview();
   };
 
+  if (showMoments) return <MultiplicationMomentsPage onBack={() => setShowMoments(false)} />;
+
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
@@ -170,6 +174,15 @@ function MultiplikationPage() {
                   {label}
                 </Button>
               ))}
+              <Button
+                type="button"
+                size="sm"
+                className="h-7 px-3 text-xs font-semibold"
+                variant="outline"
+                onClick={() => setShowMoments(true)}
+              >
+                Nivåbaserat
+              </Button>
             </div>
           </fieldset>
           {tab === "100" ? (

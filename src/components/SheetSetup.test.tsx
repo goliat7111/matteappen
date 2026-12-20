@@ -115,6 +115,22 @@ describe("Problem", () => {
     expect(markup).toMatch(/grid-row:7;border-top:2px solid var\(--sheet-ink\)/);
   });
 
+  it("places three partial products above the final product without overlap", () => {
+    const markup = renderToStaticMarkup(
+      <Problem
+        n={1}
+        t={{ digits: [3, 4, 7], m: [2, 6, 8] }}
+        answers
+        digitMm={5.5}
+        showNumber={false}
+      />,
+    );
+    expect(markup).toMatch(/grid-column:8;grid-row:5;height:100%;font-size:5mm">6<\/div>/);
+    expect(markup).toMatch(/grid-row:8;border-top:2px solid var\(--sheet-ink\)/);
+    expect(markup).toMatch(/grid-column:8;grid-row:8;height:100%;font-size:5mm">6<\/div>/);
+    expect(markup).not.toMatch(/grid-row:7;border-top:2px solid var\(--sheet-ink\)/);
+  });
+
   it("uses the same full setup grid in the own-setup answer key with either student grid option", () => {
     const tasks = [{ digits: [4, 8, 3], m: [2] }];
     const withStudentGrid = renderToStaticMarkup(<SheetOwnSetup tasks={tasks} answers ownGrid />);

@@ -101,7 +101,7 @@ export function Problem({
   const operationWidth = carryColumn - 2;
   const operationOffset = operationWidth - L.nCols;
   const additionCarryRowIdx = 4;
-  const productRowIdx = multi ? 7 : 5;
+  const productRowIdx = multi ? partialStartRow + L.partialRows.length : 5;
   const carryValues = multi ? L.partialRows.flatMap((row) => row.carries) : L.carries;
   const gridRows = Array.from({ length: totalRows }, (_, index) =>
     index === 3 ? "3mm" : "minmax(5mm, 1fr)",
