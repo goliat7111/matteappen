@@ -1,0 +1,91 @@
+import { Fragment } from "react";
+import { signedSum, type SignedTerm } from "@/lib/addition-moments";
+import { formatDecimal } from "@/lib/worksheets";
+import { FractionValue } from "./SheetFractionCircles";
+import { SheetHeader } from "./SheetHeader";
+
+function SignedTermValue({ term, parentheses }: { term: SignedTerm; parentheses: boolean }) {
+  const value = term.kind === "decimal" ? term.value : term.numerator;
+  const negative = value < 0;
+  return (
+    <span className="fraction-add-term">
+      {negative && parentheses && <span>(</span>}
+      {negative && <span>−</span>}
+      {term.kind === "decimal" ? (
+        <span>{formatDecimal(Math.abs(value), term.decimals)}</span>
+      ) : (
+        <FractionValue numerator={Math.abs(value)} denominator={term.denominator} />
+      )}
+      {negative && parentheses && <span>)</span>}
+    </span>
+  );
+}
+
+function SignedAnswer({ terms }: { terms: readonly SignedTerm[] }) {
+  const result = signedSum(terms);
+  const decimals = Math.max(...terms.map((term) => (term.kind === "decimal" ? term.decimals : 0)));
+  if (terms.every((term) => term.kind === "decimal")) {
+    const scaled = result.n * (10 ** decimals / result.d);
+    return (
+      <span>
+        {scaled < 0 ? "−" : ""}
+        {formatDecimal(Math.abs(scaled), decimals)}
+      </span>
+    );
+  }
+  if (result.d === 1)
+    return (
+      <span>
+        {result.n < 0 ? "−" : ""}
+        {Math.abs(result.n)}
+      </span>
+    );
+  return (
+    <span className="fraction-add-term">
+      {result.n < 0 && <span>−</span>}
+      <FractionValue numerator={Math.abs(result.n)} denominator={result.d} />
+    </span>
+  );
+}
+
+export function SheetSignedAddition({
+  tasks,
+  answers,
+}: {
+  tasks: readonly (readonly SignedTerm[])[];
+  answers: boolean;
+}) {
+  return (
+    <div className="a4-page fraction-add-page">
+      <SheetHeader
+        title={answers ? "Addition – Facit" : "Addition"}
+        subtitle="Negativa tal"
+        score={`av ${tasks.length}`}
+      />
+      <p className="fraction-add-instruction">
+        {answers ? "Facit." : "Beräkna summan och skriv svaret."}
+      </p>
+      <div className="fraction-add-grid">
+        {tasks.map((terms, index) => (
+          <section key={index} className="fraction-add-task" aria-label={`Uppgift ${index + 1}`}>
+            <span className="fraction-add-number">{index + 1})</span>
+            <div className="fraction-add-expression">
+              {terms.map((term, termIndex) => (
+                <Fragment key={termIndex}>
+                  {termIndex > 0 && <span>+</span>}
+                  <SignedTermValue term={term} parentheses={termIndex > 0} />
+                </Fragment>
+              ))}
+              <span>=</span>
+              {answers ? (
+                <SignedAnswer terms={terms} />
+              ) : (
+                <span className="fraction-add-answer-line" aria-label="Skriv svar" />
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

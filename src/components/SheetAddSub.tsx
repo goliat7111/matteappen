@@ -3,7 +3,7 @@ import { formatDecimal } from "@/lib/worksheets";
 import { SheetHeader } from "./SheetHeader";
 
 const SIGN = { add: "+", sub: "−" } as const;
-const SETUP_GRID = { cols: 9, rows: 8 };
+const SETUP_GRID = { cols: 10, rows: 8 };
 
 export function AddSubSetup({
   t,
@@ -57,8 +57,8 @@ export function AddSubSetup({
           ? {
               gridTemplateColumns: `repeat(${totalCols}, minmax(0, 1fr))`,
               gridTemplateRows: `repeat(${totalRows}, minmax(0, 1fr))`,
-              width: "100%",
-              height: "100%",
+            width: "100%",
+            height: "100%",
               ...cellStyle,
             }
           : {
@@ -132,8 +132,11 @@ export function SheetAddSub({
   const anyDec = tasks.some((t) => maxDec(t) > 0);
   const regroup = op === "add" ? "minnessiffror" : "växling";
   const subtitle = `${anyDec ? "Decimaltal" : "Heltal"} · ${ownSetup ? `Egen uppställning${ownGrid ? " med rutnät" : ""}` : "Uppställning"}`;
+  const progressionThreeTerms =
+    tasks.some((task) => task.progressionLevel !== undefined && task.progressionLevel >= 4) &&
+    tasks.every((task) => task.terms.length >= 3);
   // Större rutor när bladet har uppgifter med 3 termer (mer plats för uppställningen).
-  const big = tasks.some((t) => t.terms.length >= 3);
+  const big = tasks.some((t) => t.terms.length >= 3) && !progressionThreeTerms;
   const layouts = big ? tasks.map(addSubLayout) : [];
   const cellMm = big
     ? Math.round(Math.min(7.5, Math.min(...layouts.map((L) => 56 / (L.nCols + 3)))) * 10) / 10
@@ -142,9 +145,10 @@ export function SheetAddSub({
   const boxHeight = big
     ? `${Math.round((4.5 + (maxRows + 1) * (cellMm ?? 6.5) + 12) * 10) / 10}mm`
     : undefined;
+  const setupGrid = SETUP_GRID;
   return (
     <div
-      className={`a4-page addsub-page${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}`}
+      className={`a4-page addsub-page${progressionThreeTerms ? " addsub-page--three-terms" : ""}${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}`}
     >
       {showHeader && (
         <SheetHeader
@@ -165,7 +169,9 @@ export function SheetAddSub({
       <div className="own-setup-grid addsub-grid">
         {tasks.map((t, i) => (
           <section key={i} className="own-setup-task" aria-label={`Uppgift ${startIndex + i + 1}`}>
-            <div className="own-setup-expression addsub-expression">
+            <div
+              className={`own-setup-expression addsub-expression${progressionThreeTerms && (ownSetup || (clean && !answers)) ? " addsub-expression--long" : ""}`}
+            >
               <span className="own-setup-number">{startIndex + i + 1})</span>
               {ownSetup || (clean && !answers)
                 ? t.terms.map((v, j) => formatDecimal(v, t.decs[j]!)).join(` ${SIGN[t.op]} `)
@@ -181,7 +187,7 @@ export function SheetAddSub({
                     t={t}
                     answers={answers}
                     {...(cellMm !== undefined ? { cellMm } : {})}
-                    {...(!ownSetup ? { fill: SETUP_GRID } : {})}
+                    {...(!ownSetup ? { fill: setupGrid } : {})}
                   />
                 )}
               </div>

@@ -1261,6 +1261,19 @@ body {
 .addsub-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.addsub-page--three-terms .addsub-grid {
+  grid-template-columns: repeat(2, calc((100% - 12mm) / 3));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  justify-content: space-between;
+  column-gap: 18mm;
+  row-gap: 6mm;
+}
+.clean-worksheet.addsub-page--three-terms .addsub-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  column-gap: 18mm;
+  row-gap: 4mm;
+}
 /* Additions-/subtraktionsbladet fyller hela A4-sidan: rutorna sträcks jämnt. */
 .addsub-page {
   display: flex;
@@ -1290,6 +1303,24 @@ body {
   white-space: nowrap;
   height: 6mm;
   align-items: flex-end;
+}
+.addsub-page--three-terms .addsub-expression {
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+  font-size: 15px;
+}
+.clean-worksheet.addsub-page--three-terms .own-setup-task:nth-child(even) .addsub-expression--long {
+  justify-content: flex-end;
+}
+.addsub-page--three-terms:not(.clean-worksheet) .own-setup-task:nth-child(even):has(.addsub-expression--long) {
+  justify-self: end;
+  width: 80mm;
+  min-width: 100%;
+}
+.addsub-page--three-terms:not(.clean-worksheet) .own-setup-task:nth-child(even):has(.addsub-expression--long) .addsub-box {
+  /* Match the ordinary three-column box on the padded A4 sheet. */
+  width: calc((210mm - 28mm - 12mm) / 3);
 }
 .addsub-box {
   height: 42mm;

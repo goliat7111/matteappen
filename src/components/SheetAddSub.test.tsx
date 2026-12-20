@@ -22,6 +22,19 @@ describe("AddSubSetup", () => {
     expect(markup.match(/class="worksheet-comma"/g)).toHaveLength(3);
   });
 
+  it("uses square filled grid cells in level 5 layouts", () => {
+    const markup = renderToStaticMarkup(
+      <AddSubSetup
+        t={{ op: "add", terms: [45141, 3515, 3890], decs: [2, 1, 1] }}
+        answers
+        fill={{ cols: 10, rows: 7 }}
+      />,
+    );
+
+    expect(markup).toContain("grid-template-columns:repeat(10, minmax(0, 1fr))");
+    expect(markup).toContain("grid-template-rows:repeat(7, minmax(0, 1fr))");
+  });
+
   it("leaves subtraction borrow markings in their original columns", () => {
     const markup = renderToStaticMarkup(
       <AddSubSetup t={{ op: "sub", terms: [400, 7], decs: [0, 0] }} answers />,
@@ -49,9 +62,9 @@ describe("AddSubSetup", () => {
         />,
       );
 
-      expect(markup).toContain("grid-template-columns:repeat(9, minmax(0, 1fr))");
+      expect(markup).toContain("grid-template-columns:repeat(10, minmax(0, 1fr))");
       expect(markup).toContain("grid-template-rows:repeat(8, minmax(0, 1fr))");
-      expect(markup.match(/class="addsub-cell"/g)).toHaveLength(73);
+      expect(markup.match(/class="addsub-cell"/g)).toHaveLength(81);
     }
   });
 
@@ -77,6 +90,24 @@ describe("AddSubSetup", () => {
       expect(withGrid).toContain("addsub-box--own addsub-box--grid");
       expect(withoutGrid).toContain("addsub-box--own");
       expect(withoutGrid).not.toContain("addsub-box--grid");
+    }
+  });
+
+  it("uses the two-column layout for progression exercises with three or more terms", () => {
+    for (const progressionLevel of [3, 4, 5]) {
+      for (const terms of [[12, 34], [12, 34, 56], [12, 34, 56, 78]]) {
+        const markup = renderToStaticMarkup(
+          <SheetAddSub
+            tasks={[{ op: "add", terms, decs: terms.map(() => 0), progressionLevel }]}
+            answers={false}
+            ownSetup={false}
+          />,
+        );
+
+        expect(markup.includes("addsub-page--three-terms")).toBe(
+          progressionLevel >= 4 && terms.length >= 3,
+        );
+      }
     }
   });
 

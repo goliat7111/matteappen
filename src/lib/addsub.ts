@@ -6,7 +6,7 @@ export type AddSubOp = "add" | "sub";
  * Termer som skalade heltal. Varje term har sitt eget antal decimaler (`decs[i]`);
  * termernas heltalsvärden tolkas med `decs[i]` decimaler.
  */
-export type AddSubTask = { op: AddSubOp; terms: number[]; decs: number[] };
+export type AddSubTask = { op: AddSubOp; terms: number[]; decs: number[]; progressionLevel?: number };
 export type TenAddFriendTask = AddSubTask & { blankTerm: 0 | 1 };
 export type AddFriendTask = AddSubTask & { blankTerm: 0 | 1 | 2 };
 export const SUB_FRIEND_MAX = 20;
