@@ -61,9 +61,12 @@ describe("Funktionsmaskinen", () => {
   it("skriver regeln efter stadium", () => {
     expect(ruleLabel({ kind: "mul", a: 2, b: 0 }, "1-3")).toBe("dubbelt");
     expect(ruleLabel({ kind: "div", a: 2, b: 0 }, "1-3")).toBe("hälften");
-    expect(ruleLabel({ kind: "mulAdd", a: 3, b: 2 }, "4-6")).toBe("· 3, sedan + 2");
+    expect(ruleLabel({ kind: "mulAdd", a: 5, b: 4 }, "4-6")).toBe("5x+4");
+    expect(ruleLabel({ kind: "mulSub", a: 3, b: 2 }, "4-6")).toBe("3x−2");
     expect(ruleFormula({ kind: "mulAdd", a: -1, b: 5 })).toBe("y = −x + 5");
     expect(ruleFormula({ kind: "mulSub", a: 3, b: 2 })).toBe("y = 3x − 2");
+    expect(ruleLabel({ kind: "div", a: 4, b: 0 }, "7-9")).toBe("y = x/4");
+    expect(ruleLabel({ kind: "divAdd", a: 4, b: 3 }, "4-6")).toBe("x/4+3");
     expect(ruleFormula({ kind: "paren", a: 2, b: -3 })).toBe("y = 2(x − 3)");
   });
 

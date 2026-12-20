@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SheetHeader } from "@/components/SheetHeader";
 import { ZoomControls } from "@/components/ZoomControls";
 import { FunctionMachineLive } from "@/components/FunctionMachineLive";
+import { FunctionFormula } from "@/components/FunctionFormula";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
@@ -15,7 +16,6 @@ import {
   makeSheet,
   parseCustomRules,
   ruleFormula,
-  ruleLabel,
   MACHINES_PER_SHEET,
   ROWS_PER_MACHINE,
   STAGES,
@@ -128,7 +128,7 @@ function CustomFunctionEditor({
             <p className="font-semibold">Funktioner som används:</p>
             <ul className="list-disc pl-5">
               {rules.map((rule, index) => (
-                <li key={index}>{ruleFormula(rule)}</li>
+                <li key={index}><FunctionFormula rule={rule} /></li>
               ))}
             </ul>
           </div>
@@ -377,7 +377,7 @@ function Sheet({ stage, machines, own, answers, customFunctions, challenge }: { 
 
 const HEADINGS: Record<TaskType, string> = { forward: "Vad kommer ut?", backward: "Vad gick in?", rule: "Vilken regel har maskinen?" };
 
-function MachineGraphic({ label, formula, answer }: { label: string; formula: boolean; answer?: boolean }) {
+function MachineGraphic({ label, formula, answer }: { label: ReactNode; formula: boolean; answer?: boolean }) {
   return (
     <div className="flex items-center justify-center gap-[2mm] text-[12px] text-sheet-ink">
       <span className="shrink-0 whitespace-nowrap font-semibold">{formula ? "x" : "In"}</span>
@@ -426,9 +426,17 @@ function MachineBox({ n, machine, stage, formula, answers }: { n: number; machin
   });
   return (
     <Frame n={n} heading={HEADINGS[machine.type]}>
-      <MachineGraphic formula={formula} label={hidden && !answers ? "?" : formula ? ruleFormula(machine.rule) : ruleLabel(machine.rule, stage)} answer={hidden && answers} />
+      <MachineGraphic
+        formula={formula}
+        label={
+          hidden && !answers
+            ? "?"
+            : <FunctionFormula rule={machine.rule} />
+        }
+        answer={hidden && answers}
+      />
       <ValueTable formula={formula} cells={cells} />
-      <p className="text-[12px]">{hidden ? (answers ? <>Regel: <span className="font-bold text-sheet-answer">{formula ? ruleFormula(machine.rule) : ruleLabel(machine.rule, stage)}</span></> : formula ? "Regel:  y = ______________________" : "Regel: ________________________") : "\u00a0"}</p>
+      <p className="text-[12px]">{hidden ? (answers ? <>Regel: <span className="font-bold text-sheet-answer"><FunctionFormula rule={machine.rule} /></span></> : formula ? "Regel:  y = ______________________" : "Regel: ________________________") : "\u00a0"}</p>
     </Frame>
   );
 }

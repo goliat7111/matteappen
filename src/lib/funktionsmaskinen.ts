@@ -156,11 +156,11 @@ export function ruleSteps(rule: Rule, stage: Stage): string[] {
     case "sub": return [`${MINUS} ${a}`];
     case "reverseSub": return [`${a} ${MINUS} intalet`];
     case "mul": return [stage === "1-3" && a === 2 ? "dubbelt" : `${DOT} ${a}`];
-    case "div": return [stage === "1-3" && a === 2 ? "hälften" : `/ ${a}`];
-    case "mulAdd": return [`${DOT} ${a}`, `+ ${b}`];
-    case "mulSub": return [`${DOT} ${a}`, `${MINUS} ${b}`];
+    case "div": return [stage === "1-3" && a === 2 ? "hälften" : `x/${a}`];
+    case "mulAdd": return [`${a}x+${b}`];
+    case "mulSub": return [`${a}x${MINUS}${b}`];
     case "paren": return [signed(b), `${DOT} ${a}`];
-    case "divAdd": return [`/ ${a}`, signed(b)];
+    case "divAdd": return [b < 0 ? `x/${a}${MINUS}${Math.abs(b)}` : `x/${a}+${b}`];
     case "square": return b === 0 ? ["upphöjt till 2"] : ["upphöjt till 2", signed(b)];
   }
 }

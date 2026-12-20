@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Delete, Eye, EyeOff, Maximize, Minimize, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FunctionFormula } from "@/components/FunctionFormula";
 import {
   makeSheet,
   recordLiveTry,
@@ -9,7 +10,6 @@ import {
   formatNumber,
   hasAtMostOneDecimal,
   isCorrectLiveGuess,
-  ruleLabel,
   ruleFormula,
   STAGES,
   type Rule,
@@ -167,7 +167,9 @@ export function FunctionMachineLive({
               {guessCorrect ? "Rätt gissat!" : ""}
             </p>
             <div data-live-rule className={`flex min-h-32 items-center justify-center rounded-2xl border-4 border-foreground bg-secondary px-4 py-6 text-center text-3xl font-bold ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
-              {revealed ? (useCustomRules ? ruleFormula(rule) : ruleLabel(rule, stage)) : "?"}
+              {revealed
+                ? <FunctionFormula rule={rule} />
+                : "?"}
             </div>
           </div>
           {full && (
