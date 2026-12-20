@@ -667,6 +667,45 @@ body {
 .fraction-add-task--working .fraction-add-expression {
   min-height: 10mm;
 }
+.division-moment-picture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2mm;
+  margin-top: 2mm;
+  font-size: 8pt;
+}
+.division-moment-picture p {
+  margin: 0;
+}
+.division-moment-dots,
+.division-moment-groups {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1mm;
+}
+.division-moment-dots {
+  max-width: 46mm;
+}
+.division-moment-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5mm;
+  width: 9mm;
+  min-height: 8mm;
+  border: 0.3mm solid black;
+  border-radius: 2mm;
+}
+.division-moment-dot {
+  width: 1.8mm;
+  height: 1.8mm;
+  flex: none;
+  border-radius: 50%;
+  background: black;
+}
 .fraction-add-expression .fraction-wall-bar {
   margin-bottom: 0.25em;
 }

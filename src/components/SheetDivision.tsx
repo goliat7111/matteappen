@@ -11,6 +11,7 @@ export function SheetDivision({
   clean = false,
   showHeader = true,
   scoreTotal = tasks.length,
+  subtitleOverride,
 }: {
   tasks: DivisionTask[];
   answers: boolean;
@@ -20,6 +21,7 @@ export function SheetDivision({
   clean?: boolean;
   showHeader?: boolean;
   scoreTotal?: number;
+  subtitleOverride?: string;
 }) {
   const withRemainder = tasks.some((task) => task.remainder > 0);
   const challenges = tasks.some((t) => t.note);
@@ -142,7 +144,7 @@ export function SheetDivision({
       {showHeader && (
         <SheetHeader
           title={answers ? "Division – Facit" : "Division"}
-          subtitle={subtitle}
+          subtitle={subtitleOverride ?? subtitle}
           score={`av ${scoreTotal}`}
         />
       )}

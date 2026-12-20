@@ -20,6 +20,7 @@ import {
   type ReverseDivisionTask,
 } from "@/lib/reverse-division";
 import { SheetReverseDivision } from "@/components/SheetReverseDivision";
+import { DivisionMomentsPage } from "@/components/DivisionMomentsPage";
 
 export const Route = createFileRoute("/division")({
   head: () => ({
@@ -44,6 +45,7 @@ export const Route = createFileRoute("/division")({
 });
 
 function DivisionPage() {
+  const [showMoments, setShowMoments] = useState(false);
   const [divMin, setDivMin] = useState("10");
   const [divMax, setDivMax] = useState("99");
   const [min, setMin] = useState("2");
@@ -212,6 +214,8 @@ function DivisionPage() {
     closePreview();
   };
 
+  if (showMoments) return <DivisionMomentsPage onBack={() => setShowMoments(false)} />;
+
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
@@ -236,6 +240,25 @@ function DivisionPage() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-6 lg:w-72">
           <h2 className="font-display text-lg font-semibold">Inställningar</h2>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium">Komplexitet</legend>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                aria-pressed="true"
+                className="rounded-md border border-primary bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+              >
+                Egna inställningar
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowMoments(true)}
+                className="rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent"
+              >
+                Nivåbaserat
+              </button>
+            </div>
+          </fieldset>
           <form
             onSubmit={(e) => {
               e.preventDefault();
