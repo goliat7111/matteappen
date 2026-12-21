@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { Delete, Eye, EyeOff, Maximize, Minimize, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FunctionFormula } from "@/components/FunctionFormula";
+import machineImage from "@/assets/funktionsmaskin.png.asset.json";
 import {
   makeSheet,
   recordLiveTry,
@@ -166,7 +167,15 @@ export function FunctionMachineLive({
             <p role="status" className={`flex h-9 items-center justify-center text-lg font-semibold text-primary ${full ? "sm:text-2xl" : ""}`}>
               {guessCorrect ? "Rätt gissat!" : ""}
             </p>
-            <div data-live-rule className={`flex min-h-32 items-center justify-center rounded-2xl border-4 border-foreground bg-secondary px-4 py-6 text-center text-3xl font-bold ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
+            <img
+              src={machineImage.url}
+              alt="Funktionsmaskin med transportband för in- och utdata"
+              width={1836}
+              height={856}
+              fetchPriority="high"
+              className="h-auto w-full object-contain"
+            />
+            <div data-live-rule className={`flex min-h-20 items-center justify-center px-2 py-3 text-center text-3xl font-bold ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
               {revealed
                 ? <FunctionFormula rule={rule} />
                 : "?"}
