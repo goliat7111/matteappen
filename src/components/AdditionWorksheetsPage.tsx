@@ -201,13 +201,20 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
       </header>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-6 lg:w-72">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1 rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-accent"
+          >
+            <ArrowLeft className="h-4 w-4" /> Tillbaka
+          </button>
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Skapa arbetsblad</legend>
             <div className="flex flex-wrap gap-2">
               {(
                 [
                   ["group", "Färdig momentgrupp"],
-                  ["series", "Progressionsserie"],
+                  ["series", "Progression - samma layout"],
                   ["custom", "Välj moment själv"],
                 ] as const
               ).map(([value, label]) => (
