@@ -235,7 +235,12 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                       value={index}
                       disabled={mode === "series" && additionWorksheetSeries(index).length < 2}
                     >
-                      Nivå {item.level} – moment{" "}
+                      Nivå {item.level}
+                      {String.fromCharCode(
+                        97 + ADDITION_WORKSHEET_GROUPS.slice(0, index).filter(
+                          (previous) => previous.level === item.level,
+                        ).length,
+                      )} – moment{" "}
                       {(mode === "series" && item.layout === "three-terms"
                         ? item.moments.slice(0, 2)
                         : item.moments
