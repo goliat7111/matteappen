@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
 import { ADDITION_GROUPS, ADDITION_MOMENTS } from "@/lib/addition-moments";
 import {
@@ -113,21 +113,28 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
   const layout = selected.length ? additionWorksheetLayout(selected[0]!) : null;
   const perPage = layout === "three-terms" ? 8 : 12;
   const defaults = selected.length ? distributeAdditionMoments(selected, perPage) : [];
-  const invalidate = () => {
-    setPages([]);
-    setError("");
-  };
-  const create = () => {
+  const create = useCallback(() => {
+    if (mode === "custom" && selected.length === 0) {
+      setPages([]);
+      setError("");
+      return;
+    }
     try {
       let next: AdditionWorksheet[];
       if (mode === "custom") {
-        const selections = defaults.map(({ moment, count }) => ({
+        const selectedLayout = additionWorksheetLayout(selected[0]!);
+        const selections = distributeAdditionMoments(
+          selected,
+          selectedLayout === "three-terms" ? 8 : 12,
+        ).map(({ moment, count }) => ({
           moment,
           count: counts[moment] === undefined ? count : Number(counts[moment]),
         }));
         next = createAdditionWorksheets(selections);
       } else {
-        const groups = mode === "group" ? [group] : additionWorksheetSeries(groupIndex);
+        const groups = mode === "group"
+          ? [ADDITION_WORKSHEET_GROUPS[groupIndex]!]
+          : additionWorksheetSeries(groupIndex);
         next = groups.flatMap((item) =>
           createAdditionWorksheets(
             distributeAdditionMoments(item.moments, item.layout === "three-terms" ? 8 : 12),
@@ -139,7 +146,11 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Arbetsbladen kunde inte skapas.");
     }
-  };
+  }, [mode, groupIndex, selected, counts]);
+
+  useEffect(() => {
+    create();
+  }, [create]);
   const closePreview = () => {
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
     previewUrl.current = null;
@@ -209,7 +220,6 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                     if (value === "series" && additionWorksheetSeries(groupIndex).length < 2)
                       setGroupIndex(0);
                     setMode(value);
-                    invalidate();
                   }}
                 >
                   {label}
@@ -226,7 +236,6 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                   value={groupIndex}
                   onChange={(event) => {
                     setGroupIndex(Number(event.target.value));
-                    invalidate();
                   }}
                 >
                   {ADDITION_WORKSHEET_GROUPS.map((item, index) => (
@@ -303,7 +312,6 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                                   delete next[moment];
                                   return next;
                                 });
-                                invalidate();
                               }}
                             />
                             <span>
@@ -330,7 +338,6 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                         className="w-16 rounded-md border border-input bg-background px-2 py-1"
                         onChange={(event) => {
                           setCounts((previous) => ({ ...previous, [moment]: event.target.value }));
-                          invalidate();
                         }}
                       />
                     </label>
@@ -348,7 +355,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
             onClick={create}
             className="flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
           >
-            <RefreshCw className="h-4 w-4" /> Skapa arbetsblad
+            <RefreshCw className="h-4 w-4" /> Slumpa nytt
           </button>
           {pages.length > 0 &&
             (pages[0]!.layout === "setup" || pages[0]!.layout === "three-terms") && (
