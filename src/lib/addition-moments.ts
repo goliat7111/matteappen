@@ -140,7 +140,7 @@ function sampleSetup(
   throw new Error(`Kunde inte skapa en uppgift för moment ${moment}.`);
 }
 
-function numericTask(moment: number, random: () => number): AddSubTask {
+function numericTask(moment: number, random: () => number, allowZero = true): AddSubTask {
   const r = (min: number, max: number) => int(random, min, max);
   const two =
     (lo1: number, hi1: number, lo2 = lo1, hi2 = hi1) =>
@@ -154,9 +154,9 @@ function numericTask(moment: number, random: () => number): AddSubTask {
   const noCarry = (limit: number) => (t: AddSubTask) => max(t, limit) && !hasRegroup(t);
   switch (moment) {
     case 1:
-      return find(two(0, 5), noCarry(5));
+      return find(two(allowZero ? 0 : 1, 5), noCarry(5));
     case 2:
-      return find(two(0, 10), noCarry(10));
+      return find(two(allowZero ? 0 : 1, 10), noCarry(10));
     case 3: {
       const a = r(1, 9);
       return setup([a, 10 - a]);
@@ -164,7 +164,7 @@ function numericTask(moment: number, random: () => number): AddSubTask {
     case 4:
       return find(two(0, 10), (t) => addSubResult(t) > 10 && hasRegroup(t));
     case 5:
-      return find(two(10, 19, 0, 9), noCarry(20));
+      return find(two(10, 19, allowZero ? 0 : 1, 9), noCarry(20));
     case 6: {
       const a = r(11, 19);
       return setup([a, 20 - a]);
@@ -356,9 +356,12 @@ export function generateAdditionMoment(
     throw new RangeError("Okänt additionsmoment.");
   if (!Number.isInteger(count) || count < 1 || count > 24)
     throw new RangeError("Antalet uppgifter måste vara mellan 1 och 24.");
+  let zeroTasks = 0;
+  const maxZeroTasks = Math.floor(count / 10);
   return Array.from({ length: count }, () => {
     if (moment <= 33) {
-      const task = numericTask(moment, random);
+      const task = numericTask(moment, random, moment > 6 || zeroTasks < maxZeroTasks);
+      if (task.terms.includes(0)) zeroTasks++;
       if (task.terms.length >= 3) task.progressionLevel = moment <= 27 ? 5 : 6;
       return { kind: "setup", task };
     }

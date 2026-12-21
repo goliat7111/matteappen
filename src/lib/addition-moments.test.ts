@@ -22,6 +22,24 @@ function gcd(a: number, b: number): number {
 }
 
 describe("additionens 44 moment", () => {
+  it("begränsar nolltermer på nivå 1 utan att ta bort dem helt", () => {
+    for (const moment of [1, 2, 3, 4, 5, 6]) {
+      for (const count of [4, 12, 24]) {
+        const tasks = generateAdditionMoment(moment, count, randomSource());
+        const zeroTasks = tasks.filter(
+          (entry) => entry.kind === "setup" && entry.task.terms.includes(0),
+        );
+        expect(zeroTasks.length).toBeLessThanOrEqual(Math.floor(count / 10));
+      }
+    }
+    for (const moment of [1, 2, 5]) {
+      const tasks = generateAdditionMoment(moment, 12, () => 0);
+      expect(tasks.filter(
+        (entry) => entry.kind === "setup" && entry.task.terms.includes(0),
+      )).toHaveLength(1);
+    }
+  });
+
   it("täcker momenten exakt en gång i åtta huvudnivåer", () => {
     expect(ADDITION_GRADES).toHaveLength(ADDITION_MOMENTS.length);
     expect(
