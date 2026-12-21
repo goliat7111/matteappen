@@ -175,7 +175,7 @@ export function FunctionMachineLive({
               fetchPriority="high"
               className="h-auto w-full object-contain"
             />
-            <div data-live-rule className={`flex min-h-20 items-center justify-center px-2 py-3 text-center text-3xl font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
+            <div data-live-rule className={`mt-8 flex min-h-20 items-center justify-center px-2 py-3 text-center text-3xl font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
               {revealed
                 ? <FunctionFormula rule={rule} />
                 : null}
