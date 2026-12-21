@@ -178,7 +178,7 @@ export function FunctionMachineLive({
             <div data-live-rule className={`flex min-h-20 items-center justify-center px-2 py-3 text-center text-3xl font-bold ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
               {revealed
                 ? <FunctionFormula rule={rule} />
-                : "?"}
+                : null}
             </div>
           </div>
           {full && (
