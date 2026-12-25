@@ -44,10 +44,10 @@ const STAGE_INFO: Record<Stage, string> = {
   "7-9": "Formler med x och y, negativa tal, parenteser, division och x².",
 };
 const TYPE_OPTIONS: { value: TaskType | "mixed"; label: string }[] = [
-  { value: "mixed", label: "Blandat" },
   { value: "forward", label: "Vad kommer ut?" },
   { value: "backward", label: "Vad gick in?" },
   { value: "rule", label: "Hitta regeln" },
+  { value: "mixed", label: "Blandat" },
 ];
 const PRINT_OPTIONS = [
   { value: "student", label: "Bara elevblad" },
@@ -142,7 +142,7 @@ function Funktionsmaskinen() {
   const [view, setView] = useState<"live" | "sheet">("live");
   const [stage, setStage] = useState<Stage>("4-6");
   const [challenge, setChallenge] = useState(false);
-  const [type, setType] = useState<TaskType | "mixed">("mixed");
+  const [type, setType] = useState<TaskType | "mixed">("forward");
   const [own, setOwn] = useState(true);
   const [useCustomFunctions, setUseCustomFunctions] = useState(false);
   const [customFunctionText, setCustomFunctionText] = useState("");
