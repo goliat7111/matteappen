@@ -175,6 +175,12 @@ function Funktionsmaskinen() {
     () => makeSheet(stage, type, MACHINES_PER_SHEET - (own ? 1 : 0), seed, activeCustomRules, challenge),
     [stage, type, own, seed, activeCustomRules, challenge],
   );
+  const exerciseInfo = <GuessInfo label="Information om övningen" text={[
+    stage === "4-6" && !useCustomFunctions ? "Lägger till regler som 20 − intalet. Utvärdet kan bli negativt." : "",
+    view === "live"
+      ? "Övning 1 – läraren kör maskinen på smartboarden: stoppa in elevernas tal, se vad som kommer ut och låt klassen lista ut regeln innan du visar den."
+      : "Övning 2 – utskrivna blad med olika in- och utdata som eleverna löser tillsammans.",
+  ].filter(Boolean).join(" ")} />;
 
   async function exportPdf() {
     setBusy(true);
@@ -228,10 +234,11 @@ function Funktionsmaskinen() {
             </select>
           </label>}
           {stage === "4-6" && !useCustomFunctions && (
-            <div className="space-y-2">
-              <Button type="button" variant={challenge ? "default" : "outline"} className="w-full" aria-pressed={challenge} onClick={() => setChallenge((value) => !value)}>
+            <div className="flex items-center gap-1">
+              <Button type="button" variant={challenge ? "default" : "outline"} className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal" aria-pressed={challenge} onClick={() => setChallenge((value) => !value)}>
                 Utmaning: baklänges-subtraktion
               </Button>
+              {exerciseInfo}
             </div>
           )}
           {useCustomFunctions && (
@@ -271,12 +278,7 @@ function Funktionsmaskinen() {
               )}
             </>
           )}
-          <GuessInfo label="Information om övningen" text={[
-            stage === "4-6" && !useCustomFunctions ? "Lägger till regler som 20 − intalet. Utvärdet kan bli negativt." : "",
-            view === "live"
-              ? "Övning 1 – läraren kör maskinen på smartboarden: stoppa in elevernas tal, se vad som kommer ut och låt klassen lista ut regeln innan du visar den."
-              : "Övning 2 – utskrivna blad med olika in- och utdata som eleverna löser tillsammans.",
-          ].filter(Boolean).join(" ")} />
+          {(stage !== "4-6" || useCustomFunctions) && exerciseInfo}
           {view === "sheet" && <>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4" checked={own} onChange={(e) => setOwn(e.target.checked)} />
