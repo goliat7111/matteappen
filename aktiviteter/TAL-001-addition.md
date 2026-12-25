@@ -12,7 +12,7 @@
 
 ## Flera moment
 
-Det nivåbaserade additionsläget behåller sina enmomentsblad och erbjuder även arbetsblad med flera moment. Läraren kan välja en färdig momentgrupp, en progressionsserie eller själv välja moment och antal uppgifter per moment.
+Det nivåbaserade additionsläget behåller sina enmomentsblad och erbjuder även arbetsblad med flera moment. Det äldre valet "Tidigare nivåer" är borttaget eftersom innehållet täcks av "Nivåbaserat" och "Egna inställningar". Läraren kan välja en färdig momentgrupp, en progressionsserie eller själv välja moment och antal uppgifter per moment.
 
 De förprogrammerade grupperna utgår från närliggande moment inom samma befintliga huvudnivå och bladlayout. Blad med tolv uppgifter har tre eller fyra moment med fyra respektive tre uppgifter per moment. I en serie överlappar grupperna ett moment. Blad med åtta uppgifter kan i stället ingå i en serie med momentpar. Momentordningen är en utgångspunkt och garanterar inte att varje moment är svårare än det föregående.
 

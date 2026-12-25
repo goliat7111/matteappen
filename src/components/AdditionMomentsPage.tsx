@@ -31,12 +31,10 @@ const buttonClass = (selected: boolean) =>
 export function AdditionMomentsPage({
   op = "add",
   onSettings,
-  onPreviousLevels,
   onAllExercises,
 }: {
   op?: "add" | "sub";
   onSettings: () => void;
-  onPreviousLevels?: () => void;
   onAllExercises: () => void;
 }) {
   const [level, setLevel] = useState(1);
@@ -209,11 +207,6 @@ export function AdditionMomentsPage({
               <button type="button" className={buttonClass(true)} aria-pressed="true">
                 Nivåbaserat
               </button>
-              {onPreviousLevels && (
-                <button type="button" className={buttonClass(false)} onClick={onPreviousLevels}>
-                  Tidigare nivåer
-                </button>
-              )}
             </div>
           </fieldset>
           {op === "add" && (

@@ -39,16 +39,8 @@ import {
   generateFractionSubtraction,
   type FractionSubtractionChallenge,
 } from "@/lib/fraction-subtraction";
-import {
-  additionProgressionProfiles,
-  generateAdditionProgression,
-  type AdditionLevel,
-  type AdditionDecimalMode,
-  type AdditionDecimalCount,
-} from "@/lib/addition-progression";
 
 const SETUP_COUNT = 12;
-const LEVEL_5_SETUP_COUNT = 8;
 const TEN_ADD_FRIEND_COUNT = 80;
 const TEN_SUB_FRIEND_COUNT = 80;
 const DEFAULT_ADD_FRIEND_COUNT = 39;
@@ -114,12 +106,7 @@ export function AddSubPage({
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
   const [clean, setClean] = useState(false);
-  const [additionProgression, setAdditionProgression] = useState(false);
   const [additionMoments, setAdditionMoments] = useState(false);
-  const [additionLevel, setAdditionLevel] = useState<AdditionLevel>(1);
-  const [additionTermCount, setAdditionTermCount] = useState<2 | 3>(2);
-  const [additionDecimalMode, setAdditionDecimalMode] = useState<AdditionDecimalMode>("whole");
-  const [additionDecimalCount, setAdditionDecimalCount] = useState<AdditionDecimalCount>("random");
   const [content, setContent] = useState<PrintContent>("sheet");
   const { mainProps, zoom, setZoom, zoomStep } = useSheetZoom();
   const [tasks, setTasks] = useState<(AddSubTask | AddFriendTask | TenSubFriendTask)[]>([]);
@@ -131,32 +118,13 @@ export function AddSubPage({
     pages: number;
     images: string[];
   } | null>(null);
-  const setupCount =
-    op === "add" &&
-    additionProgression &&
-    additionLevel >= 4 &&
-    additionTermCount === 3
-      ? LEVEL_5_SETUP_COUNT
-      : SETUP_COUNT;
+  const setupCount = SETUP_COUNT;
   const cleanPageCount = clean ? setupCount : 6;
   const [fileName, setFileName] = useState("");
   const previewUrl = useRef<string | null>(null);
 
   const createTasks = (speed = speedSheet) =>
-    op === "add" && !speed && additionProgression
-      ? generateAdditionProgression(
-          additionLevel,
-          op === "add" &&
-          additionProgression &&
-          additionLevel >= 4 &&
-          additionTermCount === 3
-            ? LEVEL_5_SETUP_COUNT
-            : SETUP_COUNT,
-          additionLevel >= 4 ? additionTermCount : undefined,
-          additionDecimalMode,
-          additionDecimalCount,
-        )
-      : speed && addFriends
+    speed && addFriends
       ? op === "add"
         ? genAddFriends(friendSum, friendTerms, friendCount, friendIncludeZero)
         : genSubFriends(friendSum, friendCount, friendIncludeZero)
@@ -200,11 +168,6 @@ export function AddSubPage({
     friendTerms,
     friendCount,
     friendIncludeZero,
-    additionProgression,
-    additionLevel,
-    additionTermCount,
-    additionDecimalMode,
-    additionDecimalCount,
   ]);
   useEffect(
     () => () => {
@@ -253,7 +216,7 @@ export function AddSubPage({
       previewUrl.current = url;
       setPreview({ ...result, url });
       setFileName(
-        `${op === "add" ? "addition" : "subtraktion"}-${op === "add" && additionProgression ? `progression-niva-${additionLevel}` : addFriends ? `talkamrater-${friendSum}${op === "add" ? `-${friendTerms}-termer` : ""}${friendIncludeZero ? "" : "-utan-noll"}` : speedSheet ? "100-tal-6-min" : `${ownSetup ? `egen-uppstallning${ownGrid ? "-med-rutnat" : ""}` : "uppstallning"}-${regroup ? "med" : "utan"}-vaxling${dec === "slumpa" || dec === "slumpa-decimaler" ? "-slumpade-decimaler" : dec ? `-${dec}-decimaler` : ""}`}${quickRange ? `-talomrade-${quickRange[0]}-${quickRange[1]}` : ""}${keySuffix(content)}-${new Date().toISOString().slice(0, 10)}`,
+        `${op === "add" ? "addition" : "subtraktion"}-${addFriends ? `talkamrater-${friendSum}${op === "add" ? `-${friendTerms}-termer` : ""}${friendIncludeZero ? "" : "-utan-noll"}` : speedSheet ? "100-tal-6-min" : `${ownSetup ? `egen-uppstallning${ownGrid ? "-med-rutnat" : ""}` : "uppstallning"}-${regroup ? "med" : "utan"}-vaxling${dec === "slumpa" || dec === "slumpa-decimaler" ? "-slumpade-decimaler" : dec ? `-${dec}-decimaler` : ""}`}${quickRange ? `-talomrade-${quickRange[0]}-${quickRange[1]}` : ""}${keySuffix(content)}-${new Date().toISOString().slice(0, 10)}`,
       );
     } catch {
       setError("PDF-filen kunde inte skapas. Försök igen eller använd Skriv ut.");
@@ -390,8 +353,7 @@ export function AddSubPage({
     return (
       <AdditionMomentsPage
         op={op}
-        onSettings={() => { setAdditionMoments(false); setAdditionProgression(false); }}
-        {...(op === "add" ? { onPreviousLevels: () => { setAdditionMoments(false); setAdditionProgression(true); } } : {})}
+        onSettings={() => setAdditionMoments(false)}
         onAllExercises={() => { setAdditionMoments(false); setExercise(null); }}
       />
     );
@@ -430,7 +392,7 @@ export function AddSubPage({
             {op === "add" ? "additionsövningar" : "subtraktionsövningar"}
           </button>
           {speedSheet && !addFriends && (
-            <fieldset disabled={op === "add" && additionProgression} className={op === "add" && additionProgression ? "opacity-50" : undefined}>
+            <fieldset>
               <legend className="mb-2 text-sm font-medium">Talområde</legend>
               <div className="flex flex-nowrap gap-1">
                 {QUICK_RANGES.map((range) => (
@@ -647,11 +609,7 @@ export function AddSubPage({
                 <fieldset>
                   <legend className="mb-2 text-sm font-medium">Komplexitet</legend>
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className={btn(!additionProgression)}
-                      onClick={() => setAdditionProgression(false)}
-                    >
+                    <button type="button" className={btn(true)} aria-pressed="true">
                       Egna inställningar
                     </button>
                     <button
@@ -661,93 +619,10 @@ export function AddSubPage({
                     >
                       Nivåbaserat
                     </button>
-                    <button
-                      type="button"
-                      className={btn(additionProgression)}
-                      onClick={() => setAdditionProgression(true)}
-                    >
-                      Tidigare nivåer
-                    </button>
                   </div>
-                  {additionProgression && (
-                    <div className="mt-3 space-y-2">
-                      <label className="block text-sm font-medium">
-                        Nivå
-                        <select
-                          className={sel}
-                          value={additionLevel}
-                          onChange={(event) => setAdditionLevel(Number(event.target.value) as AdditionLevel)}
-                        >
-                          {additionProgressionProfiles.map((profile) => (
-                            <option key={profile.level} value={profile.level}>
-                              {profile.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <p className="text-xs text-muted-foreground">
-                        {additionProgressionProfiles.find((profile) => profile.level === additionLevel)?.description}
-                      </p>
-                      {additionLevel >= 4 && (
-                        <fieldset>
-                          <legend className="mt-2 text-sm font-medium">Antal termer</legend>
-                          <div className="mt-1 flex gap-2">
-                            {([2, 3] as const).map((termCount) => (
-                              <button
-                                key={termCount}
-                                type="button"
-                                className={btn(additionTermCount === termCount)}
-                                onClick={() => setAdditionTermCount(termCount)}
-                              >
-                                {termCount} tal
-                              </button>
-                            ))}
-                          </div>
-                        </fieldset>
-                      )}
-                      {additionLevel === 3 && (
-                        <fieldset>
-                          <legend className="mt-2 text-sm font-medium">Decimaler</legend>
-                          <div className="mt-1 flex gap-2">
-                            {([
-                              ["whole", "Heltal"],
-                              ["decimal", "Decimaltal"],
-                              ["random", "Slumpa"],
-                            ] as const).map(([value, label]) => (
-                              <button
-                                key={value}
-                                type="button"
-                                className={btn(additionDecimalMode === value)}
-                                onClick={() => setAdditionDecimalMode(value)}
-                              >
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-                        </fieldset>
-                      )}
-                      {additionLevel >= 4 && (
-                        <fieldset>
-                          <legend className="mt-2 text-sm font-medium">Antal decimaler</legend>
-                          <div className="mt-1 flex flex-wrap gap-2">
-                            {([1, 2, 3, "random"] as const).map((count) => (
-                              <button
-                                key={count}
-                                type="button"
-                                className={btn(additionDecimalCount === count)}
-                                onClick={() => setAdditionDecimalCount(count)}
-                              >
-                                {count === "random" ? "Slumpa" : `${count} decimal${count > 1 ? "er" : ""}`}
-                              </button>
-                            ))}
-                          </div>
-                        </fieldset>
-                      )}
-                    </div>
-                  )}
                 </fieldset>
               )}
-              <fieldset disabled={op === "add" && additionProgression} className={op === "add" && additionProgression ? "opacity-50" : undefined}>
+              <fieldset>
                 <legend className="mb-2 text-sm font-medium">Växling</legend>
                 <div className="flex gap-2">
                   <button type="button" className={btn(regroup)} onClick={() => setRegroup(true)}>
@@ -760,7 +635,7 @@ export function AddSubPage({
               </fieldset>
               {!quickRange && (
                 <>
-                  <fieldset disabled={op === "add" && additionProgression} className={op === "add" && additionProgression ? "opacity-50" : undefined}>
+                  <fieldset>
                     <legend className="mb-2 text-sm font-medium">Tal</legend>
                     <div className="flex gap-2">
                       <button type="button" className={btn(dec === 0)} onClick={() => setDec(0)}>
@@ -830,7 +705,7 @@ export function AddSubPage({
                       op === "add" ? "flex flex-wrap items-start gap-x-3 gap-y-3" : undefined
                     }
                   >
-                    <fieldset disabled={op === "add" && additionProgression} className={op === "add" ? `min-w-0 ${additionProgression ? "opacity-50" : ""}` : undefined}>
+                    <fieldset className={op === "add" ? "min-w-0" : undefined}>
                       <legend className="mb-0.5 text-sm font-medium">Antal siffror per tal</legend>
                       {dec !== 0 && (
                         <p className="mb-2 text-xs text-muted-foreground">(inkl. decimaler)</p>
@@ -877,7 +752,7 @@ export function AddSubPage({
                       </div>
                     </fieldset>
                     {op === "add" && (
-                      <fieldset disabled={additionProgression} className={additionProgression ? "opacity-50" : undefined}>
+                      <fieldset>
                         <legend className="mb-2 text-sm font-medium">Antal termer</legend>
                         <div className="flex gap-2">
                           {[2, 3].map((n) => (
@@ -966,7 +841,7 @@ export function AddSubPage({
                   : tenSubFriends
                     ? `${TEN_SUB_FRIEND_COUNT} uppgifter · 4 kolumner × 20 tal, grupperade om 5.`
                     : "100 uppgifter · 4 kolumner × 25 tal."
-                : `${setupCount} uppgifter · ${setupCount === LEVEL_5_SETUP_COUNT ? "4 rader × 2 kolumner." : clean ? "2 kolumner × 3 rader." : "4 rader × 3 kolumner."}`}
+                : `${setupCount} uppgifter · ${clean ? "2 kolumner × 3 rader." : "4 rader × 3 kolumner."}`}
             <br />
             PDF:{" "}
             {clean && !speedSheet
