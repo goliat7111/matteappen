@@ -7,6 +7,7 @@ import {
   hasAtMostOneDecimal,
   isCorrectLiveGuess,
   makeSheet,
+  makeWorksheet,
   parseCustomRules,
   recordLiveTry,
   ruleFormula,
@@ -17,6 +18,21 @@ import {
 } from "./funktionsmaskinen";
 
 describe("Funktionsmaskinen", () => {
+  it("har ingen egen maskin i sista rutan som förval", () => {
+    const sheet = makeWorksheet("4-6", "forward", 1);
+    expect(sheet.ownCount).toBe(0);
+    expect(sheet.machines).toHaveLength(6);
+    const withOwn = makeWorksheet("4-6", "forward", 1, true);
+    expect(withOwn.ownCount).toBe(1);
+    expect(withOwn.machines).toHaveLength(5);
+  });
+
+  it("låter eleverna skapa alla sex egna maskiner utan förutbestämda facitsvar", () => {
+    for (const stage of STAGES) for (const own of [false, true]) {
+      const sheet = makeWorksheet(stage, "own", 42, own, [{ kind: "add", a: 2, b: 0 }], true);
+      expect(sheet).toEqual({ machines: [], ownCount: 6 });
+    }
+  });
   it("godkänner korrekta gissningar och nekar felaktiga svar", () => {
     expect(isCorrectLiveGuess(11, 11)).toBe(true);
     expect(isCorrectLiveGuess(12, 11)).toBe(false);

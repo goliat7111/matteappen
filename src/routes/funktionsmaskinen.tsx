@@ -13,16 +13,16 @@ import {
   blanks,
   formatLive,
   generateFunctionSuggestions,
-  makeSheet,
+  makeWorksheet,
   parseCustomRules,
   ruleFormula,
-  MACHINES_PER_SHEET,
   ROWS_PER_MACHINE,
   STAGES,
   type Machine,
   type Rule,
   type Stage,
   type TaskType,
+  type SheetTaskType,
 } from "@/lib/funktionsmaskinen";
 
 export const Route = createFileRoute("/funktionsmaskinen")({
@@ -43,11 +43,12 @@ const STAGE_INFO: Record<Stage, string> = {
   "4-6": "Slumpade regler har två steg: multiplicera och sedan addera eller subtrahera, till exempel · 3 och sedan + 2.",
   "7-9": "Formler med x och y, negativa tal, parenteser, division och x².",
 };
-const TYPE_OPTIONS: { value: TaskType | "mixed"; label: string }[] = [
+const TYPE_OPTIONS: { value: SheetTaskType; label: string }[] = [
   { value: "forward", label: "Vad kommer ut?" },
   { value: "backward", label: "Vad gick in?" },
   { value: "rule", label: "Hitta regeln" },
   { value: "mixed", label: "Blandat" },
+  { value: "own", label: "Egna maskiner" },
 ];
 const PRINT_OPTIONS = [
   { value: "student", label: "Bara elevblad" },
@@ -142,8 +143,8 @@ function Funktionsmaskinen() {
   const [view, setView] = useState<"live" | "sheet">("live");
   const [stage, setStage] = useState<Stage>("4-6");
   const [challenge, setChallenge] = useState(false);
-  const [type, setType] = useState<TaskType | "mixed">("forward");
-  const [own, setOwn] = useState(true);
+  const [type, setType] = useState<SheetTaskType>("forward");
+  const [own, setOwn] = useState(false);
   const [useCustomFunctions, setUseCustomFunctions] = useState(false);
   const [customFunctionText, setCustomFunctionText] = useState("");
   const [allowNegativeK, setAllowNegativeK] = useState(false);
@@ -162,7 +163,8 @@ function Funktionsmaskinen() {
     () => parseCustomRules(customFunctionText, allowNegativeK),
     [allowNegativeK, customFunctionText],
   );
-  const customFunctionError = useCustomFunctions
+  const ownOnly = view === "sheet" && type === "own";
+  const customFunctionError = useCustomFunctions && !ownOnly
     ? parsedCustomFunctions.errors.length > 0
       ? parsedCustomFunctions.errors.join(" ")
       : parsedCustomFunctions.rules.length === 0
@@ -171,8 +173,8 @@ function Funktionsmaskinen() {
     : "";
   const activeCustomRules =
     useCustomFunctions && !customFunctionError ? parsedCustomFunctions.rules : undefined;
-  const machines = useMemo(
-    () => makeSheet(stage, type, MACHINES_PER_SHEET - (own ? 1 : 0), seed, activeCustomRules, challenge),
+  const { machines, ownCount } = useMemo(
+    () => makeWorksheet(stage, type, seed, own, activeCustomRules, challenge),
     [stage, type, own, seed, activeCustomRules, challenge],
   );
   const exerciseInfo = <GuessInfo label="Information om övningen" text={[
@@ -203,7 +205,7 @@ function Funktionsmaskinen() {
             <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>1. På tavlan</Button>
             <Button type="button" size="sm" variant={view === "sheet" ? "default" : "outline"} aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>2. Elevblad</Button>
           </div>
-          <label className="flex items-start gap-2 text-sm">
+          {!ownOnly && <label className="flex items-start gap-2 text-sm">
             <input
               type="checkbox"
               className="mt-0.5 size-4"
@@ -211,7 +213,7 @@ function Funktionsmaskinen() {
               onChange={(event) => setUseCustomFunctions(event.target.checked)}
             />
             <span>Använd egna funktioner</span>
-          </label>
+          </label>}
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Stadium</legend>
             <div className="flex items-center gap-1">
@@ -229,11 +231,11 @@ function Funktionsmaskinen() {
           </fieldset>
           {view === "sheet" && <label className="block space-y-1 text-sm font-medium">
             <span>Uppgiftstyp</span>
-            <select className={selectClass} value={type} onChange={(e) => setType(e.target.value as TaskType | "mixed")}>
+            <select className={selectClass} value={type} onChange={(e) => setType(e.target.value as SheetTaskType)}>
               {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </label>}
-          {stage === "4-6" && !useCustomFunctions && (
+          {stage === "4-6" && !useCustomFunctions && !ownOnly && (
             <div className="flex items-center gap-1">
               <Button type="button" variant={challenge ? "default" : "outline"} className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal" aria-pressed={challenge} onClick={() => setChallenge((value) => !value)}>
                 Utmaning: baklänges-subtraktion
@@ -241,7 +243,7 @@ function Funktionsmaskinen() {
               {exerciseInfo}
             </div>
           )}
-          {useCustomFunctions && (
+          {useCustomFunctions && !ownOnly && (
             <>
               <label className="flex items-start gap-2 text-sm">
                 <input
@@ -278,12 +280,12 @@ function Funktionsmaskinen() {
               )}
             </>
           )}
-          {(stage !== "4-6" || useCustomFunctions) && exerciseInfo}
+          {!ownOnly && (stage !== "4-6" || useCustomFunctions) && exerciseInfo}
           {view === "sheet" && <>
-          <label className="flex items-start gap-2 text-sm">
+          {!ownOnly && <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4" checked={own} onChange={(e) => setOwn(e.target.checked)} />
             <span>Sista rutan: eleven bygger en egen maskin åt en kompis</span>
-          </label>
+          </label>}
           <label className="block space-y-1 text-sm font-medium">
             <span>Utskrift</span>
             <select className={selectClass} value={mode} onChange={(e) => setMode(e.target.value as PrintMode)}>
@@ -340,8 +342,8 @@ function Funktionsmaskinen() {
             </p>
           ) : (
             <>
-              {mode !== "key" && <Sheet stage={stage} machines={machines} own={own} answers={false} customFunctions={useCustomFunctions} challenge={stage === "4-6" && challenge && !useCustomFunctions} />}
-              {mode !== "student" && <Sheet stage={stage} machines={machines} own={own} answers customFunctions={useCustomFunctions} challenge={stage === "4-6" && challenge && !useCustomFunctions} />}
+              {mode !== "key" && <Sheet stage={stage} machines={machines} ownCount={ownCount} answers={false} customFunctions={useCustomFunctions && !ownOnly} challenge={!ownOnly && stage === "4-6" && challenge && !useCustomFunctions} />}
+              {mode !== "student" && <Sheet stage={stage} machines={machines} ownCount={ownCount} answers customFunctions={useCustomFunctions && !ownOnly} challenge={!ownOnly && stage === "4-6" && challenge && !useCustomFunctions} />}
             </>
           )}
         </main>}
@@ -357,24 +359,25 @@ function Funktionsmaskinen() {
   );
 }
 
-function Sheet({ stage, machines, own, answers, customFunctions, challenge }: { stage: Stage; machines: Machine[]; own: boolean; answers: boolean; customFunctions: boolean; challenge: boolean }) {
+function Sheet({ stage, machines, ownCount, answers, customFunctions, challenge }: { stage: Stage; machines: Machine[]; ownCount: number; answers: boolean; customFunctions: boolean; challenge: boolean }) {
   const formula = stage === "7-9" || customFunctions;
-  const total = machines.length + (own ? 1 : 0);
+  const total = machines.length + ownCount;
+  const ownOnly = machines.length === 0;
   return (
     <div className="a4-page flex h-[297mm] flex-col" data-sheet={answers ? "key" : "student"}>
-      <SheetHeader title={answers ? "Funktionsmaskinen – facit" : "Funktionsmaskinen"} subtitle={`${STAGE_LABELS[stage]}${challenge ? " · Utmaning" : ""}`} score={answers ? "" : `/ ${total}`} />
+      <SheetHeader title={answers ? "Funktionsmaskinen – facit" : "Funktionsmaskinen"} subtitle={`${STAGE_LABELS[stage]}${ownOnly ? " · Egna maskiner" : ""}${challenge ? " · Utmaning" : ""}`} score={answers || ownOnly ? "" : `/ ${total}`} />
       <section className="my-[3mm] text-[12px] leading-snug text-sheet-ink game-sheet-instructions">
         <h3 className="mb-1 text-[14px] font-bold">Så här fungerar maskinen</h3>
         <ol className="list-decimal space-y-0.5 pl-5">
           <li>Ett tal går in i maskinen. Maskinen gör alltid samma sak med talet – det är maskinens regel.</li>
           <li>{formula ? "Talet som går in kallas x och talet som kommer ut kallas y." : "Ett nytt tal kommer ut på andra sidan."}</li>
-          <li>Fyll i de tomma rutorna. Står det ett frågetecken på maskinen ska du lista ut regeln{formula ? " och skriva den som en formel" : ""}.{challenge && " Utvärdet kan vara negativt."}</li>
+          <li>{ownOnly ? (answers ? "Fyll i din funktion och fem exempel på tal som går in och kommer ut i varje maskin. Alla talpar ska följa samma regel. Detta är ditt eget facit." : "Skapa en egen funktion till varje maskin. Fyll i exempel på tal som går in och kommer ut. Spara regeln på ditt facit och låt en kompis lista ut den!") : <>Fyll i de tomma rutorna. Står det ett frågetecken på maskinen ska du lista ut regeln{formula ? " och skriva den som en formel" : ""}.{challenge && " Utvärdet kan vara negativt."}</>}</li>
           <li>Arbeta tillsammans och förklara för varandra hur ni tänker.</li>
         </ol>
       </section>
       <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-[4mm]">
         {machines.map((m, i) => <MachineBox key={i} n={i + 1} machine={m} stage={stage} formula={formula} answers={answers} />)}
-        {own && <OwnMachine n={total} formula={formula} />}
+        {Array.from({ length: ownCount }, (_, i) => <OwnMachine key={`own-${i}`} n={machines.length + i + 1} formula={formula} answers={answers} />)}
       </div>
     </div>
   );
@@ -446,12 +449,12 @@ function MachineBox({ n, machine, stage, formula, answers }: { n: number; machin
   );
 }
 
-function OwnMachine({ n, formula }: { n: number; formula: boolean }) {
+function OwnMachine({ n, formula, answers }: { n: number; formula: boolean; answers: boolean }) {
   return (
-    <Frame n={n} heading="Bygg en egen maskin. Låt en kompis lista ut regeln!">
+    <Frame n={n} heading={answers ? "Mitt facit: skriv funktionen och fem talpar som passar." : "Bygg en egen maskin. Låt en kompis lista ut regeln!"}>
       <MachineGraphic formula={formula} label="" />
       <ValueTable formula={formula} cells={Array.from({ length: ROWS_PER_MACHINE }, () => ({ input: "", output: "" }))} />
-      <p className="text-[12px]">{formula ? "Regel:  y = ______________________" : "Regel: ________________________"}</p>
+      <p className="text-[12px]">{answers ? (formula ? "Min funktion:  y = __________________" : "Min funktion: _____________________") : (formula ? "Regel:  y = ______________________" : "Regel: ________________________")}</p>
     </Frame>
   );
 }

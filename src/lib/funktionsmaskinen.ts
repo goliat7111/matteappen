@@ -7,6 +7,7 @@ export type Stage = (typeof STAGES)[number];
 /** forward = räkna ut det som kommer ut, backward = räkna ut det som gick in, rule = hitta regeln. */
 export const TASK_TYPES = ["forward", "backward", "rule"] as const;
 export type TaskType = (typeof TASK_TYPES)[number];
+export type SheetTaskType = TaskType | "mixed" | "own";
 
 export const ROWS_PER_MACHINE = 5;
 export const MACHINES_PER_SHEET = 6;
@@ -385,6 +386,22 @@ export function makeSheet(
 }
 
 const sameRule = (p: Rule, q: Rule) => p.kind === q.kind && p.a === q.a && p.b === q.b;
+
+/** Egna maskiner har inga förutbestämda regler eller svar, inte heller på facit. */
+export function makeWorksheet(
+  stage: Stage,
+  type: SheetTaskType,
+  seed: number,
+  own = false,
+  customRules: readonly Rule[] = [],
+  challenge = false,
+): { machines: Machine[]; ownCount: number } {
+  const ownCount = type === "own" ? MACHINES_PER_SHEET : own ? 1 : 0;
+  return {
+    machines: type === "own" ? [] : makeSheet(stage, type, MACHINES_PER_SHEET - ownCount, seed, customRules, challenge),
+    ownCount,
+  };
+}
 
 /** Vilka rutor eleven ska fylla i: true = tom på elevbladet. */
 export function blanks(machine: Machine): { input: boolean; output: boolean }[] {

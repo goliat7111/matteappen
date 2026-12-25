@@ -2,6 +2,8 @@
 
 ## Pågår
 
+- [x] Funktionsmaskinen: avmarkerat förval för sista egna rutan; Egna maskiner med sex tomma uppgifter och elevifyllt facit. 24 tester, valen i appen, PDF-förhandsvisning och utskrift på två stående A4-sidor kontrollerade; fysisk utskrift ej provad.
+
 - [x] Vinkelduellen (GEO-001): tavelspel och elevblad med spetsiga, räta och senare trubbiga vinklar; matematik, poäng, helskärm, lägesväxling, mobil, PDF och en A4-utskrift kontrollerade
 
 - [x] Mattespel: rullistor överst till höger för kategorier och alla spel i ordningen siffror först, A–Ö; kategorihopp, spellänkar och mobilvy kontrollerade
