@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { Delete, Eye, EyeOff, Maximize, Minimize, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FunctionFormula } from "@/components/FunctionFormula";
+import { checkFunctionGuess } from "@/lib/function-guess";
 import machineImage from "@/assets/funktionsmaskin.png.asset.json";
 import {
   makeSheet,
@@ -53,6 +54,7 @@ export function FunctionMachineLive({
   const [guessCorrect, setGuessCorrect] = useState(false);
   const [guessError, setGuessError] = useState("");
   const [proposedFunction, setProposedFunction] = useState("");
+  const [functionFeedback, setFunctionFeedback] = useState("");
   const [showFunctionKeys, setShowFunctionKeys] = useState(false);
   const [showGuessKeys, setShowGuessKeys] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -97,6 +99,15 @@ export function FunctionMachineLive({
   }, [customRules, seed, stage, useCustomRules, challenge]);
   const last = tries[tries.length - 1];
   const waiting = last !== undefined && !last.shown;
+  useEffect(() => { setFunctionFeedback(""); }, [proposedFunction, rule]);
+
+  function submitFunctionGuess() {
+    if (!rule) return;
+    const result = checkFunctionGuess(proposedFunction, rule);
+    setFunctionFeedback(result === "correct" ? "Rätt funktion!" : result === "incorrect"
+      ? "Funktionen stämmer inte. Försök igen!"
+      : "Skriv en funktion med x, till exempel y = 2x + 3. Använd +, −, ·, /, parenteser eller ²; dela bara med tal som inte är 0.");
+  }
 
   function insert(e: FormEvent) {
     e.preventDefault();
@@ -183,7 +194,7 @@ export function FunctionMachineLive({
               <label htmlFor="machine-proposal" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vårt förslag på funktion</label>
               <input id="machine-proposal" autoComplete="off" value={proposedFunction} onChange={(event) => setProposedFunction(event.target.value)} placeholder="t.ex. y = 20 − x"
                 className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-2 text-center text-lg font-bold" />
-              <p className="text-sm text-muted-foreground">Förslaget kontrolleras inte automatiskt.</p>
+              <p className="text-sm text-muted-foreground">Skriv en funktion med x och kontrollera ert förslag.</p>
               <Button type="button" variant="outline" className="h-auto min-h-9 w-full whitespace-normal px-2 py-2 text-sm" aria-expanded={showFunctionKeys} aria-controls="machine-function-keys" onClick={() => setShowFunctionKeys((shown) => !shown)}>
                 {showFunctionKeys ? "Dölj funktionsknappar" : "Visa funktionsknappar"}
               </Button>
@@ -194,7 +205,7 @@ export function FunctionMachineLive({
                 </div>}
             </div>
           {(guessFirst || waiting || guessCorrect) && (
-            <form onSubmit={submitGuess} className="min-w-0 space-y-2 text-center">
+            <form id="machine-guess-form" onSubmit={submitGuess} className="min-w-0 space-y-2 text-center">
               <label htmlFor="machine-guess" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vår gissning (ut)</label>
               <input id="machine-guess" inputMode="decimal" autoComplete="off" value={guess} disabled={!waiting} onChange={(e) => { setGuess(e.target.value); setGuessError(""); }}
                 className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background text-center text-xl font-bold disabled:opacity-70" />
@@ -208,13 +219,15 @@ export function FunctionMachineLive({
               </div>
                 <Button type="button" variant="outline" className={full ? "h-11 px-3" : "h-9 px-3"} disabled={!waiting} aria-label="Sudda sista siffran i gissningen" onClick={() => { setGuess((v) => v.slice(0, -1)); setGuessError(""); }}><Delete /></Button>
               </div>}
-              <div className="grid gap-1.5">
-                <Button type="submit" className="h-auto min-h-9 whitespace-normal px-2 py-2 text-sm" disabled={!waiting}>Kontrollera gissningen</Button>
-              </div>
               {guessError && <p role="alert" className="text-sm text-destructive">{guessError}</p>}
             </form>
           )}
           </div>
+          <div className="grid grid-cols-2 items-start gap-3">
+            <Button type="button" className="h-auto min-h-9 whitespace-normal px-2 py-2 text-sm" onClick={submitFunctionGuess}>Kontrollera funktionen</Button>
+            {(guessFirst || waiting || guessCorrect) && <Button type="submit" form="machine-guess-form" className="h-auto min-h-9 whitespace-normal px-2 py-2 text-sm" disabled={!waiting}>Kontrollera gissningen</Button>}
+          </div>
+          {functionFeedback && <p role="status" className="text-center text-sm font-semibold">{functionFeedback}</p>}
           <div data-live-rule className={`mt-8 flex min-h-20 items-center justify-center px-2 py-3 text-center text-3xl font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
             {revealed ? <FunctionFormula rule={rule} /> : null}
           </div>
