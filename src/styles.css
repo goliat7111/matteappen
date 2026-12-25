@@ -98,6 +98,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-info: var(--info);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -137,6 +138,7 @@
 
 :root {
   --radius: 0.625rem;
+  --info: oklch(0.48 0.14 145);
   --sheet-ink: oklch(0.2 0 0);
   --sheet-ink-strong: oklch(0.08 0 0);
   --sheet-muted: oklch(0.5 0 0);
