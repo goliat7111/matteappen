@@ -176,6 +176,9 @@ export function FunctionMachineLive({
         </form>
         <span aria-hidden className="hidden pt-16 text-5xl md:block">→</span>
         <div className="space-y-4">
+          <div data-live-rule className={`flex min-h-20 items-center justify-center px-2 py-3 text-center text-3xl font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
+            {revealed ? <FunctionFormula rule={rule} /> : null}
+          </div>
           <div>
             <p role="status" className={`flex h-9 items-center justify-center text-lg font-semibold text-primary ${full ? "sm:text-2xl" : ""}`}>
               {guessCorrect ? "Rätt gissat!" : ""}
@@ -228,9 +231,6 @@ export function FunctionMachineLive({
             {(guessFirst || waiting || guessCorrect) && <Button type="submit" form="machine-guess-form" className="h-auto min-h-9 whitespace-normal px-2 py-2 text-sm" disabled={!waiting}>Kontrollera gissningen</Button>}
           </div>
           {functionFeedback && <p role="status" className="text-center text-sm font-semibold">{functionFeedback}</p>}
-          <div data-live-rule className={`mt-8 flex min-h-20 items-center justify-center px-2 py-3 text-center text-3xl font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
-            {revealed ? <FunctionFormula rule={rule} /> : null}
-          </div>
         </div>
         <span aria-hidden className="hidden pt-16 text-5xl md:block">→</span>
         <div className="space-y-2 text-center">
