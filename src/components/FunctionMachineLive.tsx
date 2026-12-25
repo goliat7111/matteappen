@@ -198,17 +198,17 @@ export function FunctionMachineLive({
             </div>
           )}
           {(guessFirst || waiting || guessCorrect) && (
-            <form onSubmit={submitGuess} className="mx-auto max-w-xs space-y-2 text-center">
+            <form onSubmit={submitGuess} className="mx-auto max-w-64 space-y-2 text-center">
               <label htmlFor="machine-guess" className="block text-lg font-semibold">Vår gissning (ut)</label>
               <input id="machine-guess" inputMode="decimal" autoComplete="off" value={guess} disabled={!waiting} onChange={(e) => { setGuess(e.target.value); setGuessError(""); }}
                 className="h-16 w-full rounded-lg border-2 border-input bg-background text-center text-3xl font-bold disabled:opacity-70" />
               <p className="text-sm text-muted-foreground">Svaret är ett heltal eller har högst en decimal.</p>
               <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Sifferknappar för gissning">
-                {KEYS.map((k) => <Button key={k} type="button" variant="outline" disabled={!waiting} className={full ? "h-14 text-2xl" : "h-10 text-lg"} onClick={() => { setGuess((v) => appendKey(v, k)); setGuessError(""); }}>{k}</Button>)}
+                {KEYS.map((k) => <Button key={k} type="button" variant="outline" disabled={!waiting} className={full ? "h-11 px-2 text-xl" : "h-9 px-2 text-base"} onClick={() => { setGuess((v) => appendKey(v, k)); setGuessError(""); }}>{k}</Button>)}
               </div>
               <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-1.5">
-                <Button type="button" variant="outline" size="lg" disabled={!waiting} aria-label="Sudda sista siffran i gissningen" onClick={() => { setGuess((v) => v.slice(0, -1)); setGuessError(""); }}><Delete /></Button>
-                <Button type="submit" size="lg" disabled={!waiting}>Kontrollera gissningen</Button>
+                <Button type="button" variant="outline" className={full ? "h-11 px-3" : "h-9 px-3"} disabled={!waiting} aria-label="Sudda sista siffran i gissningen" onClick={() => { setGuess((v) => v.slice(0, -1)); setGuessError(""); }}><Delete /></Button>
+                <Button type="submit" className={full ? "h-11 px-3" : "h-9 px-3"} disabled={!waiting}>Kontrollera gissningen</Button>
               </div>
               {guessError && <p role="alert" className="text-sm text-destructive">{guessError}</p>}
             </form>
