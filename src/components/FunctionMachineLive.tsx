@@ -225,7 +225,7 @@ export function FunctionMachineLive({
             <form id="machine-guess-form" onSubmit={submitGuess} className="min-w-0 space-y-2 text-center">
               <label htmlFor="machine-guess" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vår gissning (ut)</label>
               <div className="relative">
-              <div className="absolute -left-8 top-1/2 -translate-y-1/2"><GuessInfo label="Information om utkomstgissningen" text="Svaret är ett heltal eller har högst en decimal." /></div>
+              <div className="absolute -right-8 top-1/2 -translate-y-1/2"><GuessInfo label="Information om utkomstgissningen" text="Svaret är ett heltal eller har högst en decimal." /></div>
               <input id="machine-guess" inputMode="decimal" autoComplete="off" value={guess} disabled={!waiting} onChange={(e) => { setGuess(e.target.value); setGuessError(""); }}
                 className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background text-center text-xl font-bold disabled:opacity-70" />
               </div>
