@@ -24,7 +24,7 @@ import {
 const KEYS = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "\u2212", "0", ","] as const;
 const FUNCTION_KEYS = ["7", "8", "9", "x", "y", "=", "4", "5", "6", "+", "−", "·", "1", "2", "3", "/", "(", ")", "0", ",", "²"] as const;
 
-function GuessInfo({ label, text }: { label: string; text: string }) {
+export function GuessInfo({ label, text }: { label: string; text: string }) {
   return (
     <Popover>
       <PopoverTrigger asChild>

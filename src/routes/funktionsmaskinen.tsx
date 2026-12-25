@@ -4,7 +4,7 @@ import { Download, Printer, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SheetHeader } from "@/components/SheetHeader";
 import { ZoomControls } from "@/components/ZoomControls";
-import { FunctionMachineLive } from "@/components/FunctionMachineLive";
+import { FunctionMachineLive, GuessInfo } from "@/components/FunctionMachineLive";
 import { FunctionFormula } from "@/components/FunctionFormula";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
@@ -208,19 +208,25 @@ function Funktionsmaskinen() {
           </label>
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Stadium</legend>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="flex items-center gap-1">
+            <div className="grid min-w-0 flex-1 grid-cols-3 gap-2">
               {STAGES.map((s) => (
                 <Button key={s} type="button" size="sm" variant={stage === s ? "default" : "outline"} aria-pressed={stage === s} onClick={() => setStage(s)}>
                   {s.replace("-", "–")}
                 </Button>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">
-              {useCustomFunctions
+            <GuessInfo label="Information om stadierna" text={useCustomFunctions
                 ? "Egna funktioner följer y = kx + m. Förslagens nivå följer valt stadium."
-                : STAGE_INFO[stage]}
-            </p>
+                : STAGE_INFO[stage]} />
+            </div>
           </fieldset>
+          {view === "sheet" && <label className="block space-y-1 text-sm font-medium">
+            <span>Uppgiftstyp</span>
+            <select className={selectClass} value={type} onChange={(e) => setType(e.target.value as TaskType | "mixed")}>
+              {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </label>}
           {stage === "4-6" && !useCustomFunctions && (
             <div className="space-y-2">
               <Button type="button" variant={challenge ? "default" : "outline"} className="w-full" aria-pressed={challenge} onClick={() => setChallenge((value) => !value)}>
@@ -269,12 +275,6 @@ function Funktionsmaskinen() {
           {view === "live" && <p className="text-sm text-muted-foreground">Övning 1 – läraren kör maskinen på smartboarden: stoppa in elevernas tal, se vad som kommer ut och låt klassen lista ut regeln innan du visar den.</p>}
           {view === "sheet" && <>
           <p className="text-sm text-muted-foreground">Övning 2 – utskrivna blad med olika in- och utdata som eleverna löser tillsammans.</p>
-          <label className="block space-y-1 text-sm font-medium">
-            <span>Uppgiftstyp</span>
-            <select className={selectClass} value={type} onChange={(e) => setType(e.target.value as TaskType | "mixed")}>
-              {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-          </label>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4" checked={own} onChange={(e) => setOwn(e.target.checked)} />
             <span>Sista rutan: eleven bygger en egen maskin åt en kompis</span>
