@@ -175,44 +175,42 @@ export function FunctionMachineLive({
               fetchPriority="high"
               className="h-auto w-full object-contain"
             />
-            <div data-live-rule className={`mt-8 flex min-h-20 items-center justify-center px-2 py-3 text-center text-3xl font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
-              {revealed
-                ? <FunctionFormula rule={rule} />
-                : null}
-            </div>
           </div>
-          {full && (
-            <div className="mx-auto max-w-xs space-y-2 text-center">
-              <label htmlFor="machine-proposal" className="block text-lg font-semibold">Vårt förslag på funktion</label>
+          <div className="grid grid-cols-2 items-start gap-3" data-machine-guesses>
+            <div className="min-w-0 space-y-2 text-center">
+              <label htmlFor="machine-proposal" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vårt förslag på funktion</label>
               <input id="machine-proposal" autoComplete="off" value={proposedFunction} onChange={(event) => setProposedFunction(event.target.value)} placeholder="t.ex. y = 20 − x"
-                className="h-14 w-full rounded-lg border-2 border-input bg-background px-2 text-center text-2xl font-bold" />
+                className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-2 text-center text-lg font-bold" />
               <p className="text-sm text-muted-foreground">Förslaget kontrolleras inte automatiskt.</p>
               <details className="text-left">
                 <summary className="cursor-pointer rounded-md px-2 py-1 text-center text-sm font-medium underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">Visa funktionsknappar</summary>
-                <div className="mt-2 grid grid-cols-6 gap-1" role="group" aria-label="Funktionsknappar">
+                <div className="mt-2 grid grid-cols-3 gap-1" role="group" aria-label="Funktionsknappar">
                   {FUNCTION_KEYS.map((key) => <Button key={key} type="button" variant="outline" className="h-11 min-w-0 px-1 text-lg" onClick={() => setProposedFunction((current) => current + key)}>{key}</Button>)}
                   <Button type="button" variant="outline" className="h-11 min-w-0 px-1" aria-label="Sudda sista tecknet i funktionsförslaget" onClick={() => setProposedFunction((current) => current.slice(0, -1))}><Delete /></Button>
                   <Button type="button" variant="outline" className="col-span-2 h-11 min-w-0 px-1" onClick={() => setProposedFunction("")}>Rensa</Button>
                 </div>
               </details>
             </div>
-          )}
           {(guessFirst || waiting || guessCorrect) && (
-            <form onSubmit={submitGuess} className="mx-auto max-w-64 space-y-2 text-center">
-              <label htmlFor="machine-guess" className="block text-lg font-semibold">Vår gissning (ut)</label>
+            <form onSubmit={submitGuess} className="min-w-0 space-y-2 text-center">
+              <label htmlFor="machine-guess" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vår gissning (ut)</label>
               <input id="machine-guess" inputMode="decimal" autoComplete="off" value={guess} disabled={!waiting} onChange={(e) => { setGuess(e.target.value); setGuessError(""); }}
-                className="h-16 w-full rounded-lg border-2 border-input bg-background text-center text-3xl font-bold disabled:opacity-70" />
+                className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background text-center text-xl font-bold disabled:opacity-70" />
               <p className="text-sm text-muted-foreground">Svaret är ett heltal eller har högst en decimal.</p>
               <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Sifferknappar för gissning">
                 {KEYS.map((k) => <Button key={k} type="button" variant="outline" disabled={!waiting} className={full ? "h-11 px-2 text-xl" : "h-9 px-2 text-base"} onClick={() => { setGuess((v) => appendKey(v, k)); setGuessError(""); }}>{k}</Button>)}
               </div>
-              <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-1.5">
+              <div className="grid gap-1.5">
                 <Button type="button" variant="outline" className={full ? "h-11 px-3" : "h-9 px-3"} disabled={!waiting} aria-label="Sudda sista siffran i gissningen" onClick={() => { setGuess((v) => v.slice(0, -1)); setGuessError(""); }}><Delete /></Button>
-                <Button type="submit" className={full ? "h-11 px-3" : "h-9 px-3"} disabled={!waiting}>Kontrollera gissningen</Button>
+                <Button type="submit" className="h-auto min-h-9 whitespace-normal px-2 py-2 text-sm" disabled={!waiting}>Kontrollera gissningen</Button>
               </div>
               {guessError && <p role="alert" className="text-sm text-destructive">{guessError}</p>}
             </form>
           )}
+          </div>
+          <div data-live-rule className={`mt-8 flex min-h-20 items-center justify-center px-2 py-3 text-center text-3xl font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
+            {revealed ? <FunctionFormula rule={rule} /> : null}
+          </div>
         </div>
         <span aria-hidden className="hidden pt-16 text-5xl md:block">→</span>
         <div className="space-y-2 text-center">
