@@ -28,7 +28,7 @@ function GuessInfo({ label, text }: { label: string; text: string }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={label} className="inline-flex size-7 items-center justify-center rounded-full bg-info font-serif text-lg font-bold text-sheet-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">i</button>
+        <button type="button" aria-label={label} className="inline-flex size-7 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><span className="flex size-3.5 items-center justify-center rounded-full bg-info font-serif text-[10px] font-bold leading-none text-sheet-paper">i</span></button>
       </PopoverTrigger>
       <PopoverContent className="z-[60] text-sm text-center">{text}</PopoverContent>
     </Popover>
@@ -207,9 +207,11 @@ export function FunctionMachineLive({
           <div className="grid grid-cols-2 items-start gap-3" data-machine-guesses>
             <div className="min-w-0 space-y-2 text-center">
               <label htmlFor="machine-proposal" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vårt förslag på funktion</label>
+              <div className="flex items-center gap-1">
+              <GuessInfo label="Information om funktionsförslaget" text="Skriv en funktion med x och kontrollera ert förslag." />
               <input id="machine-proposal" autoComplete="off" value={proposedFunction} onChange={(event) => setProposedFunction(event.target.value)} placeholder="t.ex. y = 20 − x"
                 className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-2 text-center text-lg font-bold" />
-              <GuessInfo label="Information om funktionsförslaget" text="Skriv en funktion med x och kontrollera ert förslag." />
+              </div>
               <Button type="button" variant="outline" className="h-auto min-h-9 w-full whitespace-normal px-2 py-2 text-sm" aria-expanded={showFunctionKeys} aria-controls="machine-function-keys" onClick={() => setShowFunctionKeys((shown) => !shown)}>
                 {showFunctionKeys ? "Dölj funktionsknappar" : "Visa funktionsknappar"}
               </Button>
@@ -222,9 +224,11 @@ export function FunctionMachineLive({
           {(guessFirst || waiting || guessCorrect) && (
             <form id="machine-guess-form" onSubmit={submitGuess} className="min-w-0 space-y-2 text-center">
               <label htmlFor="machine-guess" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vår gissning (ut)</label>
+              <div className="flex items-center gap-1">
+              <GuessInfo label="Information om utkomstgissningen" text="Svaret är ett heltal eller har högst en decimal." />
               <input id="machine-guess" inputMode="decimal" autoComplete="off" value={guess} disabled={!waiting} onChange={(e) => { setGuess(e.target.value); setGuessError(""); }}
                 className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background text-center text-xl font-bold disabled:opacity-70" />
-              <GuessInfo label="Information om utkomstgissningen" text="Svaret är ett heltal eller har högst en decimal." />
+              </div>
               <Button type="button" variant="outline" className="h-auto min-h-9 w-full whitespace-normal px-2 py-2 text-sm" aria-expanded={showGuessKeys} aria-controls="machine-guess-keys" onClick={() => setShowGuessKeys((shown) => !shown)}>
                 {showGuessKeys ? "Dölj sifferknappar" : "Visa sifferknappar"}
               </Button>
