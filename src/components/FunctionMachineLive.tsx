@@ -204,11 +204,11 @@ export function FunctionMachineLive({
               {guessCorrect ? "Rätt gissat!" : ""}
             </p>
           </div>
-          <div className="grid grid-cols-2 items-start gap-3" data-machine-guesses>
+          <div className="-mx-2.5 grid grid-cols-2 items-start gap-x-8 gap-y-3" data-machine-guesses>
             <div className="min-w-0 space-y-2 text-center">
               <label htmlFor="machine-proposal" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vårt förslag på funktion</label>
-              <div className="flex items-center gap-1">
-              <GuessInfo label="Information om funktionsförslaget" text="Skriv en funktion med x och kontrollera ert förslag." />
+              <div className="relative">
+              <div className="absolute -left-8 top-1/2 -translate-y-1/2"><GuessInfo label="Information om funktionsförslaget" text="Skriv en funktion med x och kontrollera ert förslag." /></div>
               <input id="machine-proposal" autoComplete="off" value={proposedFunction} onChange={(event) => setProposedFunction(event.target.value)} placeholder="t.ex. y = 20 − x"
                 className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-2 text-center text-lg font-bold" />
               </div>
@@ -224,8 +224,8 @@ export function FunctionMachineLive({
           {(guessFirst || waiting || guessCorrect) && (
             <form id="machine-guess-form" onSubmit={submitGuess} className="min-w-0 space-y-2 text-center">
               <label htmlFor="machine-guess" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vår gissning (ut)</label>
-              <div className="flex items-center gap-1">
-              <GuessInfo label="Information om utkomstgissningen" text="Svaret är ett heltal eller har högst en decimal." />
+              <div className="relative">
+              <div className="absolute -left-8 top-1/2 -translate-y-1/2"><GuessInfo label="Information om utkomstgissningen" text="Svaret är ett heltal eller har högst en decimal." /></div>
               <input id="machine-guess" inputMode="decimal" autoComplete="off" value={guess} disabled={!waiting} onChange={(e) => { setGuess(e.target.value); setGuessError(""); }}
                 className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background text-center text-xl font-bold disabled:opacity-70" />
               </div>
