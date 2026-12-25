@@ -232,7 +232,6 @@ function Funktionsmaskinen() {
               <Button type="button" variant={challenge ? "default" : "outline"} className="w-full" aria-pressed={challenge} onClick={() => setChallenge((value) => !value)}>
                 Utmaning: baklänges-subtraktion
               </Button>
-              <p className="text-sm text-muted-foreground">Lägger till regler som 20 − intalet. Utvärdet kan bli negativt.</p>
             </div>
           )}
           {useCustomFunctions && (
@@ -272,9 +271,13 @@ function Funktionsmaskinen() {
               )}
             </>
           )}
-          {view === "live" && <p className="text-sm text-muted-foreground">Övning 1 – läraren kör maskinen på smartboarden: stoppa in elevernas tal, se vad som kommer ut och låt klassen lista ut regeln innan du visar den.</p>}
+          <GuessInfo label="Information om övningen" text={[
+            stage === "4-6" && !useCustomFunctions ? "Lägger till regler som 20 − intalet. Utvärdet kan bli negativt." : "",
+            view === "live"
+              ? "Övning 1 – läraren kör maskinen på smartboarden: stoppa in elevernas tal, se vad som kommer ut och låt klassen lista ut regeln innan du visar den."
+              : "Övning 2 – utskrivna blad med olika in- och utdata som eleverna löser tillsammans.",
+          ].filter(Boolean).join(" ")} />
           {view === "sheet" && <>
-          <p className="text-sm text-muted-foreground">Övning 2 – utskrivna blad med olika in- och utdata som eleverna löser tillsammans.</p>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4" checked={own} onChange={(e) => setOwn(e.target.checked)} />
             <span>Sista rutan: eleven bygger en egen maskin åt en kompis</span>
