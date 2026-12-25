@@ -161,7 +161,7 @@ export function FunctionMachineLive({
         <Button className="ml-auto" onClick={toggleFull}>{full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}</Button>
       </div>
 
-      {rule && <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.4fr)_auto_minmax(0,1fr)]">
+      {rule && <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.8fr)_auto_minmax(0,1fr)]">
         <form onSubmit={insert} className="space-y-2 text-center">
           <label htmlFor="machine-in" className="block text-lg font-semibold">{formula ? "x (in)" : "In"}</label>
           <input id="machine-in" inputMode="decimal" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)}
@@ -175,14 +175,11 @@ export function FunctionMachineLive({
           </div>
         </form>
         <span aria-hidden className="hidden pt-16 text-5xl md:block">→</span>
-        <div className="space-y-4">
+        <div className="space-y-2">
           <div data-live-rule className={`flex min-h-16 items-center justify-center px-2 py-1 text-center text-3xl font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
             {revealed ? <FunctionFormula rule={rule} /> : null}
           </div>
           <div>
-            <p role="status" className={`flex h-9 items-center justify-center text-lg font-semibold text-primary ${full ? "sm:text-2xl" : ""}`}>
-              {guessCorrect ? "Rätt gissat!" : ""}
-            </p>
             <img
               src={machineImage.url}
               alt="Funktionsmaskin med transportband för in- och utdata"
@@ -191,6 +188,9 @@ export function FunctionMachineLive({
               fetchPriority="high"
               className="h-auto w-full object-contain"
             />
+            <p role="status" className={`text-center text-lg font-semibold text-primary ${full ? "sm:text-2xl" : ""}`}>
+              {guessCorrect ? "Rätt gissat!" : ""}
+            </p>
           </div>
           <div className="grid grid-cols-2 items-start gap-3" data-machine-guesses>
             <div className="min-w-0 space-y-2 text-center">
