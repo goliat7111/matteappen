@@ -191,7 +191,7 @@ export function FunctionMachineLive({
           <div data-live-rule className={`flex min-h-12 items-center justify-center px-2 py-0 text-center text-[calc(1.875rem-4pt)] leading-tight font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-[calc(3.75rem-4pt)]" : "sm:text-[calc(2.25rem-4pt)]"}`}>
             {revealed ? <FunctionFormula rule={rule} /> : null}
           </div>
-          <div>
+          <div className="-mx-2.5">
             <img
               src={machineImage.url}
               alt="Funktionsmaskin med transportband för in- och utdata"
