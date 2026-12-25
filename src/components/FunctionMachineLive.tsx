@@ -204,7 +204,7 @@ export function FunctionMachineLive({
               {guessCorrect ? "Rätt gissat!" : ""}
             </p>
           </div>
-          <div className="-mx-2.5 grid grid-cols-2 items-start gap-x-8 gap-y-3" data-machine-guesses>
+          <div className="-mx-2.5 grid grid-cols-2 items-start gap-x-4 gap-y-3" data-machine-guesses>
             <div className="min-w-0 space-y-2 text-center">
               <label htmlFor="machine-proposal" className="flex min-h-10 items-center justify-center text-sm font-semibold">Vårt förslag på funktion</label>
               <div className="relative">
@@ -242,7 +242,7 @@ export function FunctionMachineLive({
             </form>
           )}
           </div>
-          <div className="-mx-2.5 grid grid-cols-2 items-start gap-x-8 gap-y-3">
+          <div className="-mx-2.5 grid grid-cols-2 items-start gap-x-4 gap-y-3">
             <Button type="button" className="h-auto min-h-9 whitespace-normal px-2 py-2 text-sm" onClick={submitFunctionGuess}>Kontrollera funktionen</Button>
             {(guessFirst || waiting || guessCorrect) && <Button type="submit" form="machine-guess-form" className="h-auto min-h-9 whitespace-normal px-2 py-2 text-sm" disabled={!waiting}>Kontrollera gissningen</Button>}
           </div>
