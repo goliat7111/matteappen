@@ -188,7 +188,7 @@ export function FunctionMachineLive({
         </form>
         <span aria-hidden className="hidden pt-16 text-5xl md:block">→</span>
         <div className="space-y-2">
-          <div data-live-rule className={`flex min-h-16 items-center justify-center px-2 py-1 text-center text-3xl font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
+          <div data-live-rule className={`flex min-h-12 items-center justify-center px-2 py-0 text-center text-[calc(1.875rem-4pt)] leading-tight font-bold ${revealed ? "rounded-2xl border-2 border-foreground bg-secondary" : ""} ${full ? "sm:text-[calc(3.75rem-4pt)]" : "sm:text-[calc(2.25rem-4pt)]"}`}>
             {revealed ? <FunctionFormula rule={rule} /> : null}
           </div>
           <div>
