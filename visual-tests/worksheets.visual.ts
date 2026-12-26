@@ -188,3 +188,51 @@ test("multiplikation Clean med två 2x3-blad och motsvarande facit", async ({ pa
   await expect(second).toHaveScreenshot("multiplikation-clean-sida-2.png");
   await expect(key).toHaveScreenshot("multiplikation-clean-facit.png");
 });
+
+for (const { name, index, image } of [
+  { name: "elevblad", index: 0, image: "addition-moment-42-elevblad.png" },
+  { name: "facit", index: 1, image: "addition-moment-42-facit.png" },
+]) {
+  test(`Moment 42 – ${name}`, async ({ page }) => {
+    await page.goto("/addition");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+    await page.getByRole("button", { name: "Nivåbaserat" }).click();
+    await page.getByLabel("Huvudnivå").selectOption("8");
+    await page.getByRole("combobox", { name: "Moment", exact: true }).selectOption("42");
+
+    const sheets = page.locator(".print-area > .a4-page.fraction-add-page");
+    await expect(sheets.first().locator(".fraction-add-task")).toHaveCount(12);
+    await generateWithSeed(
+      page.getByRole("button", { name: "Ny slumpad variant" }),
+      sheets.first(),
+    );
+    await page.getByRole("button", { name: "Elevblad + facit" }).click();
+    await expect(sheets).toHaveCount(2);
+    const sheet = sheets.first();
+    const key = sheets.last();
+    await expect(sheet.getByRole("heading", { name: "Addition", exact: true })).toBeVisible();
+    await expect(key.getByRole("heading", { name: "Addition – Facit", exact: true })).toBeVisible();
+    await expect(key.locator(".fraction-add-task")).toHaveCount(12);
+    await expect(sheet.locator(".fraction-add-answer-line")).toHaveCount(12);
+    await expect(key.locator(".fraction-add-answer-line")).toHaveCount(0);
+
+    const terms = await sheet.locator(".fraction-add-term").allTextContents();
+    expect(terms).toHaveLength(24);
+    expect(await key.locator(".fraction-add-term").allTextContents()).toEqual(terms);
+    const answers: string[] = [];
+    for (let i = 0; i < terms.length; i += 2) {
+      expect(terms[i]).toMatch(/^−(?:[1-9]|1\d|20)$/);
+      expect(terms[i + 1]).toMatch(/^\(−(?:[1-9]|1\d|20)\)$/);
+      answers.push(`−${Number(terms[i]!.slice(1)) + Number(terms[i + 1]!.slice(2, -1))}`);
+    }
+    expect(
+      await key.locator(".fraction-add-expression > span:last-child").allTextContents(),
+    ).toEqual(answers);
+
+    await prepareScreenshot(page);
+    await checkSheet(sheet, ".fraction-add-grid", 3, 4);
+    await checkSheet(key, ".fraction-add-grid", 3, 4);
+    await expect(sheets.nth(index)).toHaveScreenshot(image);
+  });
+}
