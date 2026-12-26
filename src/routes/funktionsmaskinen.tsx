@@ -304,7 +304,7 @@ function Funktionsmaskinen() {
             disabled={Boolean(customFunctionError)}
             onClick={newSeed}
           >
-            <Shuffle />Ny slumpad variant
+            <Shuffle />Slumpa ny
           </Button>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <div className="space-y-2">

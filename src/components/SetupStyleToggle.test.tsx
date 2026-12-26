@@ -30,12 +30,16 @@ describe("SetupStyleToggle", () => {
   });
 
   it("places a Clean toggle beside the setup style button", () => {
-    const markup = renderToStaticMarkup(<SetupStyleToggle ownSetup onChange={() => {}} />);
+    const markup = renderToStaticMarkup(
+      <SetupStyleToggle ownSetup onChange={() => {}} onRandomize={() => {}} />,
+    );
     const setupIndex = markup.indexOf(">Uppst.</button>");
     const cleanIndex = markup.indexOf(">Clean</button>");
+    const randomIndex = markup.indexOf(">Slumpa ny</button>");
 
     expect(setupIndex).toBeGreaterThan(-1);
     expect(cleanIndex).toBeGreaterThan(setupIndex);
+    expect(randomIndex).toBeGreaterThan(cleanIndex);
     expect(markup).toContain('aria-pressed="false"');
   });
 

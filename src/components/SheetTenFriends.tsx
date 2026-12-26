@@ -11,11 +11,7 @@ export function SheetTenFriends({
   answers: boolean;
   subtitleOverride?: string;
 }) {
-  const hundredTasks = tasks.map((task, index) =>
-    index % 3 === 2
-      ? addSubHundredTask(task, "add")
-      : addSubHundredTask({ ...task, blankTerm: index % 3 === 0 ? 0 : 1 }, "add"),
-  );
+  const hundredTasks = tasks.map((task) => addSubHundredTask(task, "add"));
   return (
     <SheetHundred
       tasks={hundredTasks}

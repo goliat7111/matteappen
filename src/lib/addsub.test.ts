@@ -35,12 +35,13 @@ describe("genSubFriends", () => {
           for (const task of tasks) {
             expect(task.terms[0]).toBe(minuend);
             expect(task.terms[1]).toBeGreaterThanOrEqual(min);
+            expect(task.blankPart).toBe("subtrahend");
             expect(addSubResult(task)).toBeGreaterThanOrEqual(min);
             expect(task.decs).toEqual([0, 0]);
             frequencies[task.terms[1]! - min]!++;
-            missing[task.blankPart]++;
+            missing.subtrahend++;
           }
-          expect(missing).toEqual({ subtrahend: count / 2, difference: count / 2 });
+          expect(missing).toEqual({ subtrahend: count, difference: 0 });
           expect(Math.max(...frequencies) - Math.min(...frequencies)).toBeLessThanOrEqual(1);
         }
       }
@@ -330,73 +331,73 @@ describe("genAddSubInRange", () => {
   it("fördelar 10-kamrater jämnt mellan subtrahenderna 0-10", () => {
     const tasks = genTenSubFriends(80);
     const counts = new Map<number, number>();
-    const blankCounts = { subtrahend: 0, difference: 0 };
-    const countsByPart = Array.from({ length: 11 }, () => ({
-      subtrahend: 0,
-      difference: 0,
-    }));
+    const countsBySubtrahend = Array.from({ length: 11 }, () => 0);
     for (const task of tasks) {
       expect(task.op).toBe("sub");
       expect(task.terms[0]).toBe(10);
+      expect(task.blankPart).toBe("subtrahend");
       expect(addSubResult(task)).toBeGreaterThanOrEqual(0);
       expect(addSubResult(task)).toBeLessThanOrEqual(10);
-      blankCounts[task.blankPart]++;
       const subtrahend = task.terms[1]!;
       counts.set(subtrahend, (counts.get(subtrahend) ?? 0) + 1);
-      countsByPart[subtrahend]![task.blankPart]++;
+      countsBySubtrahend[subtrahend]!++;
     }
     expect(counts.size).toBe(11);
     expect(Math.max(...counts.values()) - Math.min(...counts.values())).toBeLessThanOrEqual(1);
     expect(tasks).toHaveLength(80);
-    expect(blankCounts).toEqual({ subtrahend: 40, difference: 40 });
-    for (const counts of countsByPart) {
-      expect(counts.subtrahend).toBeGreaterThanOrEqual(3);
-      expect(counts.subtrahend).toBeLessThanOrEqual(4);
-      expect(counts.difference).toBeGreaterThanOrEqual(3);
-      expect(counts.difference).toBeLessThanOrEqual(4);
-      expect(Math.abs(counts.subtrahend - counts.difference)).toBeLessThanOrEqual(1);
-    }
+    expect(Math.max(...countsBySubtrahend) - Math.min(...countsBySubtrahend)).toBeLessThanOrEqual(1);
   });
 
   it.each([0, 1, 10, 11, 21, 22, 23, 79, 80, 81, 100])(
     "fördelar %i subtraktioner jämnt både totalt och per saknat värde",
     (count) => {
       const tasks = genTenSubFriends(count);
-      const combinations = Array.from({ length: 11 }, () => ({
-        subtrahend: 0,
-        difference: 0,
-      }));
-      for (const task of tasks) combinations[task.terms[1]!]![task.blankPart]++;
-
-      const totals = combinations.map((entry) => entry.subtrahend + entry.difference);
-      const subtrahendBlanks = combinations.reduce((sum, entry) => sum + entry.subtrahend, 0);
+      const totals = Array.from({ length: 11 }, () => 0);
+      for (const task of tasks) {
+        expect(task.blankPart).toBe("subtrahend");
+        totals[task.terms[1]!]!++;
+      }
       expect(tasks).toHaveLength(count);
       expect(Math.max(...totals) - Math.min(...totals)).toBeLessThanOrEqual(1);
-      expect(Math.abs(subtrahendBlanks - (count - subtrahendBlanks))).toBeLessThanOrEqual(1);
-      for (const entry of combinations) {
-        expect(Math.abs(entry.subtrahend - entry.difference)).toBeLessThanOrEqual(1);
-      }
     },
   );
 
-  it("fördelar 10-kamrater jämnt mellan ordnade additioner som blir 10", () => {
-    const tasks = genTenAddFriends(100);
-    const counts = new Map<string, number>();
-    let leftBlank = 0;
-    let rightBlank = 0;
+  it("skapar exakt 36 unika tiokamratskombinationer i fyra lika stora typer", () => {
+    const tasks = genTenAddFriends(36);
+    expect(tasks).toHaveLength(36);
+
+    const combinations = new Set<string>();
+    const formCounts = new Map<string, number>();
     for (const task of tasks) {
       expect(task.op).toBe("add");
       expect(addSubResult(task)).toBe(10);
-      const key = task.terms.join("+");
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-      if (task.blankTerm === 0) leftBlank++;
-      else rightBlank++;
+      expect(task.known).toBeGreaterThanOrEqual(1);
+      expect(task.known).toBeLessThanOrEqual(9);
+      expect(task.terms.every((term) => term >= 1 && term <= 9)).toBe(true);
+      expect(task.terms).not.toContain(0);
+      expect(task.terms).not.toContain(10);
+      expect(task.terms.filter((_, index) => index === task.blankTerm)).toHaveLength(1);
+
+      const key = `${task.form}-${task.known}`;
+      combinations.add(key);
+      formCounts.set(task.form, (formCounts.get(task.form) ?? 0) + 1);
     }
-    expect(counts.size).toBe(11);
-    expect(counts.get("3+7")).toBeGreaterThan(0);
-    expect(counts.get("7+3")).toBeGreaterThan(0);
-    expect(Math.max(...counts.values()) - Math.min(...counts.values())).toBeLessThanOrEqual(1);
-    expect(Math.abs(leftBlank - rightBlank)).toBeLessThanOrEqual(1);
+
+    expect(combinations.size).toBe(36);
+    expect([...formCounts.values()].sort()).toEqual([9, 9, 9, 9]);
+  });
+
+  it("upprepar ingen identisk kombination förrän hela banken har använts", () => {
+    const tasks = genTenAddFriends(72);
+    const firstRound = tasks.slice(0, 36).map((task) => `${task.form}-${task.known}`);
+    const secondRound = tasks.slice(36, 72).map((task) => `${task.form}-${task.known}`);
+    expect(new Set(firstRound).size).toBe(36);
+    expect(new Set(secondRound).size).toBe(36);
+    for (let index = 1; index < tasks.length; index++) {
+      expect(`${tasks[index]!.form}-${tasks[index]!.known}`).not.toBe(
+        `${tasks[index - 1]!.form}-${tasks[index - 1]!.known}`,
+      );
+    }
   });
 
   it("tar med alla 610 subtraktioner med positiva subtrahender och differens mellan -20 och 20", () => {

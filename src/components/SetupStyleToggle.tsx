@@ -7,6 +7,7 @@ export function SetupStyleToggle({
   showClean = true,
   clean,
   onCleanChange,
+  onRandomize,
 }: {
   ownSetup?: boolean;
   onChange?: (ownSetup: boolean) => void;
@@ -14,6 +15,7 @@ export function SetupStyleToggle({
   showClean?: boolean;
   clean?: boolean;
   onCleanChange?: (clean: boolean) => void;
+  onRandomize?: () => void;
 }) {
   const [localClean, setLocalClean] = useState(false);
   const isClean = clean ?? localClean;
@@ -47,6 +49,15 @@ export function SetupStyleToggle({
             }`}
           >
             Clean
+          </button>
+        )}
+        {onRandomize && (
+          <button
+            type="button"
+            onClick={onRandomize}
+            className="rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent"
+          >
+            Slumpa ny
           </button>
         )}
       </div>

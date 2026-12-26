@@ -7,7 +7,12 @@ export type AddSubOp = "add" | "sub";
  * termernas heltalsvärden tolkas med `decs[i]` decimaler.
  */
 export type AddSubTask = { op: AddSubOp; terms: number[]; decs: number[]; progressionLevel?: number };
-export type TenAddFriendTask = AddSubTask & { blankTerm: 0 | 1 };
+export type TenAddFriendForm = "A" | "B" | "C" | "D";
+export type TenAddFriendTask = AddSubTask & {
+  blankTerm: 0 | 1;
+  known: number;
+  form: TenAddFriendForm;
+};
 export type AddFriendTask = AddSubTask & { blankTerm: 0 | 1 | 2 };
 export const SUB_FRIEND_MAX = 20;
 export const addFriendCounts = (termCount: 2 | 3): number[] =>
@@ -310,37 +315,62 @@ function generateSubFriends(
     })),
   );
   const tasks: TenSubFriendTask[] = [];
-  let extraBlank: TenSubFriendTask["blankPart"] = rand(0, 1) === 0 ? "subtrahend" : "difference";
   for (const [index, candidate] of candidates.entries()) {
     const occurrences =
       Math.floor(count / candidates.length) + (index < count % candidates.length ? 1 : 0);
-    for (let i = 0; i < Math.floor(occurrences / 2); i++) {
+    for (let i = 0; i < occurrences; i++) {
       tasks.push({ ...candidate, blankPart: "subtrahend" });
-      tasks.push({ ...candidate, blankPart: "difference" });
-    }
-    if (occurrences % 2 !== 0) {
-      tasks.push({ ...candidate, blankPart: extraBlank });
-      extraBlank = extraBlank === "subtrahend" ? "difference" : "subtrahend";
     }
   }
   return shuffle(tasks);
 }
 
-export function genTenAddFriends(count: number): TenAddFriendTask[] {
-  const candidates = Array.from({ length: 11 }, (_, left) => ({
-    op: "add" as const,
-    terms: [left, 10 - left],
-    decs: [0, 0],
-  }));
-  let deck = shuffle(candidates);
-  const blankTerms = shuffle([
-    ...Array<0>(Math.ceil(count / 2)).fill(0),
-    ...Array<1>(Math.floor(count / 2)).fill(1),
-  ]);
-  return Array.from({ length: count }, (_, index) => {
-    if (index > 0 && index % deck.length === 0) deck = shuffle(candidates);
-    return { ...deck[index % deck.length]!, blankTerm: blankTerms[index]! };
-  });
+export function genTenAddFriends(
+  count: number,
+  includeZero = true,
+): TenAddFriendTask[] {
+  if (!Number.isInteger(count) || count < 0) {
+    throw new RangeError("Antalet tiokamrater måste vara ett icke-negativt heltal.");
+  }
+  if (!includeZero) {
+    // Moment 3 använder alltid den kompletta banken; includeZero behålls för kompatibilitet.
+  }
+  const bank: TenAddFriendTask[] = [];
+  const forms: TenAddFriendForm[] = ["A", "B", "C", "D"];
+  for (const form of forms) {
+    for (let known = 1; known <= 9; known++) {
+      const unknown = 10 - known;
+      bank.push({
+        op: "add",
+        terms: form === "A" || form === "C" ? [unknown, known] : [known, unknown],
+        decs: [0, 0],
+        blankTerm: form === "A" || form === "C" ? 0 : 1,
+        known,
+        form,
+      });
+    }
+  }
+
+  const tasks: TenAddFriendTask[] = [];
+  while (tasks.length < count) {
+    const round = shuffle(bank);
+    if (tasks.length > 0) {
+      const previous = tasks[tasks.length - 1]!;
+      const previousKey = `${previous.form}-${previous.known}`;
+      const firstKey = `${round[0]!.form}-${round[0]!.known}`;
+      if (previousKey === firstKey) {
+        for (let index = 1; index < round.length; index++) {
+          const key = `${round[index]!.form}-${round[index]!.known}`;
+          if (key !== previousKey) {
+            [round[0], round[index]] = [round[index]!, round[0]!];
+            break;
+          }
+        }
+      }
+    }
+    tasks.push(...round.slice(0, count - tasks.length));
+  }
+  return tasks;
 }
 
 export function genAddFriends(

@@ -10,11 +10,13 @@ export function AddSubSetup({
   answers,
   cellMm,
   fill,
+  hideTerms = false,
 }: {
   t: AddSubTask;
   answers: boolean;
   cellMm?: number;
   fill?: { cols: number; rows: number };
+  hideTerms?: boolean;
 }) {
   const L = addSubLayout(t);
   // Fyllt läge: uppställningens eget rutnät utökas till hela rutan (ett enda lager rutor).
@@ -78,7 +80,7 @@ export function AddSubSetup({
           `m${c}`,
         ),
       )}
-      {L.rows.map((row, r) =>
+      {!hideTerms && L.rows.map((row, r) =>
         row.map((d, c) =>
           cell(
             d,
@@ -137,6 +139,7 @@ export function SheetAddSub({
   const progressionThreeTerms =
     tasks.some((task) => task.progressionLevel !== undefined && task.progressionLevel >= 4) &&
     tasks.every((task) => task.terms.length >= 3);
+  const fourTermGrid = tasks.length === 12 && tasks.every((task) => task.terms.length === 4);
   // Större rutor när bladet har uppgifter med 3 termer (mer plats för uppställningen).
   const big = tasks.some((t) => t.terms.length >= 3) && !progressionThreeTerms;
   const layouts = big ? tasks.map(addSubLayout) : [];
@@ -150,7 +153,7 @@ export function SheetAddSub({
   const setupGrid = SETUP_GRID;
   return (
     <div
-      className={`a4-page addsub-page${progressionThreeTerms ? " addsub-page--three-terms" : ""}${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}`}
+      className={`a4-page addsub-page${progressionThreeTerms ? " addsub-page--three-terms" : ""}${fourTermGrid ? " addsub-page--four-terms" : ""}${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}`}
     >
       {showHeader && (
         <SheetHeader
@@ -172,10 +175,15 @@ export function SheetAddSub({
         {tasks.map((t, i) => (
           <section key={i} className="own-setup-task" aria-label={`Uppgift ${startIndex + i + 1}`}>
             <div
-              className={`own-setup-expression addsub-expression${progressionThreeTerms && (ownSetup || (clean && !answers)) ? " addsub-expression--long" : ""}`}
+              className={`own-setup-expression addsub-expression${progressionThreeTerms && (ownSetup || (clean && !answers)) ? " addsub-expression--long" : ""}${fourTermGrid && ownSetup && !clean && startIndex + i + 1 >= 10 && startIndex + i + 1 <= 12 ? " addsub-expression--four-term-wrap" : ""}`}
             >
               <span className="own-setup-number">{startIndex + i + 1})</span>
-              {ownSetup || (clean && !answers)
+              {fourTermGrid && ownSetup && !clean && startIndex + i + 1 >= 10 && startIndex + i + 1 <= 12 ? (
+                <span className="addsub-expression-terms">
+                  <span>{formatDecimal(t.terms[0]!, t.decs[0]!)} + {formatDecimal(t.terms[1]!, t.decs[1]!)}</span>
+                  <span>{formatDecimal(t.terms[2]!, t.decs[2]!)} + {formatDecimal(t.terms[3]!, t.decs[3]!)}</span>
+                </span>
+              ) : ownSetup || (clean && !answers)
                 ? t.terms.map((v, j) => formatDecimal(v, t.decs[j]!)).join(` ${SIGN[t.op]} `)
                 : ""}
             </div>
@@ -188,6 +196,9 @@ export function SheetAddSub({
                   <AddSubSetup
                     t={t}
                     answers={answers}
+                    hideTerms={
+                      false
+                    }
                     {...(cellMm !== undefined ? { cellMm } : {})}
                     {...(!ownSetup ? { fill: setupGrid } : {})}
                   />

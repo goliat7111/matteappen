@@ -20,6 +20,7 @@ import { PrintContentChoice } from "./PrintContentChoice";
 import { SheetDivision } from "./SheetDivision";
 import { SheetDivisionMoments } from "./SheetDivisionMoments";
 import { ZoomControls } from "./ZoomControls";
+import { MultipleMomentWorksheetsPage } from "./MultipleMomentWorksheetsPage";
 
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
@@ -50,6 +51,7 @@ function momentDetails(moment: DivisionMomentId) {
 export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
   const [group, setGroup] = useState(0);
   const [moment, setMoment] = useState<DivisionMomentId>(1);
+  const [multipleMoments, setMultipleMoments] = useState(false);
   const [pictures, setPictures] = useState(true);
   const [ownSetup, setOwnSetup] = useState(true);
   const [tasks, setTasks] = useState<DivisionMomentTask[]>([]);
@@ -160,6 +162,13 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
     );
   };
   const pages = Number(showSheet(content)) + Number(showKey(content));
+  if (multipleMoments)
+    return (
+      <MultipleMomentWorksheetsPage
+        operation="div"
+        onBack={() => setMultipleMoments(false)}
+      />
+    );
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
@@ -188,6 +197,13 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
               </button>
             </div>
           </fieldset>
+          <button
+            type="button"
+            onClick={() => setMultipleMoments(true)}
+            className="w-full rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent"
+          >
+            Arbetsblad med flera moment
+          </button>
           <label className="block text-sm font-medium">
             Huvudnivå
             <select
@@ -240,9 +256,6 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
               )}
             </select>
           </label>
-          <p className="text-xs text-muted-foreground">
-            Rekommenderad årskurs: {DIVISION_GRADES[momentNumber - 1]}
-          </p>
           {momentNumber <= 2 && (
             <button
               type="button"
@@ -282,13 +295,6 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
             </p>
           )}
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
-          <button
-            type="button"
-            onClick={() => regenerate(moment, group)}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
-          >
-            <RefreshCw className="h-4 w-4" /> Ny slumpad variant
-          </button>
           <div className="space-y-2">
             <button
               type="button"

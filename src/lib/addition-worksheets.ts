@@ -12,8 +12,12 @@ export type AdditionWorksheetLayout =
   | "fraction"
   | "signed";
 
-export function additionWorksheetPageSize(layout: AdditionWorksheetLayout) {
-  if (layout === "ten-friends") return 30;
+export function additionWorksheetPageSize(
+  layout: AdditionWorksheetLayout,
+  moments: readonly number[] = [],
+) {
+  if (layout === "ten-friends") return 36;
+  if (layout === "three-terms" && moments.includes(27)) return 12;
   return layout === "three-terms" ? 8 : 12;
 }
 
@@ -21,10 +25,19 @@ export function additionWorksheetLayout(moment: number): AdditionWorksheetLayout
   if (!Number.isInteger(moment) || moment < 1 || moment > ADDITION_MOMENTS.length)
     throw new RangeError("Okänt additionsmoment.");
   if (moment === 3) return "ten-friends";
-  if ((moment >= 25 && moment <= 27) || moment === 33) return "three-terms";
-  if (moment <= 33) return "setup";
-  if (moment <= 39) return "fraction";
+  if ((moment >= 25 && moment <= 27) || moment === 32) return "three-terms";
+  if (moment <= 32) return "setup";
+  if (moment <= 38) return "fraction";
   return "signed";
+}
+
+export function additionWorksheetLayoutsAreCompatible(
+  first: AdditionWorksheetLayout,
+  second: AdditionWorksheetLayout,
+): boolean {
+  if (first === "setup" && second === "three-terms") return true;
+  if (first === "three-terms" && second === "setup") return true;
+  return first === second;
 }
 
 export type AdditionWorksheetGroup = {
@@ -114,8 +127,6 @@ export function createAdditionWorksheets(
 ): AdditionWorksheet[] {
   if (!selections.length) throw new Error("Välj minst ett moment.");
   const layout = additionWorksheetLayout(selections[0]!.moment);
-  if (selections.some(({ moment }) => additionWorksheetLayout(moment) !== layout))
-    throw new Error("Valda moment använder olika bladlayouter.");
   if (
     new Set(selections.map(({ moment }) => moment)).size !== selections.length ||
     selections.some(({ count }) => !Number.isSafeInteger(count) || count < 1)
@@ -124,11 +135,17 @@ export function createAdditionWorksheets(
   const total = selections.reduce((sum, item) => sum + item.count, 0);
   if (total > 1200) throw new Error("Välj högst 1 200 uppgifter åt gången.");
 
-  const perPage = additionWorksheetPageSize(layout);
+  const allSameLayout = selections.every(
+    ({ moment }) => additionWorksheetLayout(moment) === layout,
+  );
+  const perPage = additionWorksheetPageSize(
+    allSameLayout ? layout : "setup",
+    selections.map(({ moment }) => moment),
+  );
   const entries = selections.flatMap(({ moment, count }) => {
     const tasks: AdditionMomentTask[] = [];
     while (tasks.length < count) {
-      const batch = Math.min(24, count - tasks.length);
+      const batch = moment === 3 ? count - tasks.length : Math.min(24, count - tasks.length);
       tasks.push(...generateAdditionMoment(moment, batch, random));
     }
     return tasks.map((task) => ({ moment, task }));

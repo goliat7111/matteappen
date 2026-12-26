@@ -1,4 +1,11 @@
-import { addCarries, addSubResult, hasRegroup, type AddSubTask } from "./addsub";
+import {
+  addCarries,
+  addSubResult,
+  genTenAddFriends,
+  hasRegroup,
+  scaledTerms,
+  type AddSubTask,
+} from "./addsub";
 import type { FractionAdditionTask, FractionTerm } from "./fraction-addition";
 import { reduce } from "./sannolikhet";
 
@@ -8,9 +15,9 @@ export const ADDITION_GROUPS = [
   { level: 3, label: "Hundratal och tusentalsövergång", first: 14, last: 19 },
   { level: 4, label: "Större heltal", first: 20, last: 24 },
   { level: 5, label: "Tre eller fler termer", first: 25, last: 27 },
-  { level: 6, label: "Decimaltal", first: 28, last: 33 },
-  { level: 7, label: "Bråk och blandad form", first: 34, last: 39 },
-  { level: 8, label: "Negativa tal", first: 40, last: 44 },
+  { level: 6, label: "Decimaltal", first: 28, last: 32 },
+  { level: 7, label: "Bråk och blandad form", first: 33, last: 38 },
+  { level: 8, label: "Negativa tal", first: 39, last: 43 },
 ] as const;
 
 export const ADDITION_MOMENTS = [
@@ -45,13 +52,12 @@ export const ADDITION_MOMENTS = [
   "Tiondelar med växling",
   "Hundradelar",
   "Olika antal decimaler",
-  "Heltal och decimaltal",
   "Tre termer med olika precision",
   "Bråk med samma nämnare",
-  "Bråksumman passerar ett helt",
+  "Summan passerar en hel",
   "Ena nämnaren är en multipel av den andra",
   "Nämnare med gemensam faktor",
-  "Relativt prima nämnare",
+  "Nämnare = primtal",
   "Blandad form med heltalsövergång",
   "Olika tecken, positiv summa",
   "Olika tecken, negativ summa",
@@ -92,7 +98,6 @@ export const ADDITION_GRADES = [
   "4–5",
   "4–5",
   "5",
-  "5–6",
   "5–6",
   "4–5",
   "5–6",
@@ -247,12 +252,21 @@ function numericTask(moment: number, random: () => number, allowZero = true): Ad
         (t) => at(t, 1) > 0,
       );
     case 30:
-      return setup([r(101, 999), r(101, 999)], [2, 2]);
-    case 31:
-      return setup([r(11, 999), r(101, 9999)], [1, 2]);
+      return setup([r(100, 999), r(100, 999)], [r(1, 2), r(1, 2)]);
+    case 31: {
+      const rareZero = r(1, 8) === 1;
+      const decs = rareZero
+        ? r(0, 1) === 0
+          ? ([0, 1] as [number, number])
+          : ([1, 0] as [number, number])
+        : r(0, 2) === 0
+          ? ([1, 1] as [number, number])
+          : r(0, 1) === 0
+            ? ([1, 2] as [number, number])
+            : ([2, 1] as [number, number]);
+      return setup([r(11, 999), r(101, 9999)], decs);
+    }
     case 32:
-      return setup([r(1, 99), r(1001, 9999)], [0, 3]);
-    case 33:
       return setup([r(11, 99), r(101, 999), r(100, 999)], [1, 2, 3]);
     default:
       throw new Error(`Okänt numeriskt additionsmoment: ${moment}.`);
@@ -266,7 +280,7 @@ function fractionTerm(n: number, d: number, whole = 0): FractionTerm {
 function fractionTask(moment: number, random: () => number): FractionAdditionTask {
   const r = (min: number, max: number) => int(random, min, max);
   const pairs: readonly (readonly [number, number])[] =
-    moment === 36
+    moment === 35
       ? [
           [2, 4],
           [2, 6],
@@ -274,7 +288,7 @@ function fractionTask(moment: number, random: () => number): FractionAdditionTas
           [3, 9],
           [4, 8],
         ]
-      : moment === 37
+      : moment === 36
         ? [
             [4, 6],
             [6, 8],
@@ -289,14 +303,14 @@ function fractionTask(moment: number, random: () => number): FractionAdditionTas
             [5, 7],
           ];
   let terms: FractionTerm[];
-  if (moment === 34 || moment === 35) {
+  if (moment === 33 || moment === 34) {
     const d = r(3, 12);
-    const a = moment === 35 ? r(2, d - 1) : r(1, d - 1);
-    const b = moment === 35 ? r(d - a + 1, d - 1) : r(1, d - 1);
+    const a = moment === 34 ? r(2, d - 1) : r(1, d - 1);
+    const b = moment === 34 ? r(d - a + 1, d - 1) : r(1, d - 1);
     terms = [fractionTerm(a, d), fractionTerm(b, d)];
   } else {
     const [d1, d2] = choose(random, pairs);
-    if (moment === 39) {
+    if (moment === 38) {
       terms = [fractionTerm(d1 - 1, d1, r(1, 4)), fractionTerm(d2 - 1, d2, r(1, 4))];
     } else {
       terms = [fractionTerm(r(1, d1 - 1), d1), fractionTerm(r(1, d2 - 1), d2)];
@@ -312,16 +326,16 @@ function signedTerms(moment: number, random: () => number): SignedTerm[] {
     value,
     decimals,
   });
-  if (moment === 40) {
+  if (moment === 39) {
     const a = r(2, 20);
     return [decimal(a), decimal(-r(1, a - 1))];
   }
-  if (moment === 41) {
+  if (moment === 40) {
     const a = r(1, 19);
     return [decimal(a), decimal(-r(a + 1, 20))];
   }
-  if (moment === 42) return [decimal(-r(1, 20)), decimal(-r(1, 20))];
-  if (moment === 43) return [decimal(-r(101, 999), 2), decimal(r(101, 999), 2)];
+  if (moment === 41) return [decimal(-r(1, 20)), decimal(-r(1, 20))];
+  if (moment === 42) return [decimal(-r(101, 999), 2), decimal(r(101, 999), 2)];
   const [d1, d2] = choose(random, [
     [3, 4],
     [3, 5],
@@ -354,19 +368,61 @@ export function generateAdditionMoment(
 ): AdditionMomentTask[] {
   if (!Number.isInteger(moment) || moment < 1 || moment > ADDITION_MOMENTS.length)
     throw new RangeError("Okänt additionsmoment.");
-  const maxCount = moment === 3 ? 30 : 24;
+  const maxCount = moment === 3 ? 36 : 24;
   if (!Number.isInteger(count) || count < 1 || count > maxCount)
     throw new RangeError(`Antalet uppgifter måste vara mellan 1 och ${maxCount}.`);
+  if (moment === 3) {
+    return genTenAddFriends(36, false).map((task) => ({ kind: "setup", task }));
+  }
+  if (moment === 27) {
+    const r = (min: number, max: number) =>
+      min + Math.floor(random() * (max - min + 1));
+    const carryThreeSlots = Array.from({ length: 4 }, () => r(0, 2));
+    return Array.from({ length: count }, (_, index) => {
+      const positionInSheet = index % 12;
+      const category = Math.floor(positionInSheet / 3) + 1;
+      const positionInCategory = positionInSheet % 3;
+      const minimum = 10 ** (category - 1);
+      const maximum = 10 ** category - 1;
+      const isCarryThreeSlot =
+        positionInCategory === carryThreeSlots[category - 1];
+      for (let attempt = 0; attempt < 10000; attempt++) {
+        const terms = isCarryThreeSlot
+          ? category === 1
+            ? [7, 7, 8, 8]
+            : Array.from({ length: 4 }, (_, termIndex) => {
+                const units = [7, 7, 8, 8][termIndex]!;
+                if (category === 2) return r(1, 9) * 10 + units;
+                if (category === 3) return r(1, 9) * 100 + r(0, 9) * 10 + units;
+                return r(1, 9) * 1000 + r(0, 9) * 100 + r(0, 9) * 10 + units;
+              })
+          : Array.from({ length: 4 }, () => r(minimum, maximum));
+        const task: AddSubTask = { op: "add", terms, decs: terms.map(() => 0) };
+        const carries = addCarries(scaledTerms(task));
+        const hasCarryThree = carries.includes(3);
+        if (isCarryThreeSlot && !hasCarryThree) continue;
+        if (!isCarryThreeSlot && hasCarryThree) continue;
+        if (
+          (category === 1 && (!isCarryThreeSlot || hasCarryThree)) ||
+          (category === 2 && carries.some((carry) => carry > 0)) ||
+          (category >= 3 && carries.some((carry) => carry > 1))
+        ) {
+          return { kind: "setup", task };
+        }
+      }
+      throw new Error("Kunde inte skapa uppgifterna för moment 27.");
+    });
+  }
   let zeroTasks = 0;
   const maxZeroTasks = Math.floor(count / 10);
   return Array.from({ length: count }, () => {
-    if (moment <= 33) {
+    if (moment <= 32) {
       const task = numericTask(moment, random, moment > 6 || zeroTasks < maxZeroTasks);
       if (task.terms.includes(0)) zeroTasks++;
       if (task.terms.length >= 3) task.progressionLevel = moment <= 27 ? 5 : 6;
       return { kind: "setup", task };
     }
-    if (moment <= 39) return { kind: "fraction", task: fractionTask(moment, random) };
+    if (moment <= 38) return { kind: "fraction", task: fractionTask(moment, random) };
     return { kind: "signed", terms: signedTerms(moment, random) };
   });
 }

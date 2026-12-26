@@ -425,7 +425,7 @@ function BlandadeMallarPage() {
                 }
               >
                 <RefreshCw className="h-4 w-4" />
-                Ny slumpad variant
+                Slumpa ny
               </Button>
             )}
             <Button

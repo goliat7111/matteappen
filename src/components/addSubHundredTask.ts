@@ -1,10 +1,18 @@
-import { addSubResult, maxDec, type AddSubOp, type AddSubTask } from "@/lib/addsub";
+import {
+  addSubResult,
+  maxDec,
+  type AddSubOp,
+  type AddSubTask,
+  type TenAddFriendForm,
+} from "@/lib/addsub";
 import { formatDecimal } from "@/lib/worksheets";
 import type { HundredTask } from "./SheetHundred";
 
 type AddSubWithBlank = AddSubTask & {
   blankTerm?: 0 | 1 | 2;
   blankPart?: "subtrahend" | "difference";
+  known?: number;
+  form?: TenAddFriendForm;
 };
 
 const formatTaskTerm = (value: number, decimals: number, isSubtrahend = false) => {
@@ -34,5 +42,18 @@ export function addSubHundredTask(task: AddSubWithBlank, op: AddSubOp): HundredT
       : blankSubtrahend
         ? { blank: "right" as const, result: formatDecimal(addSubResult(task), 0) }
         : {}),
+    ...(task.known !== undefined && task.form !== undefined
+      ? {
+          tenFriendKnown: String(task.known),
+          tenFriendForm:
+            task.form === "A"
+              ? "x-known-sum"
+              : task.form === "B"
+                ? "known-x-sum"
+                : task.form === "C"
+                  ? "sum-x-known"
+                  : "sum-known-x",
+        }
+      : {}),
   };
 }

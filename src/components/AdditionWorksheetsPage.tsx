@@ -4,6 +4,7 @@ import { ADDITION_GROUPS, ADDITION_MOMENTS } from "@/lib/addition-moments";
 import {
   ADDITION_WORKSHEET_GROUPS,
   additionWorksheetLayout,
+  additionWorksheetLayoutsAreCompatible,
   additionWorksheetPageSize,
   additionWorksheetSeries,
   createAdditionWorksheets,
@@ -115,33 +116,50 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
   const presetGroups = mode === "series" ? additionWorksheetSeries(groupIndex) : [group];
   const presetMoments = [...new Set(presetGroups.flatMap((item) => item.moments))];
   const layout = selected.length ? additionWorksheetLayout(selected[0]!) : null;
-  const perPage = layout ? additionWorksheetPageSize(layout) : 12;
+  const perPage = layout
+    ? additionWorksheetPageSize(layout, selected)
+    : 12;
   const defaults = selected.length ? distributeAdditionMoments(selected, perPage) : [];
   const create = useCallback(() => {
-    if (mode === "custom" && selected.length === 0) {
+    if ((mode === "custom" || mode === "series") && selected.length === 0) {
       setPages([]);
       setError("");
       return;
     }
     try {
       let next: AdditionWorksheet[];
-      if (mode === "custom") {
-        const selectedLayout = additionWorksheetLayout(selected[0]!);
-        const selections = distributeAdditionMoments(
-          selected,
-          additionWorksheetPageSize(selectedLayout),
-        ).map(({ moment, count }) => ({
-          moment,
-          count: counts[moment] === undefined ? count : Number(counts[moment]),
-        }));
-        next = createAdditionWorksheets(selections);
+      if (mode === "custom" || mode === "series") {
+        if (mode === "series") {
+          const selectedLayout = additionWorksheetLayout(selected[0]!);
+          const selections = distributeAdditionMoments(
+            selected,
+            additionWorksheetPageSize(selectedLayout, selected),
+          ).map(({ moment, count }) => ({
+            moment,
+            count: counts[moment] === undefined ? count : Number(counts[moment]),
+          }));
+          next = createAdditionWorksheets(selections);
+        } else {
+          const selectedLayout = additionWorksheetLayout(selected[0]!);
+          const selections = distributeAdditionMoments(
+            selected,
+            additionWorksheetPageSize(selectedLayout, selected),
+          ).map(({ moment, count }) => ({
+            moment,
+            count: counts[moment] === undefined ? count : Number(counts[moment]),
+          }));
+          next = createAdditionWorksheets(selections);
+        }
       } else {
         const groups = mode === "group"
           ? [ADDITION_WORKSHEET_GROUPS[groupIndex]!]
           : additionWorksheetSeries(groupIndex);
         next = groups.flatMap((item) =>
           createAdditionWorksheets(
-            distributeAdditionMoments(item.moments, additionWorksheetPageSize(item.layout)),
+            distributeAdditionMoments(
+              item.moments,
+              additionWorksheetPageSize(item.layout, item.moments),
+            ),
           ),
         );
       }
@@ -217,19 +235,20 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
             <div className="flex flex-wrap gap-2">
               {(
                 [
+                  ["custom", "Skapa egna arbetsblad"],
                   ["group", "Färdig momentgrupp"],
-                  ["series", "Progression - samma layout"],
-                  ["custom", "Välj moment själv"],
                 ] as const
               ).map(([value, label]) => (
                 <button
                   key={value}
                   type="button"
-                  className={buttonClass(mode === value)}
-                  aria-pressed={mode === value}
+                  className={buttonClass(
+                    value === "custom" ? mode === "custom" || mode === "series" : mode === value,
+                  )}
+                  aria-pressed={
+                    value === "custom" ? mode === "custom" || mode === "series" : mode === value
+                  }
                   onClick={() => {
-                    if (value === "series" && additionWorksheetSeries(groupIndex).length < 2)
-                      setGroupIndex(0);
                     setMode(value);
                   }}
                 >
@@ -238,10 +257,10 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
               ))}
             </div>
           </fieldset>
-          {mode !== "custom" ? (
+          {mode === "group" ? (
             <>
               <label className="block text-sm font-medium">
-                {mode === "series" ? "Seriens första blad" : "Momentgrupp"}
+                Momentgrupp
                 <select
                   className="mt-1 block w-full rounded-md border border-input bg-background px-2 py-1.5"
                   value={groupIndex}
@@ -253,7 +272,6 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                     <option
                       key={index}
                       value={index}
-                      disabled={mode === "series" && additionWorksheetSeries(index).length < 2}
                     >
                       Nivå {item.level}
                       {String.fromCharCode(
@@ -261,20 +279,13 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                           (previous) => previous.level === item.level,
                         ).length,
                       )} – moment{" "}
-                      {(mode === "series" && item.layout === "three-terms"
-                        ? item.moments.slice(0, 2)
-                        : item.moments
-                      ).join(", ")}{" "}
+                      {item.moments.join(", ")}{" "}
                       · {item.label}
                     </option>
                   ))}
                 </select>
                 <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                  {mode === "series"
-                    ? group.layout === "three-terms"
-                      ? "Varje blad med åtta uppgifter blandar två närliggande moment."
-                      : "Varje blad följer samma bladlayout. Grupperna kan överlappa ett moment."
-                    : "Uppgifterna fördelas jämnt och grupperas efter moment."}
+                  Uppgifterna fördelas jämnt och grupperas efter moment.
                 </span>
               </label>
               <ul aria-label="Moment i valet" className="space-y-1 text-xs text-muted-foreground">
@@ -287,11 +298,41 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
             </>
           ) : (
             <>
+              <div className="flex items-start justify-between gap-2">
+                <label className="flex items-start gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    checked={mode === "series"}
+                    onChange={(event) =>
+                      setMode(event.target.checked ? "series" : "custom")
+                    }
+                  />
+                  <span>
+                    Progression
+                    <br />
+                    - samma layout
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelected([]);
+                    setCounts({});
+                    setPages([]);
+                    setError("");
+                  }}
+                  disabled={selected.length === 0}
+                  className="shrink-0 rounded-md border border-input px-2 py-1.5 text-xs font-medium hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Rensa val
+                </button>
+              </div>
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">Välj moment</legend>
                 <p className="mb-2 text-xs text-muted-foreground">
-                  Moment med en annan bladlayout är gråmarkerade. Avmarkera alla för att välja en
-                  annan layout.
+                  {mode === "series"
+                    ? "Markera ett moment. Övningar med annan bladlayout gråmarkeras i listan."
+                    : "Alla övningar kan väljas fritt."}
                 </p>
                 <div className="max-h-80 space-y-3 overflow-y-auto rounded-md border border-input p-2">
                   {ADDITION_GROUPS.map((item) => (
@@ -301,8 +342,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                       </p>
                       {ADDITION_MOMENTS.slice(item.first - 1, item.last).map((label, index) => {
                         const moment = item.first + index;
-                        const disabled =
-                          layout !== null && additionWorksheetLayout(moment) !== layout;
+                        const disabled = false;
                         return (
                           <label
                             key={moment}

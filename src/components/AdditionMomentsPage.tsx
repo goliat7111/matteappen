@@ -25,6 +25,7 @@ import { SheetSignedAddition } from "./SheetSignedAddition";
 import { SheetTenFriends } from "./SheetTenFriends";
 import { ZoomControls } from "./ZoomControls";
 import { AdditionWorksheetsPage } from "./AdditionWorksheetsPage";
+import { MultipleMomentWorksheetsPage } from "./MultipleMomentWorksheetsPage";
 
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
@@ -69,7 +70,9 @@ export function AdditionMomentsPage({
         const count =
           op === "add" && nextMoment === 3
             ? 30
-            : op === "add" && ((nextMoment >= 25 && nextMoment <= 27) || nextMoment === 33)
+            : op === "add" && nextMoment === 27
+              ? 12
+            : op === "add" && ((nextMoment >= 25 && nextMoment <= 27) || nextMoment === 32)
               ? 8
               : 12;
         const nextTasks =
@@ -178,8 +181,10 @@ export function AdditionMomentsPage({
     (clean && setupTasks.length === 12 && showSheet(content) ? 2 : showSheet(content) ? 1 : 0) +
     (showKey(content) ? 1 : 0);
 
-  if (op === "add" && multipleMoments)
-    return <AdditionWorksheetsPage onBack={() => setMultipleMoments(false)} />;
+  if (multipleMoments)
+    return op === "add"
+      ? <AdditionWorksheetsPage onBack={() => setMultipleMoments(false)} />
+      : <MultipleMomentWorksheetsPage operation="sub" onBack={() => setMultipleMoments(false)} />;
 
   return (
     <div className="min-h-screen bg-background">
@@ -217,15 +222,13 @@ export function AdditionMomentsPage({
               </button>
             </div>
           </fieldset>
-          {op === "add" && (
-            <button
-              type="button"
-              onClick={() => setMultipleMoments(true)}
-              className="w-full rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent"
-            >
-              Arbetsblad med flera moment
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setMultipleMoments(true)}
+            className="w-full rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent"
+          >
+            Arbetsblad med flera moment
+          </button>
           <label className="block text-sm font-medium">
             Huvudnivå
             <select
@@ -260,9 +263,6 @@ export function AdditionMomentsPage({
               })}
             </select>
           </label>
-          <p className="text-xs text-muted-foreground">
-            Rekommenderad årskurs: {grades[moment - 1]}
-          </p>
           {setupTasks.length > 0 && tenFriendsTasks.length === 0 && (
             <>
               <SetupStyleToggle
@@ -270,6 +270,7 @@ export function AdditionMomentsPage({
                 onChange={setOwnSetup}
                 clean={clean}
                 onCleanChange={setClean}
+                onRandomize={() => regenerate(moment, level)}
               />
               {ownSetup && (
                 <fieldset>
@@ -322,13 +323,6 @@ export function AdditionMomentsPage({
             </p>
           )}
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
-          <button
-            type="button"
-            onClick={() => regenerate(moment, level)}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
-          >
-            <RefreshCw className="h-4 w-4" /> Ny slumpad variant
-          </button>
           <div className="space-y-2">
             <button
               type="button"

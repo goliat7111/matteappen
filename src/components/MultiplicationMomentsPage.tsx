@@ -17,6 +17,7 @@ import { SheetMultiplicationMoments } from "./SheetMultiplicationMoments";
 import { SheetOwnSetup } from "./SheetOwnSetup";
 import { SheetSetup } from "./SheetSetup";
 import { ZoomControls } from "./ZoomControls";
+import { MultipleMomentWorksheetsPage } from "./MultipleMomentWorksheetsPage";
 
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
@@ -24,6 +25,7 @@ const buttonClass = (selected: boolean) =>
 export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
   const [level, setLevel] = useState(1);
   const [moment, setMoment] = useState(1);
+  const [multipleMoments, setMultipleMoments] = useState(false);
   const [groupTableLimit, setGroupTableLimit] = useState<10 | 12>(10);
   const [showGroupPictures, setShowGroupPictures] = useState(true);
   const [tasks, setTasks] = useState<MultiplicationMomentTask[]>([]);
@@ -165,6 +167,14 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
   const pages =
     (showSheet(content) ? (clean && setups.length ? 2 : 1) : 0) + (showKey(content) ? 1 : 0);
 
+  if (multipleMoments)
+    return (
+      <MultipleMomentWorksheetsPage
+        operation="mul"
+        onBack={() => setMultipleMoments(false)}
+      />
+    );
+
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
@@ -188,6 +198,24 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
             onClick={onBack}
           >
             <ArrowLeft className="h-4 w-4" /> Tidigare övningar
+          </button>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium">Komplexitet</legend>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={buttonClass(false)} onClick={onBack}>
+                Egna inställningar
+              </button>
+              <button type="button" className={buttonClass(true)} aria-pressed="true">
+                Nivåbaserat
+              </button>
+            </div>
+          </fieldset>
+          <button
+            type="button"
+            onClick={() => setMultipleMoments(true)}
+            className="w-full rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent"
+          >
+            Arbetsblad med flera moment
           </button>
           <label className="block text-sm font-medium">
             Huvudnivå
@@ -222,9 +250,6 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
               ))}
             </select>
           </label>
-          <p className="text-xs text-muted-foreground">
-            Rekommenderad årskurs: {MULTIPLICATION_GRADES[moment - 1]}
-          </p>
           {moment === 1 && (
             <>
               <fieldset>
@@ -267,6 +292,7 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
                 onChange={setOwnSetup}
                 clean={clean}
                 onCleanChange={setClean}
+                onRandomize={() => regenerate(moment, level)}
               />
               {ownSetup && (
                 <fieldset>
@@ -298,13 +324,6 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
             </p>
           )}
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
-          <button
-            type="button"
-            onClick={() => regenerate(moment, level)}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
-          >
-            <RefreshCw className="h-4 w-4" /> Ny slumpad variant
-          </button>
           <div className="space-y-2">
             <button
               type="button"

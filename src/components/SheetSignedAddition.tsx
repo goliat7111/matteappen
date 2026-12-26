@@ -43,6 +43,7 @@ function SignedAnswer({ terms, op }: { terms: readonly SignedTerm[]; op: "add" |
       </span>
     );
   }
+
   if (result.d === 1)
     return (
       <span>

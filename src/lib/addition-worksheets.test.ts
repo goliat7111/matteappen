@@ -6,9 +6,29 @@ import {
   additionWorksheetSeries,
   createAdditionWorksheets,
   distributeAdditionMoments,
+  additionWorksheetLayoutsAreCompatible,
 } from "./addition-worksheets";
 
 describe("additionsblad med flera moment", () => {
+  it("tillåter valda moment med olika bladlayouter i ett gemensamt 12-uppgiftspaket", () => {
+    const pages = createAdditionWorksheets([
+      { moment: 1, count: 6 },
+      { moment: 34, count: 6 },
+    ]);
+    expect(pages).toHaveLength(1);
+    expect(pages[0]!.tasks).toHaveLength(12);
+  });
+
+  it("behandlar uppställningsmoment 1, 2, 25, 26 och 27 som kompatibla", () => {
+    expect(additionWorksheetLayoutsAreCompatible("setup", "three-terms")).toBe(true);
+    expect(
+      createAdditionWorksheets([
+        { moment: 1, count: 6 },
+        { moment: 25, count: 6 },
+      ]),
+    ).toHaveLength(1);
+  });
+
   it("skapar grupper av närliggande moment inom samma nivå och layout", () => {
     expect(
       ADDITION_WORKSHEET_GROUPS.filter((group) => group.level === 1).map((g) => g.moments),
@@ -25,6 +45,16 @@ describe("additionsblad med flera moment", () => {
         group.moments.every((moment) => additionWorksheetLayout(moment) === group.layout),
       ).toBe(true);
     }
+  });
+
+  it("håller markerade moment 7–10 på ett enda tolvuppgiftsblad", () => {
+    const selections = distributeAdditionMoments([7, 8, 9, 10], 12).map(({ moment, count }) => ({
+      moment,
+      count,
+    }));
+    const pages = createAdditionWorksheets(selections);
+    expect(pages).toHaveLength(1);
+    expect(pages[0]!.tasks).toHaveLength(12);
   });
 
   it("fördelar uppgifter jämnt och ger alla valda moment plats", () => {
@@ -76,19 +106,26 @@ describe("additionsblad med flera moment", () => {
     expect(pages.map((page) => page.tasks.length)).toEqual([12, 12, 1]);
   });
 
-  it("ger tiokamrater ett eget blad med 30 uppgifter", () => {
-    expect(additionWorksheetLayout(3)).toBe("ten-friends");
-    expect(additionWorksheetPageSize("ten-friends")).toBe(30);
-    const pages = createAdditionWorksheets([{ moment: 3, count: 30 }]);
+  it("ger moment 27 ett 12-uppgiftspaket utan att dela upp kategorierna", () => {
+    expect(additionWorksheetPageSize("three-terms", [27])).toBe(12);
+    const pages = createAdditionWorksheets([{ moment: 27, count: 12 }]);
     expect(pages).toHaveLength(1);
-    expect(pages[0]!.tasks).toHaveLength(30);
+    expect(pages[0]!.tasks).toHaveLength(12);
+  });
+
+  it("ger tiokamrater ett eget blad med 36 uppgifter", () => {
+    expect(additionWorksheetLayout(3)).toBe("ten-friends");
+    expect(additionWorksheetPageSize("ten-friends")).toBe(36);
+    const pages = createAdditionWorksheets([{ moment: 3, count: 36 }]);
+    expect(pages).toHaveLength(1);
+    expect(pages[0]!.tasks).toHaveLength(36);
     expect(pages[0]!.tasks.every((task) => task.kind === "setup")).toBe(true);
   });
 
   it("använder åtta uppgifter på blad med tre eller fler termer", () => {
     const pages = createAdditionWorksheets([
       { moment: 25, count: 4 },
-      { moment: 33, count: 5 },
+      { moment: 32, count: 5 },
     ]);
     expect(pages.map((page) => page.tasks.length)).toEqual([8, 1]);
     expect(
@@ -99,12 +136,6 @@ describe("additionsblad med flera moment", () => {
   });
 
   it("avvisar oförenliga layouter och ogiltiga antal", () => {
-    expect(() =>
-      createAdditionWorksheets([
-        { moment: 1, count: 1 },
-        { moment: 34, count: 1 },
-      ]),
-    ).toThrow("olika bladlayouter");
     expect(() => createAdditionWorksheets([{ moment: 1, count: 0 }])).toThrow("positivt heltal");
     expect(() => createAdditionWorksheets([{ moment: 1, count: 1.5 }])).toThrow("positivt heltal");
   });
@@ -112,9 +143,9 @@ describe("additionsblad med flera moment", () => {
   it("genererar uppgifter för varje bladlayout", () => {
     for (const [moments, kind] of [
       [[1, 24, 28, 32], "setup"],
-      [[25, 26, 27, 33], "setup"],
-      [[34, 35, 36, 37, 38, 39], "fraction"],
-      [[40, 41, 42, 43, 44], "signed"],
+      [[25, 26, 27, 32], "setup"],
+      [[33, 34, 35, 36, 37, 38], "fraction"],
+      [[39, 40, 41, 42, 43], "signed"],
     ] as const) {
       const pages = createAdditionWorksheets(moments.map((moment) => ({ moment, count: 1 })));
       expect(pages.flatMap((page) => page.tasks).map((task) => task.kind)).toEqual(

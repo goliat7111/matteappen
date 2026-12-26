@@ -15,8 +15,8 @@ describe("SheetHundred", () => {
   it("renders subtraction friends with the same missing values in the worksheet and key", () => {
     const friends = genSubFriends(10, 12, false);
     const tasks = friends.map((task) => addSubHundredTask(task, "sub"));
-    expect(tasks.filter((task) => task.blank === "right")).toHaveLength(6);
-    expect(tasks.filter((task) => task.blank === undefined)).toHaveLength(6);
+    expect(tasks.filter((task) => task.blank === "right")).toHaveLength(12);
+    expect(tasks.filter((task) => task.blank === undefined)).toHaveLength(0);
     const props = {
       tasks,
       operation: "Subtraktion",
@@ -30,11 +30,11 @@ describe("SheetHundred", () => {
     expect(key).toContain(">10-kamrater – Facit</h2>");
     expect(student.match(/class="hundred-tasks-column"/g)).toHaveLength(3);
     expect(student).toContain('data-friends-subtraction="true"');
-    expect(student.match(/hundred-task-right hundred-task-blank/g)).toHaveLength(6);
-    expect(student.match(/class="hundred-task-answer"/g)).toHaveLength(6);
+    expect(student.match(/hundred-task-right hundred-task-blank/g)).toHaveLength(12);
+    expect(student.match(/hundred-task-answer[^"]*hundred-task-result/g)).toHaveLength(12);
     expect(student).toContain("av 12");
     expect(student).not.toContain("6 minuter");
-    expect(key.match(/<strong>/g)).toHaveLength(6);
+    expect(key.match(/>10<\/span>/g)).toHaveLength(12);
     for (const [index, task] of tasks.entries()) {
       expect(task.left).toBe("10");
       expect(task.operator).toBe("−");

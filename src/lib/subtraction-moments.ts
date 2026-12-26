@@ -4,14 +4,14 @@ import { parseFractionAddition, type FractionAdditionTask } from "./fraction-add
 import type { SignedTerm } from "./addition-moments";
 
 export const SUBTRACTION_GROUPS = [
-  { level: 1, label: "Tal upp till 20", first: 1, last: 6 },
-  { level: 2, label: "Tal upp till 200", first: 7, last: 13 },
-  { level: 3, label: "Hundratal och nollor", first: 14, last: 21 },
-  { level: 4, label: "Större heltal", first: 22, last: 28 },
-  { level: 5, label: "Flera termer", first: 29, last: 29 },
-  { level: 6, label: "Decimaltal", first: 30, last: 35 },
-  { level: 7, label: "Bråk och blandad form", first: 36, last: 42 },
-  { level: 8, label: "Negativa tal", first: 43, last: 48 },
+  { level: 1, label: "Tal upp till 20", first: 1, last: 5 },
+  { level: 2, label: "Tal upp till 200", first: 6, last: 12 },
+  { level: 3, label: "Hundratal och nollor", first: 13, last: 20 },
+  { level: 4, label: "Större heltal", first: 21, last: 27 },
+  { level: 5, label: "Flera termer", first: 28, last: 28 },
+  { level: 6, label: "Decimaltal", first: 29, last: 34 },
+  { level: 7, label: "Bråk och blandad form", first: 35, last: 41 },
+  { level: 8, label: "Negativa tal", first: 42, last: 47 },
 ] as const;
 
 export const SUBTRACTION_MOMENTS = [
@@ -19,8 +19,7 @@ export const SUBTRACTION_MOMENTS = [
   "0–10 utan övergång",
   "Subtraktion från 10",
   "0–20 utan övergång",
-  "Ned till 10",
-  "Tiotalsövergång",
+  "0–20 med tiotalsövergång",
   "Hela tiotal",
   "Tvåsiffrigt minus ensiffrigt utan växling",
   "Tvåsiffrigt minus ensiffrigt med växling",
@@ -69,7 +68,6 @@ export const SUBTRACTION_GRADES = [
   "1",
   "1",
   "1",
-  "1–2",
   "1–2",
   "1–2",
   "1–2",
@@ -149,7 +147,7 @@ function numericTask(moment: number, random: () => number): AddSubTask {
     case 3:
       return task(10, r(1, 9));
     case 4:
-      return find(two(10, 19, 0, 9), noBorrow);
+      return find(two(10, 19, 1, 9), noBorrow);
     case 5: {
       const a = r(11, 19);
       return task(a, a - 10);
@@ -158,7 +156,7 @@ function numericTask(moment: number, random: () => number): AddSubTask {
       return find(two(11, 19, 1, 9), (t) => positive(t) && hasRegroup(t));
     case 7: {
       const a = r(1, 10);
-      return task(a * 10, r(0, a) * 10);
+      return task(a * 10, r(1, a) * 10);
     }
     case 8:
       return find(two(10, 99, 1, 9), noBorrow);
@@ -194,8 +192,31 @@ function numericTask(moment: number, random: () => number): AddSubTask {
       );
     case 20:
       return find(
-        () => task(r(2, 9) * 100 + r(1, 9), r(100, 999)),
-        (t) => pattern(t, true, true, false),
+        () => {
+          if (r(0, 1) === 0) {
+            // Tresiffrigt tal: nollan står på tiotalsplatsen.
+            return task(r(2, 9) * 100 + r(1, 9), r(100, 999));
+          }
+          // Fyrsiffrigt tal: nollan står på hundratalsplatsen.
+          return task(
+            r(2, 9) * 1000 + r(1, 9) * 10 + r(1, 9),
+            r(100, 9999),
+          );
+        },
+        (t) => {
+          if (t.terms[0]! < 1000) {
+            return (
+              positive(t) &&
+              Math.floor(t.terms[0]! / 10) % 10 === 0 &&
+              pattern(t, true, true, false)
+            );
+          }
+          return (
+            positive(t) &&
+            Math.floor(t.terms[0]! / 100) % 10 === 0 &&
+            pattern(t, true, true, true, false)
+          );
+        },
       );
     case 21:
       return find(
@@ -268,7 +289,7 @@ export function generateSubtractionMoment(
   count: number,
   random = Math.random,
 ): SubtractionMomentTask[] {
-  if (!Number.isInteger(moment) || moment < 1 || moment > 48)
+  if (!Number.isInteger(moment) || moment < 1 || moment > 47)
     throw new RangeError("Okänt subtraktionsmoment.");
   if (!Number.isInteger(count) || count < 1 || count > 24)
     throw new RangeError("Antalet uppgifter måste vara mellan 1 och 24.");
@@ -287,28 +308,57 @@ export function generateSubtractionMoment(
     "sub-borrow-same",
     "sub-borrow-extend",
   ] as const;
-  return Array.from({ length: count }, () => {
-    if (moment <= 35 && moment !== 29) return { kind: "setup", task: numericTask(moment, random) };
-    if (moment === 29) {
+  return Array.from({ length: count }, (_, index) => {
+    if (moment <= 2) {
+      const allowZeroDifference = index % 12 === 11;
+      for (let attempt = 0; attempt < 1000; attempt++) {
+        const task = numericTask(moment, random);
+        const difference = task.terms[0]! - task.terms[1]!;
+        if (allowZeroDifference === (difference === 0)) {
+          return { kind: "setup", task };
+        }
+      }
+    }
+    if (moment <= 27)
+      return {
+        kind: "setup",
+        task: numericTask(moment <= 4 ? moment : moment + 1, random),
+      };
+    if (moment === 28) {
       const a = r(300, 999),
         b = r(100, Math.floor(a / 2)),
         c = r(1, a - b);
       return { kind: "signed", terms: [decimal(a), decimal(b), decimal(c)] };
     }
-    if (moment <= 42) {
-      const draft = generateFractionSubtraction([challenges[moment - 36]!], 1, random)[0]!;
+    if (moment >= 29 && moment <= 34)
+      return { kind: "setup", task: numericTask(moment + 1, random) };
+    if (moment <= 41) {
+      const oldMoment = moment + 1;
+      const draft = generateFractionSubtraction([challenges[oldMoment - 36]!], 1, random)[0]!;
       const task = parseFractionAddition(draft);
       if (!task) throw new Error(`Kunde inte skapa en bråkuppgift för moment ${moment}.`);
       return { kind: "fraction", task };
     }
-    if (moment === 43) {
+    if (moment === 42) {
+      const minuend = r(1, 19);
+      const subtrahend = r(minuend + 1, 99);
+      return {
+        kind: "signed",
+        terms: [
+          { kind: "decimal", value: minuend, decimals: 0 },
+          { kind: "decimal", value: subtrahend, decimals: 0 },
+        ],
+      };
+    }
+    const oldMoment = moment + 1;
+    if (oldMoment === 43) {
       const a = r(1, 19);
       return { kind: "signed", terms: [decimal(a), decimal(r(a + 1, 20))] };
     }
-    if (moment === 44) return { kind: "signed", terms: [decimal(-r(1, 20)), decimal(r(1, 20))] };
-    if (moment === 45) return { kind: "signed", terms: [decimal(r(1, 20)), decimal(-r(1, 20))] };
-    if (moment === 46) return { kind: "signed", terms: [decimal(-r(1, 20)), decimal(-r(1, 20))] };
-    if (moment === 47)
+    if (oldMoment === 44) return { kind: "signed", terms: [decimal(-r(1, 20)), decimal(r(1, 20))] };
+    if (oldMoment === 45) return { kind: "signed", terms: [decimal(r(1, 20)), decimal(-r(1, 20))] };
+    if (oldMoment === 46) return { kind: "signed", terms: [decimal(-r(1, 20)), decimal(-r(1, 20))] };
+    if (oldMoment === 47)
       return { kind: "signed", terms: [decimal(-r(101, 999), 2), decimal(-r(11, 99), 1)] };
     return {
       kind: "signed",

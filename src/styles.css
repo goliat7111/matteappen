@@ -886,6 +886,18 @@ body {
   width: 11mm;
   border-bottom: 0.3mm solid #222;
 }
+.signed-answer-box {
+  width: 28mm;
+  min-height: 8mm;
+  margin: 2mm auto 0;
+  border: 0.25mm solid #4a4a4a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12pt;
+  font-weight: 700;
+  background: transparent;
+}
 .fraction-add-comparison {
   display: inline-flex;
   width: 7mm;
@@ -1543,6 +1555,13 @@ body {
   column-gap: 18mm;
   row-gap: 6mm;
 }
+.addsub-page--four-terms .addsub-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  justify-content: normal;
+  column-gap: 6mm;
+  row-gap: 5mm;
+}
 .clean-worksheet.addsub-page--three-terms .addsub-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(4, minmax(0, 1fr));
@@ -1578,6 +1597,25 @@ body {
   white-space: nowrap;
   height: 6mm;
   align-items: flex-end;
+}
+.addsub-expression--four-term-wrap {
+  height: 12mm;
+  align-items: flex-start;
+  white-space: normal;
+  line-height: 1.25;
+}
+.addsub-expression-terms {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1mm;
+}
+.addsub-expression-terms > span:first-child {
+  padding-left: 0;
+}
+.addsub-expression-terms > span:last-child {
+  padding-left: 0;
 }
 .addsub-page--three-terms .addsub-expression {
   width: 100%;
@@ -2203,6 +2241,22 @@ body {
   line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.hundred-task-ten-friend-equation {
+  display: flex;
+  min-width: 48mm;
+  align-items: flex-end;
+  justify-content: center;
+}
+.hundred-task-ten-friend-equation > span {
+  text-align: center;
+}
+.hundred-task-ten-friend-equation .hundred-task-ten-friend-equals,
+.hundred-task-ten-friend-equation .hundred-task-equals {
+  box-sizing: content-box;
+  flex: 0 0 8mm;
+  width: 8mm;
+  margin-inline: 1.5mm;
 }
 .hundred-task-left {
   width: 10mm;

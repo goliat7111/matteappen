@@ -13,6 +13,8 @@ export type HundredTask = {
   answer: string;
   blank?: "left" | "right" | "third";
   result?: string;
+  tenFriendForm?: "sum-x-known" | "sum-known-x" | "x-known-sum" | "known-x-sum";
+  tenFriendKnown?: string;
 };
 
 export function SheetHundred({
@@ -93,6 +95,43 @@ export function SheetHundred({
                     className={`hundred-task${task.blank ? " hundred-task-fill-in" : ""}`}
                     key={rowIndex}
                   >
+                    {task.tenFriendForm ? (
+                      <span className="hundred-task-ten-friend-equation">
+                        {task.tenFriendForm === "sum-x-known" && (
+                          <>
+                            <span>10</span><span className="hundred-task-operator hundred-task-ten-friend-equals">=</span>
+                            <span className="hundred-task-blank">{answers ? task.answer : "\u00a0"}</span>
+                            <span className="hundred-task-operator">+</span>
+                            <span>{task.tenFriendKnown}</span>
+                          </>
+                        )}
+                        {task.tenFriendForm === "sum-known-x" && (
+                          <>
+                            <span>10</span><span className="hundred-task-operator hundred-task-ten-friend-equals">=</span>
+                            <span>{task.tenFriendKnown}</span>
+                            <span className="hundred-task-operator">+</span>
+                            <span className="hundred-task-blank">{answers ? task.answer : "\u00a0"}</span>
+                          </>
+                        )}
+                        {task.tenFriendForm === "x-known-sum" && (
+                          <>
+                            <span className="hundred-task-blank">{answers ? task.answer : "\u00a0"}</span>
+                            <span className="hundred-task-operator">+</span>
+                            <span>{task.tenFriendKnown}</span>
+                            <span className="hundred-task-equals">=</span><span>10</span>
+                          </>
+                        )}
+                        {task.tenFriendForm === "known-x-sum" && (
+                          <>
+                            <span>{task.tenFriendKnown}</span>
+                            <span className="hundred-task-operator">+</span>
+                            <span className="hundred-task-blank">{answers ? task.answer : "\u00a0"}</span>
+                            <span className="hundred-task-equals">=</span><span>10</span>
+                          </>
+                        )}
+                      </span>
+                    ) : (
+                    <>
                     <span
                       className={`hundred-task-left${task.blank === "left" ? " hundred-task-blank" : ""}`}
                     >
@@ -138,6 +177,8 @@ export function SheetHundred({
                         "\u00a0"
                       )}
                     </span>
+                    </>
+                    )}
                   </div>
                 ))}
               </div>
