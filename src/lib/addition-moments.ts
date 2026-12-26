@@ -354,8 +354,9 @@ export function generateAdditionMoment(
 ): AdditionMomentTask[] {
   if (!Number.isInteger(moment) || moment < 1 || moment > ADDITION_MOMENTS.length)
     throw new RangeError("Okänt additionsmoment.");
-  if (!Number.isInteger(count) || count < 1 || count > 24)
-    throw new RangeError("Antalet uppgifter måste vara mellan 1 och 24.");
+  const maxCount = moment === 3 ? 30 : 24;
+  if (!Number.isInteger(count) || count < 1 || count > maxCount)
+    throw new RangeError(`Antalet uppgifter måste vara mellan 1 och ${maxCount}.`);
   let zeroTasks = 0;
   const maxZeroTasks = Math.floor(count / 10);
   return Array.from({ length: count }, () => {

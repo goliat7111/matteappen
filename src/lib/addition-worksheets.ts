@@ -5,11 +5,22 @@ import {
   type AdditionMomentTask,
 } from "./addition-moments";
 
-export type AdditionWorksheetLayout = "setup" | "three-terms" | "fraction" | "signed";
+export type AdditionWorksheetLayout =
+  | "setup"
+  | "three-terms"
+  | "ten-friends"
+  | "fraction"
+  | "signed";
+
+export function additionWorksheetPageSize(layout: AdditionWorksheetLayout) {
+  if (layout === "ten-friends") return 30;
+  return layout === "three-terms" ? 8 : 12;
+}
 
 export function additionWorksheetLayout(moment: number): AdditionWorksheetLayout {
   if (!Number.isInteger(moment) || moment < 1 || moment > ADDITION_MOMENTS.length)
     throw new RangeError("Okänt additionsmoment.");
+  if (moment === 3) return "ten-friends";
   if ((moment >= 25 && moment <= 27) || moment === 33) return "three-terms";
   if (moment <= 33) return "setup";
   if (moment <= 39) return "fraction";
@@ -28,7 +39,17 @@ export const ADDITION_WORKSHEET_GROUPS: AdditionWorksheetGroup[] = ADDITION_GROU
     const result: AdditionWorksheetGroup[] = [];
     let run: number[] = [];
     const addRun = () => {
-      if (run.length < 3) return;
+      if (run.length < 3) {
+        if (group.level === 1 && run.length) {
+          result.push({
+            level: group.level,
+            label: group.label,
+            layout: additionWorksheetLayout(run[0]!),
+            moments: [...run],
+          });
+        }
+        return;
+      }
       for (let start = 0; start < run.length - 2;) {
         const remaining = run.length - start;
         const size = remaining <= 4 ? remaining : remaining <= 6 ? 3 : 4;
@@ -103,7 +124,7 @@ export function createAdditionWorksheets(
   const total = selections.reduce((sum, item) => sum + item.count, 0);
   if (total > 1200) throw new Error("Välj högst 1 200 uppgifter åt gången.");
 
-  const perPage = layout === "three-terms" ? 8 : 12;
+  const perPage = additionWorksheetPageSize(layout);
   const entries = selections.flatMap(({ moment, count }) => {
     const tasks: AdditionMomentTask[] = [];
     while (tasks.length < count) {

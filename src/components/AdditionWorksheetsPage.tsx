@@ -4,6 +4,7 @@ import { ADDITION_GROUPS, ADDITION_MOMENTS } from "@/lib/addition-moments";
 import {
   ADDITION_WORKSHEET_GROUPS,
   additionWorksheetLayout,
+  additionWorksheetPageSize,
   additionWorksheetSeries,
   createAdditionWorksheets,
   distributeAdditionMoments,
@@ -16,6 +17,7 @@ import { PrintContentChoice } from "./PrintContentChoice";
 import { SheetAddSub } from "./SheetAddSub";
 import { SheetFractionAddition } from "./SheetFractionAddition";
 import { SheetSignedAddition } from "./SheetSignedAddition";
+import { SheetTenFriends } from "./SheetTenFriends";
 import { ZoomControls } from "./ZoomControls";
 
 type Mode = "group" | "series" | "custom";
@@ -34,11 +36,13 @@ function Worksheet({
   ownGrid: boolean;
 }) {
   const subtitle = `Moment ${page.moments.join(", ")}`;
-  if (page.layout === "setup" || page.layout === "three-terms") {
+  if (page.layout === "setup" || page.layout === "three-terms" || page.layout === "ten-friends") {
     const tasks = page.tasks.map((entry) => {
       if (entry.kind !== "setup") throw new Error("Uppgiften saknar additionsuppställning.");
       return entry.task;
     });
+    if (page.layout === "ten-friends")
+      return <SheetTenFriends tasks={tasks} answers={answers} subtitleOverride={subtitle} />;
     return (
       <SheetAddSub
         tasks={tasks}
@@ -111,7 +115,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
   const presetGroups = mode === "series" ? additionWorksheetSeries(groupIndex) : [group];
   const presetMoments = [...new Set(presetGroups.flatMap((item) => item.moments))];
   const layout = selected.length ? additionWorksheetLayout(selected[0]!) : null;
-  const perPage = layout === "three-terms" ? 8 : 12;
+  const perPage = layout ? additionWorksheetPageSize(layout) : 12;
   const defaults = selected.length ? distributeAdditionMoments(selected, perPage) : [];
   const create = useCallback(() => {
     if (mode === "custom" && selected.length === 0) {
@@ -125,7 +129,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
         const selectedLayout = additionWorksheetLayout(selected[0]!);
         const selections = distributeAdditionMoments(
           selected,
-          selectedLayout === "three-terms" ? 8 : 12,
+          additionWorksheetPageSize(selectedLayout),
         ).map(({ moment, count }) => ({
           moment,
           count: counts[moment] === undefined ? count : Number(counts[moment]),
@@ -137,7 +141,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
           : additionWorksheetSeries(groupIndex);
         next = groups.flatMap((item) =>
           createAdditionWorksheets(
-            distributeAdditionMoments(item.moments, item.layout === "three-terms" ? 8 : 12),
+            distributeAdditionMoments(item.moments, additionWorksheetPageSize(item.layout)),
           ),
         );
       }
@@ -269,7 +273,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                   {mode === "series"
                     ? group.layout === "three-terms"
                       ? "Varje blad med åtta uppgifter blandar två närliggande moment."
-                      : "Varje blad blandar tre eller fyra närliggande moment. Grupperna överlappar ett moment."
+                      : "Varje blad följer samma bladlayout. Grupperna kan överlappa ett moment."
                     : "Uppgifterna fördelas jämnt och grupperas efter moment."}
                 </span>
               </label>

@@ -22,6 +22,7 @@ import { SetupStyleToggle } from "./SetupStyleToggle";
 import { SheetAddSub } from "./SheetAddSub";
 import { SheetFractionAddition } from "./SheetFractionAddition";
 import { SheetSignedAddition } from "./SheetSignedAddition";
+import { SheetTenFriends } from "./SheetTenFriends";
 import { ZoomControls } from "./ZoomControls";
 import { AdditionWorksheetsPage } from "./AdditionWorksheetsPage";
 
@@ -66,7 +67,11 @@ export function AdditionMomentsPage({
     (nextMoment: number, nextLevel: number) => {
       try {
         const count =
-          op === "add" && ((nextMoment >= 25 && nextMoment <= 27) || nextMoment === 33) ? 8 : 12;
+          op === "add" && nextMoment === 3
+            ? 30
+            : op === "add" && ((nextMoment >= 25 && nextMoment <= 27) || nextMoment === 33)
+              ? 8
+              : 12;
         const nextTasks =
           op === "add"
             ? generateAdditionMoment(nextMoment, count)
@@ -125,10 +130,13 @@ export function AdditionMomentsPage({
 
   const group = groups.find((item) => item.level === level)!;
   const setupTasks = tasks.flatMap((entry) => (entry.kind === "setup" ? [entry.task] : []));
+  const tenFriendsTasks = op === "add" && moment === 3 ? setupTasks : [];
   const fractionTasks = tasks.flatMap((entry) => (entry.kind === "fraction" ? [entry.task] : []));
   const signedTasks = tasks.flatMap((entry) => (entry.kind === "signed" ? [entry.terms] : []));
   const pageSize = tasks.length === 8 ? 8 : 6;
   const sheet = (answers: boolean) => {
+    if (tenFriendsTasks.length > 0)
+      return <SheetTenFriends tasks={tenFriendsTasks} answers={answers} />;
     if (setupTasks.length > 0) {
       if (clean && !answers) {
         return Array.from({ length: Math.ceil(setupTasks.length / pageSize) }, (_, index) => (
@@ -255,7 +263,7 @@ export function AdditionMomentsPage({
           <p className="text-xs text-muted-foreground">
             Rekommenderad årskurs: {grades[moment - 1]}
           </p>
-          {setupTasks.length > 0 && (
+          {setupTasks.length > 0 && tenFriendsTasks.length === 0 && (
             <>
               <SetupStyleToggle
                 ownSetup={ownSetup}

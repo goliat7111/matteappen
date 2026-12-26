@@ -2262,6 +2262,7 @@ body {
 .hundred-task-blank {
   box-sizing: border-box;
   width: 7mm;
+  color: var(--sheet-answer);
   min-height: 1em;
   border-bottom: 0.25mm solid var(--sheet-line);
   padding-bottom: 0;
