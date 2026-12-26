@@ -164,6 +164,7 @@ function Funktionsmaskinen() {
     [allowNegativeK, customFunctionText],
   );
   const ownOnly = view === "sheet" && type === "own";
+  const infoBesideTaskType = view === "sheet" && !ownOnly && stage !== "4-6";
   const customFunctionError = useCustomFunctions && !ownOnly
     ? parsedCustomFunctions.errors.length > 0
       ? parsedCustomFunctions.errors.join(" ")
@@ -229,12 +230,17 @@ function Funktionsmaskinen() {
                 : STAGE_INFO[stage]} />
             </div>
           </fieldset>
-          {view === "sheet" && <label className="block space-y-1 text-sm font-medium">
-            <span>Uppgiftstyp</span>
-            <select className={selectClass} value={type} onChange={(e) => setType(e.target.value as SheetTaskType)}>
-              {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-          </label>}
+          {view === "sheet" && (
+            <div className="flex items-end gap-1">
+              <label className="block min-w-0 flex-1 space-y-1 text-sm font-medium">
+                <span>Uppgiftstyp</span>
+                <select className={selectClass} value={type} onChange={(e) => setType(e.target.value as SheetTaskType)}>
+                  {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </label>
+              {infoBesideTaskType && exerciseInfo}
+            </div>
+          )}
           {stage === "4-6" && !useCustomFunctions && !ownOnly && (
             <div className="flex items-center gap-1">
               <Button type="button" variant={challenge ? "default" : "outline"} className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal" aria-pressed={challenge} onClick={() => setChallenge((value) => !value)}>
@@ -280,7 +286,7 @@ function Funktionsmaskinen() {
               )}
             </>
           )}
-          {!ownOnly && (stage !== "4-6" || useCustomFunctions) && exerciseInfo}
+          {!ownOnly && !infoBesideTaskType && (stage !== "4-6" || useCustomFunctions) && exerciseInfo}
           {view === "sheet" && <>
           {!ownOnly && <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4" checked={own} onChange={(e) => setOwn(e.target.checked)} />
