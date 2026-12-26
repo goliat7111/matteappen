@@ -164,7 +164,7 @@ function Funktionsmaskinen() {
     [allowNegativeK, customFunctionText],
   );
   const ownOnly = view === "sheet" && type === "own";
-  const infoBesideTaskType = view === "sheet" && !ownOnly && stage !== "4-6";
+  const infoBesideTaskType = view === "sheet" && !ownOnly;
   const customFunctionError = useCustomFunctions && !ownOnly
     ? parsedCustomFunctions.errors.length > 0
       ? parsedCustomFunctions.errors.join(" ")
