@@ -58,6 +58,47 @@ function SignedAnswer({ terms, op }: { terms: readonly SignedTerm[]; op: "add" |
   );
 }
 
+function SignedExerciseContent({
+  terms,
+  op,
+  answers,
+  showFractionWorking,
+}: {
+  terms: readonly SignedTerm[];
+  op: "add" | "sub";
+  answers: boolean;
+  showFractionWorking: boolean;
+}) {
+  return (
+    <>
+      <div className="fraction-add-expression">
+        {terms.map((term, termIndex) => (
+          <Fragment key={termIndex}>
+            {termIndex > 0 && <span>{op === "add" ? "+" : "−"}</span>}
+            <SignedTermValue term={term} parentheses={termIndex > 0} />
+          </Fragment>
+        ))}
+        <span>=</span>
+        {answers ? (
+          <SignedAnswer terms={terms} op={op} />
+        ) : (
+          <span className="fraction-add-answer-line" aria-label="Skriv svar" />
+        )}
+      </div>
+      {answers && showFractionWorking && terms.some((term) => term.kind === "fraction") && (
+        <FractionSumWorking
+          op={op}
+          values={terms.map((term) =>
+            term.kind === "fraction"
+              ? { n: term.numerator, d: term.denominator }
+              : { n: term.value, d: 10 ** term.decimals },
+          )}
+        />
+      )}
+    </>
+  );
+}
+
 export function SheetSignedAddition({
   tasks,
   answers,
@@ -90,30 +131,12 @@ export function SheetSignedAddition({
         {tasks.map((terms, index) => (
           <section key={index} className="fraction-add-task" aria-label={`Uppgift ${index + 1}`}>
             <span className="fraction-add-number">{index + 1})</span>
-            <div className="fraction-add-expression">
-              {terms.map((term, termIndex) => (
-                <Fragment key={termIndex}>
-                  {termIndex > 0 && <span>{op === "add" ? "+" : "−"}</span>}
-                  <SignedTermValue term={term} parentheses={termIndex > 0} />
-                </Fragment>
-              ))}
-              <span>=</span>
-              {answers ? (
-                <SignedAnswer terms={terms} op={op} />
-              ) : (
-                <span className="fraction-add-answer-line" aria-label="Skriv svar" />
-              )}
-            </div>
-            {answers && showFractionWorking && terms.some((term) => term.kind === "fraction") && (
-              <FractionSumWorking
-                op={op}
-                values={terms.map((term) =>
-                  term.kind === "fraction"
-                    ? { n: term.numerator, d: term.denominator }
-                    : { n: term.value, d: 10 ** term.decimals },
-                )}
-              />
-            )}
+            <SignedExerciseContent
+              terms={terms}
+              op={op}
+              answers={answers}
+              showFractionWorking={showFractionWorking}
+            />
           </section>
         ))}
       </div>
