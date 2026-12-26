@@ -131,6 +131,33 @@ describe("Problem", () => {
     expect(markup).not.toMatch(/grid-row:7;border-top:2px solid var\(--sheet-ink\)/);
   });
 
+  it("behåller 12 uppgiftpositioner i standardgrid och 6 i Clean", () => {
+    const standardTasks = Array.from({ length: 12 }, (_, index) => ({
+      digits: [index + 1, 2],
+      m: [3],
+    }));
+    const standard = renderToStaticMarkup(
+      <SheetSetup
+        tasks={standardTasks}
+        answers={false}
+        topDigits={[1, 2]}
+        bottomDigits={[1, 1]}
+      />,
+    );
+    const clean = renderToStaticMarkup(
+      <SheetSetup
+        tasks={standardTasks.slice(0, 6)}
+        answers={false}
+        topDigits={[1, 2]}
+        bottomDigits={[1, 1]}
+        clean
+      />,
+    );
+    expect(standard.match(/class="own-setup-task"/g)).toHaveLength(12);
+    expect(clean).toContain("clean-worksheet");
+    expect(clean.match(/class="own-setup-task"/g)).toHaveLength(6);
+  });
+
   it("uses the same full setup grid in the own-setup answer key with either student grid option", () => {
     const tasks = [{ digits: [4, 8, 3], m: [2] }];
     const withStudentGrid = renderToStaticMarkup(<SheetOwnSetup tasks={tasks} answers ownGrid />);

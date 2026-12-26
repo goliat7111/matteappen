@@ -17,4 +17,16 @@ describe("SheetHeader", () => {
     expect(markup).toContain("av 12");
     expect(markup).not.toContain("40mm");
   });
+
+  it("behåller samma namn-, datum- och poängstruktur på elevblad och facit", () => {
+    for (const title of ["Testblad", "Testblad – Facit"]) {
+      const markup = renderToStaticMarkup(
+        <SheetHeader title={title} subtitle="NIVÅ 1" score="av 12" />,
+      );
+      expect(markup).toContain("Namn:");
+      expect(markup).toContain("Datum:");
+      expect(markup).toContain("Poäng:");
+      expect(markup).toContain("av 12");
+    }
+  });
 });

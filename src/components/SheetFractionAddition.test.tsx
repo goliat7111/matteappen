@@ -229,4 +229,28 @@ describe("bråkadditionsblad", () => {
     );
     expect(key).toContain("<span>−1</span>");
   });
+
+  it("behåller 12 positioner i bråkgrid för elevblad och facit", () => {
+    const tasks = Array.from({ length: 12 }, (_, index) =>
+      parseFractionAddition({
+        terms: [
+          { kind: "fraction", whole: "0", n: String(index + 1), d: "12" },
+          { kind: "fraction", whole: "0", n: "1", d: "12" },
+        ],
+        graphic: "none",
+        level: null,
+        kind: "addition",
+      })!,
+    );
+    const sheet = renderToStaticMarkup(
+      <SheetFractionAddition tasks={tasks} answers={false} colors={false} showPictures={false} />,
+    );
+    const key = renderToStaticMarkup(
+      <SheetFractionAddition tasks={tasks} answers colors={false} showPictures={false} />,
+    );
+    expect(sheet.match(/fraction-add-task/g)).toHaveLength(12);
+    expect(key.match(/fraction-add-task/g)).toHaveLength(12);
+    expect(sheet).toContain("fraction-add-grid");
+    expect(sheet).toContain('aria-label="Uppgift 12"');
+  });
 });

@@ -87,4 +87,23 @@ describe("SheetSignedAddition", () => {
     expect(markup).toContain(">409</span>");
     expect(markup).toContain("<span>(</span><span>−</span>");
   });
+
+  it("behåller 3x4-positioner och svarslinje för tolv negativa differenser", () => {
+    const tasks = Array.from({ length: 12 }, (_, index) => [
+      { kind: "decimal" as const, value: index + 1, decimals: 0 },
+      { kind: "decimal" as const, value: -(index + 2), decimals: 0 },
+    ] as const);
+    const sheet = renderToStaticMarkup(
+      <SheetSignedAddition op="sub" answers={false} tasks={tasks} />,
+    );
+    const key = renderToStaticMarkup(
+      <SheetSignedAddition op="sub" answers tasks={tasks} />,
+    );
+
+    expect(sheet).toContain("fraction-add-grid");
+    expect(sheet.match(/class="fraction-add-task"/g)).toHaveLength(12);
+    expect(sheet.match(/fraction-add-answer-line/g)).toHaveLength(12);
+    expect(sheet.match(/aria-label="Uppgift \d+"/g)).toHaveLength(12);
+    expect(key.match(/class="fraction-add-task"/g)).toHaveLength(12);
+  });
 });

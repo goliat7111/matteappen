@@ -111,6 +111,25 @@ describe("AddSubSetup", () => {
     }
   });
 
+  it("behåller 12 uppgiftpositioner på elevblad och facit", () => {
+    const tasks = Array.from({ length: 12 }, (_, index) => ({
+      op: "add" as const,
+      terms: [index + 1, 10],
+      decs: [0, 0],
+    }));
+    const sheet = renderToStaticMarkup(
+      <SheetAddSub tasks={tasks} answers={false} ownSetup={false} />,
+    );
+    const key = renderToStaticMarkup(
+      <SheetAddSub tasks={tasks} answers ownSetup={false} />,
+    );
+
+    expect(sheet).toContain("own-setup-grid addsub-grid");
+    expect(sheet.match(/class="own-setup-task"/g)).toHaveLength(12);
+    expect(sheet.match(/aria-label="Uppgift \d+"/g)).toHaveLength(12);
+    expect(key.match(/class="own-setup-task"/g)).toHaveLength(12);
+  });
+
   it("renders a six-task clean page with the original worksheet header only when requested", () => {
     const tasks = Array.from({ length: 6 }, (_, index) => ({
       op: "add" as const,
