@@ -119,7 +119,7 @@ export function AddSubPage({
     images: string[];
   } | null>(null);
   const setupCount = SETUP_COUNT;
-  const cleanPageCount = clean ? setupCount : 6;
+  const cleanPageCount = 6;
   const [fileName, setFileName] = useState("");
   const previewUrl = useRef<string | null>(null);
 

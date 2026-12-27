@@ -313,27 +313,60 @@ test("SheetAddSub: egen uppställning med och utan rutnät samt facit", async ({
   await expect(sheet).toHaveScreenshot("addition-egen-uppstallning-utan-rutnat.png");
 });
 
-test("SheetAddSub: additionsblad i nuvarande Clean-läge med facit", async ({ page }) => {
+test("SheetAddSub: två Clean-elevblad med motsvarande facit", async ({ page }) => {
   await page.goto("/addition");
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
   const sheets = page.locator(".print-area > .a4-page.addsub-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
   await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  const originalOperands = await addSubOperands(sheets.first(), 2);
   await page.getByRole("button", { name: "Clean", exact: true }).click();
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
-  await expect(sheets).toHaveCount(2);
-  const sheet = sheets.first();
+  await expect(sheets).toHaveCount(3);
+  const first = sheets.nth(0);
+  const second = sheets.nth(1);
   const key = sheets.last();
-  await expect(sheet).toHaveClass(/clean-worksheet/);
-  await expect(sheet.locator(".own-setup-task")).toHaveCount(12);
-  await expect(sheet.locator(".addsub-box")).toHaveCount(0);
+  const expectedNumbers = Array.from({ length: 12 }, (_, index) => `${index + 1})`);
+  for (const sheet of [first, second]) {
+    await expect(sheet).toHaveClass(/clean-worksheet/);
+    await expect(sheet.locator(".own-setup-task")).toHaveCount(6);
+    await expect(sheet.locator(".addsub-box")).toHaveCount(0);
+    expect(
+      await sheet.evaluate((pageElement) => {
+        const pageRect = pageElement.getBoundingClientRect();
+        return Array.from(pageElement.querySelectorAll(".own-setup-task")).every((task) => {
+          const rect = task.getBoundingClientRect();
+          return (
+            rect.left >= pageRect.left &&
+            rect.right <= pageRect.right &&
+            rect.top >= pageRect.top &&
+            rect.bottom <= pageRect.bottom
+          );
+        });
+      }),
+    ).toBe(true);
+  }
+  await expect(key.locator(".own-setup-task")).toHaveCount(12);
   await expect(key.locator(".addsub-setup")).toHaveCount(12);
-  expect(await displayedAddSubOperands(sheet)).toEqual(await addSubOperands(key, 2));
+  expect(await first.locator(".own-setup-number").allTextContents()).toEqual(
+    expectedNumbers.slice(0, 6),
+  );
+  expect(await second.locator(".own-setup-number").allTextContents()).toEqual(
+    expectedNumbers.slice(6),
+  );
+  expect(await key.locator(".own-setup-number").allTextContents()).toEqual(expectedNumbers);
+  expect([
+    ...(await displayedAddSubOperands(first)),
+    ...(await displayedAddSubOperands(second)),
+  ]).toEqual(originalOperands);
+  expect(await addSubOperands(key, 2)).toEqual(originalOperands);
   await prepareScreenshot(page);
-  await checkSheet(sheet, ".addsub-grid", 2, 6);
+  await checkSheet(first, ".addsub-grid", 2, 3);
+  await checkSheet(second, ".addsub-grid", 2, 3);
   await checkSheet(key, ".addsub-grid", 3, 4);
-  await expect(sheet).toHaveScreenshot("addition-clean-nuvarande-layout.png");
+  await expect(first).toHaveScreenshot("addition-clean-nuvarande-layout.png");
+  await expect(second).toHaveScreenshot("addition-clean-sida-2.png");
 });
 
 for (const { moment, terms, ownSetup, name } of [
