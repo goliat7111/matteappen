@@ -108,6 +108,58 @@ export function AddSubSetup({
   );
 }
 
+function AddSubExercise({
+  t,
+  number,
+  answers,
+  ownSetup,
+  ownGrid,
+  clean,
+  progressionThreeTerms,
+  boxHeight,
+  cellMm,
+  setupGrid,
+}: {
+  t: AddSubTask;
+  number: number;
+  answers: boolean;
+  ownSetup: boolean;
+  ownGrid: boolean;
+  clean: boolean;
+  progressionThreeTerms: boolean;
+  boxHeight: string | undefined;
+  cellMm: number | undefined;
+  setupGrid: { cols: number; rows: number };
+}) {
+  return (
+    <section className="own-setup-task" aria-label={`Uppgift ${number}`}>
+      <div
+        className={`own-setup-expression addsub-expression${progressionThreeTerms && (ownSetup || (clean && !answers)) ? " addsub-expression--long" : ""}`}
+      >
+        <span className="own-setup-number">{number})</span>
+        {ownSetup || (clean && !answers)
+          ? t.terms.map((v, j) => formatDecimal(v, t.decs[j]!)).join(` ${SIGN[t.op]} `)
+          : ""}
+      </div>
+      {!(clean && !answers) && (
+        <div
+          className={`own-setup-box addsub-box${ownSetup && !answers ? (ownGrid ? " addsub-box--own addsub-box--grid" : " addsub-box--own") : ""}`}
+          style={boxHeight ? { height: boxHeight } : undefined}
+        >
+          {(answers || !ownSetup) && (
+            <AddSubSetup
+              t={t}
+              answers={answers}
+              {...(cellMm !== undefined ? { cellMm } : {})}
+              {...(!ownSetup ? { fill: setupGrid } : {})}
+            />
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function SheetAddSub({
   tasks,
   answers,
@@ -170,31 +222,19 @@ export function SheetAddSub({
       </p>
       <div className="own-setup-grid addsub-grid">
         {tasks.map((t, i) => (
-          <section key={i} className="own-setup-task" aria-label={`Uppgift ${startIndex + i + 1}`}>
-            <div
-              className={`own-setup-expression addsub-expression${progressionThreeTerms && (ownSetup || (clean && !answers)) ? " addsub-expression--long" : ""}`}
-            >
-              <span className="own-setup-number">{startIndex + i + 1})</span>
-              {ownSetup || (clean && !answers)
-                ? t.terms.map((v, j) => formatDecimal(v, t.decs[j]!)).join(` ${SIGN[t.op]} `)
-                : ""}
-            </div>
-            {!(clean && !answers) && (
-              <div
-                className={`own-setup-box addsub-box${ownSetup && !answers ? (ownGrid ? " addsub-box--own addsub-box--grid" : " addsub-box--own") : ""}`}
-                style={boxHeight ? { height: boxHeight } : undefined}
-              >
-                {(answers || !ownSetup) && (
-                  <AddSubSetup
-                    t={t}
-                    answers={answers}
-                    {...(cellMm !== undefined ? { cellMm } : {})}
-                    {...(!ownSetup ? { fill: setupGrid } : {})}
-                  />
-                )}
-              </div>
-            )}
-          </section>
+          <AddSubExercise
+            key={i}
+            t={t}
+            number={startIndex + i + 1}
+            answers={answers}
+            ownSetup={ownSetup}
+            ownGrid={ownGrid}
+            clean={clean}
+            progressionThreeTerms={progressionThreeTerms}
+            boxHeight={boxHeight}
+            cellMm={cellMm}
+            setupGrid={setupGrid}
+          />
         ))}
       </div>
     </div>
