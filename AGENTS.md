@@ -70,3 +70,16 @@ Alla tidigare tekniska beslut i denna fil fortsätter att gälla.
 Nya generella regler får inte användas för att automatiskt ersätta fungerande projektspecifika lösningar.
 
 Om regler eller instruktioner verkar stå i konflikt ska konflikten redovisas innan någon kod ändras.
+
+# Formatering och kodändringar
+
+- Följ alltid projektets befintliga Prettier-konfiguration.
+- Kontrollera ändrade filer med `npx prettier --check <fil>`.
+- Formatera endast uttryckligen godkända filer med `npx prettier --write <fil>`.
+- Kör aldrig `npm run format` som en del av vanlig kodstädning, eftersom det formaterar hela projektet.
+- Aktivera inte automatisk massformatering.
+- Granska alltid Git-diff efter formatering.
+- Ändra inte logik, matematik, layout eller tester enbart för att åtgärda formateringsfel.
+- Kör relevanta tester, TypeScript och ESLint före commit.
+- Om en fil innehåller äldre formateringsfel ska omfattningen bedömas innan hela filen formateras.
+- Om formateringen påverkar fler filer än avsett ska arbetet avbrytas och rapporteras.
