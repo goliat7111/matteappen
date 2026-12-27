@@ -40,15 +40,28 @@ export function FirstTo21Live() {
     <section
       data-first-to-21
       data-full={full}
-      className={full ? "fixed inset-0 z-50 space-y-8 overflow-auto bg-card p-6 sm:p-10" : "w-full space-y-6 rounded-lg border bg-card p-4 sm:p-8"}
+      className={
+        full
+          ? "fixed inset-0 z-50 space-y-8 overflow-auto bg-card p-6 sm:p-10"
+          : "w-full space-y-6 rounded-lg border bg-card p-4 sm:p-8"
+      }
     >
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="secondary" onClick={reset}><RotateCcw />Börja om</Button>
-        <Button variant="outline" disabled={game.history.length === 0} onClick={() => setGame((current) => undoTwentyOne(current))}>
-          <Undo2 />Ångra sista draget
+        <Button variant="secondary" onClick={reset}>
+          <RotateCcw />
+          Börja om
+        </Button>
+        <Button
+          variant="outline"
+          disabled={game.history.length === 0}
+          onClick={() => setGame((current) => undoTwentyOne(current))}
+        >
+          <Undo2 />
+          Ångra sista draget
         </Button>
         <Button className="ml-auto" onClick={toggleFull}>
-          {full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}
+          {full ? <Minimize /> : <Maximize />}
+          {full ? "Stäng helskärm" : "Helskärm för smartboard"}
         </Button>
       </div>
 
@@ -56,18 +69,29 @@ export function FirstTo21Live() {
         <p className={`font-semibold ${full ? "text-3xl" : "text-xl"}`}>
           {game.winner ? `Spelare ${game.winner} vann!` : `Spelare ${game.currentPlayer}:s tur`}
         </p>
-        <div className={`mx-auto mt-3 flex items-center justify-center rounded-2xl border-4 border-primary bg-primary/10 font-bold text-primary ${full ? "h-48 w-48 text-8xl" : "h-32 w-32 text-6xl"}`}>
+        <div
+          className={`mx-auto mt-3 flex items-center justify-center rounded-2xl border-4 border-primary bg-primary/10 font-bold text-primary ${full ? "h-48 w-48 text-8xl" : "h-32 w-32 text-6xl"}`}
+        >
           {game.total}
         </div>
-        <p className={`mt-3 text-muted-foreground ${full ? "text-2xl" : "text-base"}`}>Målet är {TWENTY_ONE_TARGET}</p>
+        <p className={`mt-3 text-muted-foreground ${full ? "text-2xl" : "text-base"}`}>
+          Målet är {TWENTY_ONE_TARGET}
+        </p>
       </div>
 
       {game.winner ? (
-        <div className={`mx-auto flex max-w-xl items-center justify-center gap-3 rounded-xl bg-primary p-5 text-center font-bold text-primary-foreground ${full ? "text-4xl" : "text-2xl"}`}>
-          <Trophy className="shrink-0" aria-hidden="true" />Spelare {game.winner} nådde exakt 21!
+        <div
+          className={`mx-auto flex max-w-xl items-center justify-center gap-3 rounded-xl bg-primary p-5 text-center font-bold text-primary-foreground ${full ? "text-4xl" : "text-2xl"}`}
+        >
+          <Trophy className="shrink-0" aria-hidden="true" />
+          Spelare {game.winner} nådde exakt 21!
         </div>
       ) : (
-        <div className="mx-auto grid max-w-2xl grid-cols-3 gap-4" role="group" aria-label={`Spelare ${game.currentPlayer}:s drag`}>
+        <div
+          className="mx-auto grid max-w-2xl grid-cols-3 gap-4"
+          role="group"
+          aria-label={`Spelare ${game.currentPlayer}:s drag`}
+        >
           {([1, 2, 3] as const).map((step) => (
             <Button
               key={step}
@@ -83,7 +107,9 @@ export function FirstTo21Live() {
       )}
 
       <div>
-        <h3 className={`mb-3 text-center font-semibold ${full ? "text-2xl" : "text-lg"}`}>Tallinje till 21</h3>
+        <h3 className={`mb-3 text-center font-semibold ${full ? "text-2xl" : "text-lg"}`}>
+          Tallinje till 21
+        </h3>
         <div className="grid grid-cols-11 gap-1.5" aria-label="Talen 0 till 21">
           {Array.from({ length: TWENTY_ONE_TARGET + 1 }, (_, number) => (
             <div
@@ -105,7 +131,10 @@ export function FirstTo21Live() {
         ) : (
           <ol className="flex flex-wrap gap-2">
             {game.history.map((move, index) => (
-              <li key={index} className={`rounded-md border bg-background px-3 py-2 font-semibold ${full ? "text-xl" : "text-sm"}`}>
+              <li
+                key={index}
+                className={`rounded-md border bg-background px-3 py-2 font-semibold ${full ? "text-xl" : "text-sm"}`}
+              >
                 Spelare {move.player}: {move.from} + {move.step} = {move.to}
               </li>
             ))}
