@@ -137,12 +137,7 @@ describe("Problem", () => {
       m: [3],
     }));
     const standard = renderToStaticMarkup(
-      <SheetSetup
-        tasks={standardTasks}
-        answers={false}
-        topDigits={[1, 2]}
-        bottomDigits={[1, 1]}
-      />,
+      <SheetSetup tasks={standardTasks} answers={false} topDigits={[1, 2]} bottomDigits={[1, 1]} />,
     );
     const clean = renderToStaticMarkup(
       <SheetSetup
