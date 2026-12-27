@@ -95,7 +95,11 @@ describe("AddSubSetup", () => {
 
   it("uses the two-column layout for progression exercises with three or more terms", () => {
     for (const progressionLevel of [3, 4, 5]) {
-      for (const terms of [[12, 34], [12, 34, 56], [12, 34, 56, 78]]) {
+      for (const terms of [
+        [12, 34],
+        [12, 34, 56],
+        [12, 34, 56, 78],
+      ]) {
         const markup = renderToStaticMarkup(
           <SheetAddSub
             tasks={[{ op: "add", terms, decs: terms.map(() => 0), progressionLevel }]}
@@ -120,9 +124,7 @@ describe("AddSubSetup", () => {
     const sheet = renderToStaticMarkup(
       <SheetAddSub tasks={tasks} answers={false} ownSetup={false} />,
     );
-    const key = renderToStaticMarkup(
-      <SheetAddSub tasks={tasks} answers ownSetup={false} />,
-    );
+    const key = renderToStaticMarkup(<SheetAddSub tasks={tasks} answers ownSetup={false} />);
 
     expect(sheet).toContain("own-setup-grid addsub-grid");
     expect(sheet.match(/class="own-setup-task"/g)).toHaveLength(12);

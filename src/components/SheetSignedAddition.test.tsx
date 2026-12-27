@@ -89,16 +89,18 @@ describe("SheetSignedAddition", () => {
   });
 
   it("behåller 3x4-positioner och svarslinje för tolv negativa differenser", () => {
-    const tasks = Array.from({ length: 12 }, (_, index) => [
-      { kind: "decimal" as const, value: index + 1, decimals: 0 },
-      { kind: "decimal" as const, value: -(index + 2), decimals: 0 },
-    ] as const);
+    const tasks = Array.from(
+      { length: 12 },
+      (_, index) =>
+        [
+          { kind: "decimal" as const, value: index + 1, decimals: 0 },
+          { kind: "decimal" as const, value: -(index + 2), decimals: 0 },
+        ] as const,
+    );
     const sheet = renderToStaticMarkup(
       <SheetSignedAddition op="sub" answers={false} tasks={tasks} />,
     );
-    const key = renderToStaticMarkup(
-      <SheetSignedAddition op="sub" answers tasks={tasks} />,
-    );
+    const key = renderToStaticMarkup(<SheetSignedAddition op="sub" answers tasks={tasks} />);
 
     expect(sheet).toContain("fraction-add-grid");
     expect(sheet.match(/class="fraction-add-task"/g)).toHaveLength(12);

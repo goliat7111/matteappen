@@ -34,9 +34,9 @@ describe("additionens 44 moment", () => {
     }
     for (const moment of [1, 2, 5]) {
       const tasks = generateAdditionMoment(moment, 12, () => 0);
-      expect(tasks.filter(
-        (entry) => entry.kind === "setup" && entry.task.terms.includes(0),
-      )).toHaveLength(1);
+      expect(
+        tasks.filter((entry) => entry.kind === "setup" && entry.task.terms.includes(0)),
+      ).toHaveLength(1);
     }
   });
 

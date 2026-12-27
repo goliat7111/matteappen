@@ -4,11 +4,24 @@ import { ruleFormula, type Rule } from "./funktionsmaskinen";
 
 describe("Kontroll av funktionsgissning", () => {
   it("godkänner maskinens formel för alla regeltyper", () => {
-    const kinds: Rule["kind"][] = ["add", "sub", "reverseSub", "mul", "div", "mulAdd", "mulSub", "paren", "divAdd", "square"];
-    for (const kind of kinds) for (const a of [2, 3, -2]) for (const b of [0, 3, -4]) {
-      const rule = { kind, a, b };
-      expect(checkFunctionGuess(ruleFormula(rule), rule)).toBe("correct");
-    }
+    const kinds: Rule["kind"][] = [
+      "add",
+      "sub",
+      "reverseSub",
+      "mul",
+      "div",
+      "mulAdd",
+      "mulSub",
+      "paren",
+      "divAdd",
+      "square",
+    ];
+    for (const kind of kinds)
+      for (const a of [2, 3, -2])
+        for (const b of [0, 3, -4]) {
+          const rule = { kind, a, b };
+          expect(checkFunctionGuess(ruleFormula(rule), rule)).toBe("correct");
+        }
   });
   it("godkänner likvärdiga uttryck med parenteser och valfri vänsterled", () => {
     const rule = { kind: "mulAdd", a: 2, b: 4 } as const;
@@ -26,7 +39,18 @@ describe("Kontroll av funktionsgissning", () => {
     expect(checkFunctionGuess("-x²", { kind: "square", a: 1, b: 0 })).toBe("incorrect");
   });
   it("ger begriplig felstatus för tomma, ofullständiga och otillåtna uttryck", () => {
-    for (const text of ["", "2x+", "(x+2", "x/0", "x/x", "x³", "x^3", "y=x=2", "alert(1)", "x".repeat(201)]) {
+    for (const text of [
+      "",
+      "2x+",
+      "(x+2",
+      "x/0",
+      "x/x",
+      "x³",
+      "x^3",
+      "y=x=2",
+      "alert(1)",
+      "x".repeat(201),
+    ]) {
       expect(checkFunctionGuess(text, { kind: "mul", a: 2, b: 0 })).toBe("invalid");
     }
   });

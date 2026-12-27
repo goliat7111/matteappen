@@ -12,11 +12,7 @@ describe("additionsblad med flera moment", () => {
   it("skapar grupper av närliggande moment inom samma nivå och layout", () => {
     expect(
       ADDITION_WORKSHEET_GROUPS.filter((group) => group.level === 1).map((g) => g.moments),
-    ).toEqual([
-      [1, 2],
-      [3],
-      [4, 5, 6],
-    ]);
+    ).toEqual([[1, 2], [3], [4, 5, 6]]);
     for (const group of ADDITION_WORKSHEET_GROUPS) {
       expect(group.moments.length).toBeGreaterThanOrEqual(group.level === 1 ? 1 : 3);
       expect(group.moments.length).toBeLessThanOrEqual(4);
