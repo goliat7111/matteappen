@@ -257,7 +257,6 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                 [
                   ["custom", "Välj moment"],
                   ["group", "Momentgrupp"],
-                  ["series", "Progression - samma layout"],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -265,11 +264,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                   type="button"
                   className={buttonClass(mode === value)}
                   aria-pressed={mode === value}
-                  onClick={() => {
-                    if (value === "series" && additionWorksheetSeries(groupIndex).length < 2)
-                      setGroupIndex(0);
-                    setMode(value);
-                  }}
+                  onClick={() => setMode(value)}
                 >
                   {label}
                 </button>
