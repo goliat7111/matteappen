@@ -409,3 +409,136 @@ for (const { moment, terms, ownSetup, name } of [
     await expect(key).toHaveScreenshot(`addition-progression-${name}-facit.png`);
   });
 }
+
+async function expectTasksInsideSheet(sheet: Locator, taskSelector: string) {
+  const inside = await sheet.evaluate((pageElement, selector) => {
+    const pageRect = pageElement.getBoundingClientRect();
+    return Array.from(pageElement.querySelectorAll(selector)).every((task) => {
+      const rect = task.getBoundingClientRect();
+      return (
+        rect.left >= pageRect.left &&
+        rect.right <= pageRect.right &&
+        rect.top >= pageRect.top &&
+        rect.bottom <= pageRect.bottom
+      );
+    });
+  }, taskSelector);
+  expect(inside).toBe(true);
+}
+
+
+test("Layoutskydd: division med uppställning och facit", async ({ page }) => {
+  await page.goto("/division");
+  await page.waitForLoadState("networkidle");
+  const sheets = page.locator(".print-area > .a4-page.division-twelve-page");
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
+  await page.getByRole("button", { name: "Växla till uppställning" }).click();
+  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  await expect(sheets).toHaveCount(2);
+  const sheet = sheets.first();
+  const key = sheets.last();
+  await expect(sheet.locator(".short-division")).toHaveCount(12);
+  await expect(key.locator(".short-division")).toHaveCount(12);
+  expect(await sheet.locator(".own-setup-expression").allTextContents()).toEqual(
+    await key.locator(".own-setup-expression").allTextContents(),
+  );
+  await prepareScreenshot(page);
+  for (const current of [sheet, key]) {
+    await checkSheet(current, ".exercise-twelve-grid", 3, 4);
+    await expectTasksInsideSheet(current, ".own-setup-task");
+  }
+  await expect(sheet).toHaveScreenshot("division-standard-elevblad-3x4.png");
+  await expect(key).toHaveScreenshot("division-standard-facit-3x4.png");
+});
+
+test("Layoutskydd: division Clean med två elevblad och facit", async ({ page }) => {
+  await page.goto("/division");
+  await page.waitForLoadState("networkidle");
+  const sheets = page.locator(".print-area > .a4-page.division-twelve-page");
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
+  await page.getByRole("button", { name: "Växla till uppställning" }).click();
+  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  await page.getByRole("button", { name: "Clean", exact: true }).click();
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  await expect(sheets).toHaveCount(3);
+  const first = sheets.nth(0);
+  const second = sheets.nth(1);
+  const key = sheets.nth(2);
+  const expectedNumbers = Array.from({ length: 12 }, (_, index) => `${index + 1})`);
+  for (const sheet of [first, second]) {
+    await expect(sheet).toHaveClass(/clean-worksheet/);
+    await expect(sheet.locator(".own-setup-task")).toHaveCount(6);
+    await expect(sheet.locator(".exercise-twelve-box")).toHaveCount(0);
+  }
+  await expect(key.locator(".own-setup-task")).toHaveCount(12);
+  await expect(key.locator(".short-division")).toHaveCount(12);
+  expect(await first.locator(".own-setup-number").allTextContents()).toEqual(
+    expectedNumbers.slice(0, 6),
+  );
+  expect(await second.locator(".own-setup-number").allTextContents()).toEqual(
+    expectedNumbers.slice(6),
+  );
+  expect(await key.locator(".own-setup-number").allTextContents()).toEqual(expectedNumbers);
+  expect([
+    ...(await first.locator(".own-setup-expression").allTextContents()),
+    ...(await second.locator(".own-setup-expression").allTextContents()),
+  ]).toEqual(await key.locator(".own-setup-expression").allTextContents());
+  await prepareScreenshot(page);
+  for (const sheet of [first, second]) {
+    await checkSheet(sheet, ".exercise-twelve-grid", 2, 3);
+    await expectTasksInsideSheet(sheet, ".own-setup-task");
+  }
+  await checkSheet(key, ".exercise-twelve-grid", 3, 4);
+  await expectTasksInsideSheet(key, ".own-setup-task");
+  await expect(first).toHaveScreenshot("division-clean-sida-1.png");
+  await expect(second).toHaveScreenshot("division-clean-sida-2.png");
+  await expect(key).toHaveScreenshot("division-clean-facit.png");
+});
+
+for (const { route, name } of [
+  { route: "/multiplikation", name: "multiplikation" },
+  { route: "/division", name: "division" },
+]) {
+  test(`Layoutskydd: ${name} med 45 kompakta uppgifter`, async ({ page }) => {
+    await page.goto(route);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Nivåbaserat" }).click();
+    await page.getByRole("button", { name: "Utan bildstöd" }).click();
+    const sheets = page.locator(".print-area > .a4-page.fraction-add-page");
+    await expect(sheets.first().locator(".fraction-add-task")).toHaveCount(45);
+    await generateWithSeed(
+      page.getByRole("button", { name: "Ny slumpad variant" }),
+      sheets.first(),
+    );
+    await page.getByRole("button", { name: "Elevblad + facit" }).click();
+    await expect(sheets).toHaveCount(2);
+    const sheet = sheets.first();
+    const key = sheets.last();
+    const expressions = async (current: Locator) =>
+      (await current.locator(".fraction-add-expression").allTextContents()).map((text) =>
+        text.split("=")[0]!.replace(/\s/g, ""),
+      );
+    await expect(sheet.locator(".fraction-add-answer-line")).toHaveCount(45);
+    await expect(key.locator(".fraction-add-answer-line")).toHaveCount(0);
+    expect(await expressions(sheet)).toEqual(await expressions(key));
+    await prepareScreenshot(page);
+    for (const current of [sheet, key]) {
+      const tasks = current.locator(".fraction-add-task");
+      await expect(tasks).toHaveCount(45);
+      await checkSheet(current, ".fraction-add-grid", 3, 17);
+      await expectTasksInsideSheet(current, ".fraction-add-task");
+      expect(
+        await tasks.evaluateAll((elements) =>
+          [0, 14, 15, 29, 30, 44].map((index) => {
+            const element = elements[index];
+            if (!element) throw new Error(`Uppgift ${index + 1} saknas`);
+            return getComputedStyle(element).gridRowStart;
+          }),
+        ),
+      ).toEqual(["1", "5", "7", "11", "13", "17"]);
+    }
+    await expect(sheet).toHaveScreenshot(`${name}-kompakt-45-elevblad.png`);
+    await expect(key).toHaveScreenshot(`${name}-kompakt-45-facit.png`);
+  });
+}
