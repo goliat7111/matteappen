@@ -45,7 +45,7 @@ function MultiplikationPage() {
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
   const [clean, setClean] = useState(false);
-  const [support, setSupport] = useState(true);
+  const [support, setSupport] = useState(false);
   const [f1, setF1] = useState<[number, number]>([2, 9]);
   const [f2, setF2] = useState<[number, number]>([3, 9]);
   const [sd, setSd] = useState<[number, number]>([3, 3]);

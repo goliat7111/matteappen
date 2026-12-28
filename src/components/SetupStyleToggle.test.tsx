@@ -123,4 +123,21 @@ describe("SetupStyleToggle", () => {
     expect(regular).not.toContain("aria-pressed");
     expect(fraction).not.toContain("aria-pressed");
   });
+
+  it("leaves the calculation support box empty by default", () => {
+    const markup = renderToStaticMarkup(
+      <SetupStyleToggle showSetupStyle={false} onSupportChange={() => {}} />,
+    );
+
+    expect(markup).toContain("Räknestöd");
+    expect(markup).not.toContain("checked");
+  });
+
+  it("shows the calculation support box as checked when support is on", () => {
+    const markup = renderToStaticMarkup(
+      <SetupStyleToggle showSetupStyle={false} support onSupportChange={() => {}} />,
+    );
+
+    expect(markup).toContain('checked=""');
+  });
 });

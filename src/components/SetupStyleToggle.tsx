@@ -87,7 +87,7 @@ export function SetupStyleToggle({
           >
             <input
               type="checkbox"
-              checked={support ?? true}
+              checked={support ?? false}
               disabled={supportDisabled}
               onChange={(event) => onSupportChange(event.target.checked)}
               className="h-4 w-4 shrink-0 accent-primary"
