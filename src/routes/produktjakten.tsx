@@ -189,7 +189,7 @@ function Produktjakten() {
           </fieldset>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           {!blank && (
-            <button className={actionClass} onClick={newSeed}>
+            <button className={`${actionClass} randomize-button`} onClick={newSeed}>
               {boardCount === 1 ? "Ny slumpad spelplan" : "Nya slumpade spelplaner"}
             </button>
           )}

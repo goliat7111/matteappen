@@ -173,7 +173,15 @@ export function FunctionMachineLive({
             {challenge ? "Vanlig subtraktion" : "Utmaning: baklänges-subtraktion"}
           </Button>
         )}
-        <Button variant="secondary" disabled={!rule} onClick={newMachine}><Shuffle />Ny maskin</Button>
+        <Button
+          className="randomize-button"
+          variant="secondary"
+          disabled={!rule}
+          onClick={newMachine}
+        >
+          <Shuffle />
+          Ny maskin
+        </Button>
         <Button className="mode-toggle-button" variant="outline" disabled={!rule} onClick={() => setRevealed((v) => !v)}>{revealed ? <EyeOff /> : <Eye />}{revealed ? "Dölj regeln" : "Visa regeln"}</Button>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="size-4" checked={guessFirst} onChange={(e) => setGuessFirst(e.target.checked)} />

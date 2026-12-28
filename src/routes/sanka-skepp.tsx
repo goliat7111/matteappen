@@ -95,7 +95,7 @@ function MathGamesPage() {
           <div className="space-y-2">
             <button
               onClick={randomize}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
               <Dice5 className="h-4 w-4" />
               Slumpa ut skepp

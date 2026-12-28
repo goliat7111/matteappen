@@ -267,6 +267,7 @@ export function ProbabilityBottle() {
         <Button
           type="button"
           variant="outline"
+          className="randomize-button"
           disabled={pendingDraws !== null}
           onClick={startHiddenExperiment}
         >

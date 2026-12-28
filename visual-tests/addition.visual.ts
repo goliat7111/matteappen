@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+test("informationsymbolen visar förklaringen till slumpade decimaler", async ({ page }) => {
+  await page.goto("/addition");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+
+  await page.getByRole("button", { name: "Information om slumpade decimaler" }).click();
+  await expect(
+    page.getByText(
+      "Högst en term blir ett heltal; övriga får 1–3 decimaler utifrån sitt sifferantal.",
+    ),
+  ).toBeVisible();
+});
+
 test("additionsblad med 3 kolumner och 4 rader", async ({ page }) => {
   await page.goto("/addition");
   await page.waitForLoadState("networkidle");
@@ -10,19 +23,22 @@ test("additionsblad med 3 kolumner och 4 rader", async ({ page }) => {
   await expect(tasks).toHaveCount(12);
   const initialContent = await sheet.textContent();
 
-  await page.getByRole("button", { name: "Ny slumpad variant" }).evaluate((button) => {
-    const originalRandom = Math.random;
-    let seed = 123456789;
-    Math.random = () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 0x100000000;
-    };
-    try {
-      (button as HTMLButtonElement).click();
-    } finally {
-      Math.random = originalRandom;
-    }
-  });
+  await page
+    .getByRole("group", { name: "Utformning av elevblad" })
+    .getByRole("button", { name: "Slumpa", exact: true })
+    .evaluate((button) => {
+      const originalRandom = Math.random;
+      let seed = 123456789;
+      Math.random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 0x100000000;
+      };
+      try {
+        (button as HTMLButtonElement).click();
+      } finally {
+        Math.random = originalRandom;
+      }
+    });
   await expect.poll(() => sheet.textContent()).not.toBe(initialContent);
 
   const fontsLoaded = await page.evaluate(async () => {

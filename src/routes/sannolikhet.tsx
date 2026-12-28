@@ -81,7 +81,10 @@ function Sannolikhet() {
               </div>
               <p className="text-sm text-muted-foreground">{LEVEL_INFO[level].info}</p>
             </fieldset>
-            <Button variant="secondary" className="w-full" onClick={newSeed}><Shuffle />Nya slumpade frågor</Button>
+            <Button variant="secondary" className="randomize-button w-full" onClick={newSeed}>
+              <Shuffle />
+              Nya slumpade frågor
+            </Button>
             <p className="text-sm text-muted-foreground">Visa en fråga i taget på smartboarden. Tryck på ett alternativ eller på ”Visa svaret”.</p>
           </>}
           {(view === "bottle" || view === "bottle-sheet") && (
@@ -96,7 +99,16 @@ function Sannolikhet() {
             </>
           )}
           {view === "sheet" && <>
-            <Button type="button" variant="secondary" className="w-full" disabled={busy} onClick={newSeed}><Shuffle />Nya slumpade frågor</Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="randomize-button w-full"
+              disabled={busy}
+              onClick={newSeed}
+            >
+              <Shuffle />
+              Nya slumpade frågor
+            </Button>
             <label className="block space-y-1 text-sm font-medium">
               <span>Utskrift</span>
               <select className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={mode} onChange={(e) => setMode(e.target.value as PrintMode)}>

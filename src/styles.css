@@ -244,6 +244,16 @@
   filter: brightness(0.94);
 }
 
+.randomize-button {
+  background-color: #00cc99;
+  border-color: #00cc99;
+  color: #000;
+}
+
+.randomize-button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
 body {
   font-family: var(--font-sans);
 }

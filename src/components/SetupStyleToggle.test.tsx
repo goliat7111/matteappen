@@ -3,23 +3,23 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SetupStyleToggle } from "./SetupStyleToggle";
 
 describe("SetupStyleToggle", () => {
-  it("offers the setup choice when a ready-made setup is active", () => {
+  it("offers a non-prearranged worksheet when the operands are arranged", () => {
     const markup = renderToStaticMarkup(
       <SetupStyleToggle ownSetup={false} onChange={() => {}} showClean={false} />,
     );
 
-    expect(markup).toContain('aria-label="Växla till uppställning"');
-    expect(markup).toContain(">Uppst.</button>");
+    expect(markup).toContain('aria-label="Växla till Ej uppst."');
+    expect(markup).toContain(">Ej uppst.</button>");
     expect(markup).not.toContain("aria-pressed");
   });
 
-  it("offers the blank-box choice when a setup is active", () => {
+  it("offers arranged operands when students create their own setup", () => {
     const markup = renderToStaticMarkup(
       <SetupStyleToggle ownSetup onChange={() => {}} showClean={false} />,
     );
 
-    expect(markup).toContain('aria-label="Växla till Ej uppst."');
-    expect(markup).toContain(">Ej uppst.</button>");
+    expect(markup).toContain('aria-label="Växla till uppställning"');
+    expect(markup).toContain(">Uppst.</button>");
     expect(markup).not.toContain("aria-pressed");
   });
 
@@ -36,12 +36,24 @@ describe("SetupStyleToggle", () => {
 
   it("places a Clean toggle beside the setup style button", () => {
     const markup = renderToStaticMarkup(<SetupStyleToggle ownSetup onChange={() => {}} />);
-    const setupIndex = markup.indexOf(">Ej uppst.</button>");
+    const setupIndex = markup.indexOf(">Uppst.</button>");
     const cleanIndex = markup.indexOf(">Clean</button>");
 
     expect(setupIndex).toBeGreaterThan(-1);
     expect(cleanIndex).toBeGreaterThan(setupIndex);
     expect(markup).not.toContain("aria-pressed");
+  });
+
+  it("places the optional randomize action to the right of Clean", () => {
+    const markup = renderToStaticMarkup(
+      <SetupStyleToggle showSetupStyle={false} onRandomize={() => {}} />,
+    );
+    const cleanIndex = markup.indexOf(">Clean</button>");
+    const randomizeIndex = markup.indexOf(">Slumpa</button>");
+
+    expect(cleanIndex).toBeGreaterThan(-1);
+    expect(randomizeIndex).toBeGreaterThan(cleanIndex);
+    expect(markup).toContain("randomize-button");
   });
 
   it("can show Clean without a setup-style toggle for other twelve-task worksheets", () => {
@@ -57,7 +69,7 @@ describe("SetupStyleToggle", () => {
       <SetupStyleToggle showSetupStyle={false} clean onCleanChange={() => {}} />,
     );
 
-    expect(markup).toContain(">Vanlig layout</button>");
+    expect(markup).toContain(">Rutnät</button>");
     expect(markup).not.toContain("aria-pressed");
   });
 
@@ -66,7 +78,7 @@ describe("SetupStyleToggle", () => {
       <SetupStyleToggle ownSetup onChange={() => {}} showClean={false} />,
     );
 
-    expect(markup).toContain(">Ej uppst.</button>");
+    expect(markup).toContain(">Uppst.</button>");
     expect(markup).not.toContain(">Clean</button>");
   });
 });

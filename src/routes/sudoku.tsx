@@ -178,7 +178,12 @@ function SudokuPage() {
                   )}
                   {showSolution ? "Dölj lösning" : "Visa lösning"}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => generateNewPuzzle()}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="randomize-button"
+                  onClick={() => generateNewPuzzle()}
+                >
                   <RotateCcw className="mr-2 h-4 w-4" />
                   Ny ruta
                 </Button>

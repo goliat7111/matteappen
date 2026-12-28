@@ -375,7 +375,7 @@ function MallarPage({
                     <Button
                       type="button"
                       size="sm"
-                      className="h-7 px-3 text-xs font-semibold"
+                      className="randomize-button h-7 px-3 text-xs font-semibold"
                       variant={bkPart === "hafte" ? "default" : "outline"}
                       aria-pressed={bkPart === "hafte"}
                       onClick={() => setBkPart("hafte")}

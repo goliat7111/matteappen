@@ -305,11 +305,11 @@ function Funktionsmaskinen() {
           </label>
           <Button
             variant="secondary"
-            className="w-full"
+            className="randomize-button w-full"
             disabled={Boolean(customFunctionError)}
             onClick={newSeed}
           >
-            <Shuffle />Ny slumpad variant
+            <Shuffle />Slumpa
           </Button>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <div className="space-y-2">

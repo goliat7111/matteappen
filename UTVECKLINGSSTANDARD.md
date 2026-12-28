@@ -215,7 +215,8 @@ val som dess tillgängliga namn. Använd inte `aria-pressed` för en sådan
 åtgärdsknapp; visa det aktuella läget separat om det behöver framgå. Regeln
 gäller hela programmet. Grupper med en knapp per fast alternativ behåller
 alternativens namn och markerar det valda alternativet. Växlingsknappar ska
-ha bakgrundsfärgen `#26b63e` i båda lägena.
+ha bakgrundsfärgen `#26b63e` i båda lägena. Knappar som startar
+slumpgenerering eller omslumpning ska ha bakgrundsfärgen `#00cc99`.
 Genomtänkt färganvändning.
 Läsbara matematiska figurer.
 Inga överlappande objekt.

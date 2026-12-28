@@ -35,11 +35,22 @@ export type AddSubOptions = {
   digits: [number, number];
   /** Antal decimaler, 0–3, "slumpa" (0–3 per term utifrån sifferantalet) eller "slumpa-decimaler" (1–3 per term). */
   dec: number | "slumpa" | "slumpa-decimaler";
+  /** Högsta antal heltal när decimaler slumpas. */
+  maxIntegerTerms?: number;
   /** Antal termer (addition 2–3, subtraktion alltid 2). */
   terms: number;
   regroup: boolean;
   count: number;
 };
+
+export function addSubDigitRange(
+  digits: [number, number],
+  dec: AddSubOptions["dec"],
+): [number, number] {
+  const minDigits = dec === 3 ? 4 : 1;
+  const lo = Math.max(Math.min(...digits), minDigits);
+  return [lo, Math.max(lo, ...digits)];
+}
 
 /** Största antalet decimaler bland termerna. */
 export const maxDec = (t: AddSubTask) => Math.max(...t.decs);
@@ -153,19 +164,30 @@ function genNoRegroup(op: AddSubOp, lens: number[], decs: number[]): number[] {
 }
 
 export function genAddSub(o: AddSubOptions): AddSubTask[] {
-  const lo = Math.min(...o.digits);
+  const [rangeLo, rangeHi] = addSubDigitRange(o.digits, o.dec);
   // Sifferantalet räknas inklusive decimaler, så hela intervallet gäller även vid "slumpa".
-  const hi = Math.max(...o.digits);
   const nTerms = o.op === "sub" ? 2 : Math.min(3, Math.max(2, o.terms));
+  const lo = o.dec === "slumpa" && o.maxIntegerTerms !== undefined ? Math.max(rangeLo, 2) : rangeLo;
+  const hi = Math.max(lo, rangeHi);
   const out: AddSubTask[] = [];
   for (let n = 0; n < o.count; n++) {
     let best: AddSubTask | null = null;
     for (let tries = 0; tries < 5000; tries++) {
       const lens = Array.from({ length: nTerms }, () => rand(lo, hi));
+      const integerTerms =
+        o.dec === "slumpa" && o.maxIntegerTerms !== undefined
+          ? new Set(
+              shuffle(lens.map((_, i) => i)).slice(0, rand(0, Math.min(o.maxIntegerTerms, nTerms))),
+            )
+          : null;
       // Varje term får sitt eget decimalantal, aldrig fler än sifferantalet tillåter.
-      const decs = lens.map((k) =>
+      const decs = lens.map((k, i) =>
         o.dec === "slumpa"
-          ? rand(0, Math.min(3, k - 1))
+          ? integerTerms
+            ? integerTerms.has(i)
+              ? 0
+              : rand(1, Math.min(3, k - 1))
+            : rand(0, Math.min(3, k - 1))
           : o.dec === "slumpa-decimaler"
             ? rand(1, Math.min(3, k - 1))
             : Math.min(o.dec, k - 1),

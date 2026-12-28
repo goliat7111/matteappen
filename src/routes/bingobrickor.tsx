@@ -279,7 +279,7 @@ function BingoBrickorPage() {
           )}
           <button
             type="button"
-            className="w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground"
+            className="randomize-button w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground"
             onClick={createCards}
           >
             {cards.length > 0 ? "Slumpa om" : "Skapa bingobrickor"}

@@ -129,7 +129,7 @@ function AngleDuelPage() {
               </p>
               <Button
                 variant="outline"
-                className="w-full"
+                className="randomize-button w-full"
                 onClick={() => setSeed(Date.now() >>> 0)}
               >
                 <RefreshCw />

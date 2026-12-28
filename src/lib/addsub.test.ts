@@ -515,6 +515,34 @@ it("genAddSub med slumpade decimaler håller sig inom sifferintervallet", () => 
   expect(tasks.some((t) => t.decs[0] !== t.decs[1])).toBe(true);
 });
 
+it("Slumpa under Tal ger högst en term utan decimaler", () => {
+  for (const op of ["add", "sub"] as const) {
+    for (const terms of [2, 3]) {
+      for (const digits of [
+        [1, 4],
+        [1, 1],
+      ] as const) {
+        for (const regroup of [false, true]) {
+          const tasks = genAddSub({
+            op,
+            digits: [...digits],
+            dec: "slumpa",
+            maxIntegerTerms: 1,
+            terms,
+            regroup,
+            count: 30,
+          });
+
+          for (const task of tasks) {
+            expect(task.decs.filter((decimals) => decimals === 0).length).toBeLessThanOrEqual(1);
+            expect(task.decs.some((decimals) => decimals > 0)).toBe(true);
+          }
+        }
+      }
+    }
+  }
+});
+
 it("slumpade decimaler utan växling lagras som heltal med egen decimalprecision", () => {
   for (const op of ["add", "sub"] as const) {
     const tasks = genAddSub({
@@ -592,3 +620,27 @@ it("decimaltal: sifferintervallet 2–5 gäller även med fasta decimaler", () =
     }
   }
 });
+
+it.each([
+  { dec: 2, expectedDigits: 3 },
+  { dec: 3, expectedDigits: 4 },
+])(
+  "fasta $dec decimaler använder minst $expectedDigits siffror per term",
+  ({ dec, expectedDigits }) => {
+    const tasks = genAddSub({
+      op: "add",
+      digits: [3, 3],
+      dec,
+      terms: 2,
+      regroup: true,
+      count: 30,
+    });
+
+    for (const task of tasks) {
+      task.terms.forEach((value, index) => {
+        expect(task.decs[index]).toBe(dec);
+        expect(Math.max(String(value).length, dec + 1)).toBe(expectedDigits);
+      });
+    }
+  },
+);

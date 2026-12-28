@@ -1,12 +1,14 @@
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import { PrintContentChoice } from "@/components/PrintContentChoice";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { keySuffix, pagesLabel, showKey, showSheet, type PrintContent } from "@/lib/print-content";
 import {
   addFriendCounts,
   addFriendCountForTerms,
+  addSubDigitRange,
   genAddSub,
   genAddSubInRange,
   genAddFriends,
@@ -136,8 +138,9 @@ export function AddSubPage({
             ? genAddSubInRange(...quickRange, 100, regroup, op)
             : genAddSub({
                 op,
-                digits: speed ? [speedLo, speedHi] : [lo, Math.max(hi, lo)],
+                digits: speed ? [speedLo, speedHi] : addSubDigitRange([lo, hi], dec),
                 dec: speed ? 0 : dec,
+                ...(!speed && dec === "slumpa" ? { maxIntegerTerms: 1 } : {}),
                 terms: speed ? 2 : terms,
                 regroup,
                 count: speed ? 100 : SETUP_COUNT,
@@ -231,6 +234,8 @@ export function AddSubPage({
     closePreview();
   };
   const sel = "mt-1 block w-auto rounded-md border border-input bg-background px-2 py-1.5 text-sm";
+  const [digitLo, digitHi] = addSubDigitRange([lo, hi], dec);
+  const digitOptions = dec === 3 ? [4, 5] : [2, 3, 4, 5];
   const hundredTasks = tasks.map((task) => addSubHundredTask(task, op));
 
   if (exercise === null) {
@@ -657,13 +662,32 @@ export function AddSubPage({
                       >
                         Decimaltal
                       </button>
-                      <button
-                        type="button"
-                        className={btn(dec === "slumpa")}
-                        onClick={() => setDec("slumpa")}
-                      >
-                        Slumpa
-                      </button>
+                      <div className="relative inline-flex">
+                        <button
+                          type="button"
+                          className={btn(dec === "slumpa")}
+                          onClick={() => setDec("slumpa")}
+                        >
+                          Slumpa
+                        </button>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label="Information om slumpade decimaler"
+                              className="absolute -right-2 -top-2 z-10 inline-flex size-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >
+                              <span className="flex size-3.5 items-center justify-center rounded-full bg-[#26b63e] font-serif text-[10px] font-bold leading-none text-black">
+                                i
+                              </span>
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent side="bottom" align="end" className="z-[60] text-sm">
+                            Högst en term blir ett heltal; övriga får 1–3 decimaler utifrån sitt
+                            sifferantal.
+                          </PopoverContent>
+                        </Popover>
+                      </div>
                     </div>
                     {(typeof dec === "number" && dec > 0) || dec === "slumpa-decimaler" ? (
                       <label className="mt-2 block text-sm">
@@ -693,11 +717,6 @@ export function AddSubPage({
                         Varje term får ett slumpat antal decimaler (1–3).
                       </p>
                     )}
-                    {dec === "slumpa" && (
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        Varje term får ett slumpat antal decimaler utifrån sitt sifferantal.
-                      </p>
-                    )}
                   </fieldset>
                   <div
                     className={
@@ -715,14 +734,14 @@ export function AddSubPage({
                           <select
                             aria-label="Siffror från"
                             className={sel}
-                            value={lo}
+                            value={digitLo}
                             onChange={(e) => {
                               const v = Number(e.target.value);
                               setLo(v);
                               if (v > hi) setHi(v);
                             }}
                           >
-                            {[2, 3, 4, 5].map((n) => (
+                            {digitOptions.map((n) => (
                               <option key={n} value={n}>
                                 {n}
                               </option>
@@ -734,14 +753,14 @@ export function AddSubPage({
                           <select
                             aria-label="Siffror till"
                             className={sel}
-                            value={hi}
+                            value={digitHi}
                             onChange={(e) => {
                               const v = Number(e.target.value);
                               setHi(v);
                               if (v < lo) setLo(v);
                             }}
                           >
-                            {[2, 3, 4, 5].map((n) => (
+                            {digitOptions.map((n) => (
                               <option key={n} value={n}>
                                 {n}
                               </option>
@@ -776,6 +795,7 @@ export function AddSubPage({
                 showClean={!speedSheet}
                 clean={clean}
                 onCleanChange={setClean}
+                onRandomize={generate}
               />
               {ownSetup && (
                 <fieldset>
@@ -803,13 +823,6 @@ export function AddSubPage({
             </p>
           )}
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
-          <button
-            onClick={generate}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium hover:bg-accent"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Ny slumpad variant
-          </button>
           <div className="space-y-2">
             <button
               disabled={exporting || !tasks.length}

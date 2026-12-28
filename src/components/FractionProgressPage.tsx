@@ -175,9 +175,9 @@ export function FractionProgressPage({ config }: { config: FractionProgressConfi
               Uppgifterna fördelas på sex eller tolv per sida beroende på innehåll. Momenten
               fördelas så jämnt som möjligt.
             </p>
-            <Button type="button" className="w-full" onClick={createTasks}>
+            <Button type="button" className="randomize-button w-full" onClick={createTasks}>
               <Shuffle />
-              Skapa nya arbetsblad
+              Slumpa
             </Button>
           </fieldset>
           {changed && (

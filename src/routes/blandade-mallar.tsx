@@ -413,7 +413,7 @@ function BlandadeMallarPage() {
             {worksheet !== "probability" && (
               <Button
                 variant="outline"
-                className="w-full"
+                className="randomize-button w-full"
                 onClick={() =>
                   worksheet === "daily"
                     ? setTasks(genMixed(level, randomDec))
@@ -423,7 +423,7 @@ function BlandadeMallarPage() {
                 }
               >
                 <RefreshCw className="h-4 w-4" />
-                Ny slumpad variant
+                Slumpa
               </Button>
             )}
             <Button

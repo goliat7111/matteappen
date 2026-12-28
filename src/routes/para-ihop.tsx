@@ -136,7 +136,11 @@ function ParaIhop() {
           </p>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <div className="space-y-2">
-            <Button variant="outline" className="w-full" onClick={() => setSeed((s) => s + 1)}>
+            <Button
+              variant="outline"
+              className="randomize-button w-full"
+              onClick={() => setSeed((s) => s + 1)}
+            >
               <Shuffle />
               Slumpa nya värden
             </Button>

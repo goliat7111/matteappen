@@ -21,6 +21,7 @@ async function prepareScreenshot(page: Page) {
 }
 
 async function generateWithSeed(button: Locator, sheet: Locator) {
+  await expect(button).toHaveAccessibleName("Slumpa");
   const initialContent = await sheet.textContent();
   await button.evaluate((element) => {
     const originalRandom = Math.random;
@@ -85,7 +86,13 @@ test("additionsbladets motsvarande facit", async ({ page }) => {
   await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
   const sheets = page.locator(".print-area > .a4-page.addsub-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  await generateWithSeed(
+    page.getByRole("group", { name: "Utformning av elevblad" }).getByRole("button", {
+      name: "Slumpa",
+      exact: true,
+    }),
+    sheets.first(),
+  );
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(2);
   const operands = (sheet: Locator) =>
@@ -114,7 +121,7 @@ test("bråkblad och facit med 3 kolumner och 4 rader", async ({ page }) => {
   await page.getByRole("button", { name: /Addera bråk Egna/ }).click();
   const sheets = page.locator(".print-area > .a4-page.fraction-add-page");
   await expect(sheets.first().locator(".fraction-add-task")).toHaveCount(12);
-  await generateWithSeed(page.getByRole("button", { name: "Slumpa uppgifter" }), sheets.first());
+  await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(2);
   const sheet = sheets.first();
@@ -140,7 +147,7 @@ test("multiplikationsblad och facit med 3 kolumner och 4 rader", async ({ page }
   await page.getByRole("button", { name: "Mult. uppställning" }).click();
   const sheets = page.locator(".print-area > .a4-page.exercise-twelve-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(2);
   const sheet = sheets.first();
@@ -160,7 +167,7 @@ test("multiplikation Clean med två 2x3-blad och motsvarande facit", async ({ pa
   await page.getByRole("button", { name: "Mult. uppställning" }).click();
   const sheets = page.locator(".print-area > .a4-page.exercise-twelve-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
   await page.getByRole("button", { name: "Clean", exact: true }).click();
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(3);
@@ -203,10 +210,7 @@ for (const { name, index, image } of [
 
     const sheets = page.locator(".print-area > .a4-page.fraction-add-page");
     await expect(sheets.first().locator(".fraction-add-task")).toHaveCount(12);
-    await generateWithSeed(
-      page.getByRole("button", { name: "Ny slumpad variant" }),
-      sheets.first(),
-    );
+    await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
     await page.getByRole("button", { name: "Elevblad + facit" }).click();
     await expect(sheets).toHaveCount(2);
     const sheet = sheets.first();
@@ -270,7 +274,13 @@ test("SheetAddSub: subtraktion med uppställning och facit", async ({ page }) =>
   await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
   const sheets = page.locator(".print-area > .a4-page.addsub-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  await generateWithSeed(
+    page.getByRole("group", { name: "Utformning av elevblad" }).getByRole("button", {
+      name: "Slumpa",
+      exact: true,
+    }),
+    sheets.first(),
+  );
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(2);
   const sheet = sheets.first();
@@ -286,14 +296,69 @@ test("SheetAddSub: subtraktion med uppställning och facit", async ({ page }) =>
   await expect(key).toHaveScreenshot("subtraktion-facit-3x4.png");
 });
 
+test("Tre decimaler använder fyrsiffriga termer utan att ändra två decimaler", async ({ page }) => {
+  await page.goto("/addition");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+  const designGroup = page.getByRole("group", { name: "Utformning av elevblad" });
+  const cleanButton = designGroup.getByRole("button", { name: "Clean", exact: true });
+  const randomizeButton = designGroup.getByRole("button", { name: "Slumpa", exact: true });
+  const cleanBox = await cleanButton.boundingBox();
+  const randomizeBox = await randomizeButton.boundingBox();
+  expect(cleanBox).not.toBeNull();
+  expect(randomizeBox).not.toBeNull();
+  expect(randomizeBox!.x).toBeGreaterThan(cleanBox!.x + cleanBox!.width);
+  await expect(randomizeButton).toHaveCSS("background-color", "rgb(0, 204, 153)");
+  await page.getByRole("button", { name: "Decimaltal", exact: true }).click();
+
+  const decimalCount = page.getByLabel("Antal decimaler");
+  await decimalCount.selectOption("3");
+  await expect(page.getByLabel("Siffror från")).toHaveValue("4");
+  await expect(page.getByLabel("Siffror till")).toHaveValue("4");
+
+  await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
+  const expressions = await page.locator(".print-area .own-setup-expression").allTextContents();
+  expect(expressions).toHaveLength(12);
+  for (const expression of expressions) {
+    const terms = expression.match(/\d+,\d+/g) ?? [];
+    expect(terms).toHaveLength(2);
+    for (const term of terms) expect(term.split(",")[1]).toHaveLength(3);
+  }
+
+  await decimalCount.selectOption("2");
+  await expect(page.getByLabel("Siffror från")).toHaveValue("3");
+  await expect(page.getByLabel("Siffror till")).toHaveValue("3");
+});
+
+test("Slumpknappar använder appens gemensamma färg", async ({ page }) => {
+  await page.goto("/sannolikhet");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("button", { name: "Nya slumpade frågor" }).first()).toHaveCSS(
+    "background-color",
+    "rgb(0, 204, 153)",
+  );
+
+  await page.goto("/bingobrickor");
+  await expect(page.getByRole("button", { name: "Skapa bingobrickor" })).toHaveCSS(
+    "background-color",
+    "rgb(0, 204, 153)",
+  );
+});
+
 test("SheetAddSub: egen uppställning med och utan rutnät samt facit", async ({ page }) => {
   await page.goto("/addition");
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
   const sheets = page.locator(".print-area > .a4-page.addsub-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
-  await page.getByRole("button", { name: "Växla till uppställning" }).click();
+  await generateWithSeed(
+    page.getByRole("group", { name: "Utformning av elevblad" }).getByRole("button", {
+      name: "Slumpa",
+      exact: true,
+    }),
+    sheets.first(),
+  );
+  await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(2);
   const sheet = sheets.first();
@@ -319,7 +384,13 @@ test("SheetAddSub: två Clean-elevblad med motsvarande facit", async ({ page }) 
   await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
   const sheets = page.locator(".print-area > .a4-page.addsub-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  await generateWithSeed(
+    page.getByRole("group", { name: "Utformning av elevblad" }).getByRole("button", {
+      name: "Slumpa",
+      exact: true,
+    }),
+    sheets.first(),
+  );
   const originalOperands = await addSubOperands(sheets.first(), 2);
   await page.getByRole("button", { name: "Clean", exact: true }).click();
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
@@ -382,11 +453,8 @@ for (const { moment, terms, ownSetup, name } of [
     await page.getByRole("combobox", { name: "Moment", exact: true }).selectOption(moment);
     const sheets = page.locator(".print-area > .a4-page.addsub-page");
     await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
-    await generateWithSeed(
-      page.getByRole("button", { name: "Ny slumpad variant" }),
-      sheets.first(),
-    );
-    if (ownSetup) await page.getByRole("button", { name: "Växla till uppställning" }).click();
+    await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
+    if (ownSetup) await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
     await page.getByRole("button", { name: "Elevblad + facit" }).click();
     await expect(sheets).toHaveCount(2);
     const sheet = sheets.first();
@@ -442,8 +510,8 @@ test("Layoutskydd: division med uppställning och facit", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   const sheets = page.locator(".print-area > .a4-page.division-twelve-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
-  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  await page.getByRole("button", { name: "Växla till uppställning" }).click();
+  await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(2);
   const sheet = sheets.first();
@@ -467,8 +535,8 @@ test("Layoutskydd: division Clean med två elevblad och facit", async ({ page })
   await page.waitForLoadState("networkidle");
   const sheets = page.locator(".print-area > .a4-page.division-twelve-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
-  await generateWithSeed(page.getByRole("button", { name: "Ny slumpad variant" }), sheets.first());
+  await page.getByRole("button", { name: "Växla till uppställning" }).click();
+  await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
   await page.getByRole("button", { name: "Clean", exact: true }).click();
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(3);
@@ -517,10 +585,7 @@ for (const { route, name } of [
     await page.getByRole("button", { name: "Utan bildstöd" }).click();
     const sheets = page.locator(".print-area > .a4-page.fraction-add-page");
     await expect(sheets.first().locator(".fraction-add-task")).toHaveCount(45);
-    await generateWithSeed(
-      page.getByRole("button", { name: "Ny slumpad variant" }),
-      sheets.first(),
-    );
+    await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
     await page.getByRole("button", { name: "Elevblad + facit" }).click();
     await expect(sheets).toHaveCount(2);
     const sheet = sheets.first();
@@ -570,10 +635,7 @@ for (const { moment, terms, name } of [
     await page.getByRole("button", { name: "Clean", exact: true }).click();
     await expect(sheets.first().locator(".own-setup-task")).toHaveCount(6);
     expect(await displayedAddSubOperands(sheets.first())).toEqual(originalOperands.slice(0, 6));
-    await generateWithSeed(
-      page.getByRole("button", { name: "Ny slumpad variant" }),
-      sheets.first(),
-    );
+    await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
     await page.getByRole("button", { name: "Elevblad + facit" }).click();
     await expect(sheets).toHaveCount(2);
     const sheet = sheets.first();
@@ -613,7 +675,7 @@ for (const { moment, terms, name } of [
       await preview.getByRole("button", { name: "Stäng" }).click();
     }
     const cleanOperands = await displayedAddSubOperands(sheet);
-    await page.getByRole("button", { name: "Vanlig layout", exact: true }).click();
+    await page.getByRole("button", { name: "Rutnät", exact: true }).click();
     await expect(sheet.locator(".own-setup-task")).toHaveCount(8);
     expect((await addSubOperands(sheet, terms)).slice(0, 6)).toEqual(cleanOperands);
     await expect(key.locator(".addsub-setup")).toHaveCount(8);
@@ -629,7 +691,13 @@ for (const { level, moment } of [
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
     await page.getByRole("button", { name: "Nivåbaserat" }).click();
-    await page.getByRole("button", { name: "Clean", exact: true }).click();
+    const regularLayoutButton = page.getByRole("button", { name: "Clean", exact: true });
+    const regularLayoutBounds = await regularLayoutButton.boundingBox();
+    await regularLayoutButton.click();
+    const cleanLayoutButton = page.getByRole("button", { name: "Rutnät", exact: true });
+    const cleanLayoutBounds = await cleanLayoutButton.boundingBox();
+    expect(cleanLayoutBounds?.width).toBe(regularLayoutBounds?.width);
+    expect(cleanLayoutBounds?.height).toBe(regularLayoutBounds?.height);
     await page.getByLabel("Huvudnivå").selectOption(level);
     await page.getByRole("combobox", { name: "Moment", exact: true }).selectOption(moment);
     const sheets = page.locator(".print-area > .a4-page.addsub-page");
@@ -642,12 +710,14 @@ for (const { level, moment } of [
       await checkSheet(current, ".addsub-grid", 2, 3);
       await expectEqualGridRows(current);
     }
-    await page.getByRole("button", { name: "Vanlig layout", exact: true }).click();
+    await page.getByRole("button", { name: "Rutnät", exact: true }).click();
     await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
     await expect(sheets.last().locator(".addsub-setup")).toHaveCount(8);
     await expect(sheets.last()).not.toHaveClass(/addsub-page--six-tasks/);
     await page.getByRole("button", { name: "Clean", exact: true }).click();
-    await page.getByRole("button", { name: "Ny slumpad variant" }).click();
+    const randomizeButton = page.locator("button.randomize-button");
+    await expect(randomizeButton).toHaveAccessibleName("Slumpa");
+    await randomizeButton.click();
     await expect(sheets.first().locator(".own-setup-task")).toHaveCount(6);
     await expect(sheets.last().locator(".addsub-setup")).toHaveCount(6);
     const displayed = (await sheets.first().locator(".own-setup-expression").allTextContents()).map(
@@ -875,7 +945,9 @@ test("Valt sidantal fördelar uppgifter jämnt och behåller momentordningen", a
   await expect(pageCount).toHaveValue("1");
   await expect(page.getByText("3 uppgifter", { exact: true })).toHaveCount(4);
   const pageCountBox = await pageCount.boundingBox();
-  const shuffleBox = await page.getByRole("button", { name: "Slumpa nytt" }).boundingBox();
+  const randomizeButton = page.locator("button.randomize-button");
+  await expect(randomizeButton).toHaveAccessibleName("Slumpa");
+  const shuffleBox = await randomizeButton.boundingBox();
   expect(pageCountBox).not.toBeNull();
   expect(shuffleBox).not.toBeNull();
   expect(pageCountBox!.y).toBeLessThan(shuffleBox!.y);

@@ -52,7 +52,33 @@ export function AlgebraRaceLive() {
         <h2 aria-live="polite" className="text-center text-2xl font-bold">{game.winner === null ? `Spelare ${["A", "B", "C"][game.turn]}:s tur` : `Spelare ${["A", "B", "C"][game.winner]} vann!`}</h2>
         {game.winner === null && <>
           <div className="grid grid-cols-2 gap-3">{dice.map((value, index) => <div key={index} className="space-y-2"><div className={`rounded border p-3 text-center ${index === 0 ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground"}`}><span className="text-sm">{index === 0 ? "Röd · r" : "Grön · g"}</span><p className="text-4xl font-bold">{value}</p></div><div className="grid grid-cols-3 gap-1">{[1, 2, 3, 4, 5, 6].map(n => <Button key={n} size="sm" disabled={rolled} aria-label={`${index === 0 ? "Röd" : "Grön"} tärning ${n}`} variant={value === n ? "secondary" : "outline"} onClick={() => setDice(old => index === 0 ? [n, old[1]] : [old[0], n])}>{n}</Button>)}</div></div>)}</div>
-          <div className="grid grid-cols-2 gap-2"><Button disabled={rolled} onClick={() => { setDice([Math.floor(Math.random() * 6) + 1, Math.floor(Math.random() * 6) + 1]); setRolled(true); setMessage(""); }}><Dices />Slå tärningar</Button><Button disabled={rolled} variant="outline" onClick={() => { setRolled(true); setMessage(""); }}>Använd dessa</Button></div>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              className="randomize-button"
+              disabled={rolled}
+              onClick={() => {
+                setDice([
+                  Math.floor(Math.random() * 6) + 1,
+                  Math.floor(Math.random() * 6) + 1,
+                ]);
+                setRolled(true);
+                setMessage("");
+              }}
+            >
+              <Dices />
+              Slå tärningar
+            </Button>
+            <Button
+              disabled={rolled}
+              variant="outline"
+              onClick={() => {
+                setRolled(true);
+                setMessage("");
+              }}
+            >
+              Använd dessa
+            </Button>
+          </div>
           <div><h3 className="mb-2 font-semibold">Välj en egen häst</h3><div className="grid grid-cols-3 gap-2">{game.horses[game.turn]?.map((pos, index) => <Button key={index} className="h-auto flex-col py-2" disabled={!rolled || pos === RACE_GOAL} variant={horse === index ? "default" : "outline"} aria-pressed={horse === index} onClick={() => { setHorse(index); setAnswer(""); setRevealed(false); setError(""); }}><span>Häst {index + 1}</span><span className="text-xs">{pos === 0 ? "Start" : pos === RACE_GOAL ? "I mål" : `Ruta ${pos}`}</span></Button>)}</div></div>
           {position !== undefined && <div className="space-y-3 border-t pt-3">
             <p className="text-center text-2xl font-bold">{expressionAt(position).label}</p>

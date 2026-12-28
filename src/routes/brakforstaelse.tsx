@@ -198,9 +198,9 @@ function FractionUnderstandingPage() {
               Högst tolv uppgifter per sida; mer omfattande uppgifter får sex. Valda moment fördelas
               så jämnt som möjligt.
             </p>
-            <Button type="button" className="w-full" onClick={createTasks}>
+            <Button type="button" className="randomize-button w-full" onClick={createTasks}>
               <Shuffle />
-              Skapa nya arbetsblad
+              Slumpa
             </Button>
           </fieldset>
           {changed && (

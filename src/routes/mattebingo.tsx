@@ -224,7 +224,7 @@ function BingoPage() {
           )}
           <div className="grid grid-cols-2 gap-2">
             <button
-              className={`${button} whitespace-normal leading-tight`}
+              className={`${button} randomize-button whitespace-normal leading-tight`}
               type="button"
               onClick={() => setWordInput(randomBingoWord(bingoWord ?? undefined))}
             >
@@ -233,7 +233,7 @@ function BingoPage() {
               ord
             </button>
             <button
-              className={`${button} whitespace-normal leading-tight`}
+              className={`${button} randomize-button whitespace-normal leading-tight`}
               disabled={busy}
               onClick={() => setGame(makeExerciseGame(exercise, mode, count, free))}
             >

@@ -240,10 +240,11 @@ export function FractionAdditionPage<T extends string>({
               type="button"
               variant="outline"
               size="sm"
+              className="randomize-button"
               onClick={randomize}
               disabled={challenges.length === 0 || challenges.length > count}
             >
-              <RefreshCw /> Slumpa uppgifter
+              <RefreshCw /> Slumpa
             </Button>
             {challenges.length === 0 && (
               <p className="text-xs text-destructive">Välj minst en utmaning.</p>

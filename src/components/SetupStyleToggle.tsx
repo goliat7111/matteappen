@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RefreshCw } from "lucide-react";
 
 export function SetupStyleToggle({
   ownSetup,
@@ -7,6 +8,7 @@ export function SetupStyleToggle({
   showClean = true,
   clean,
   onCleanChange,
+  onRandomize,
 }: {
   ownSetup?: boolean;
   onChange?: (ownSetup: boolean) => void;
@@ -14,6 +16,7 @@ export function SetupStyleToggle({
   showClean?: boolean;
   clean?: boolean;
   onCleanChange?: (clean: boolean) => void;
+  onRandomize?: () => void;
 }) {
   const [localClean, setLocalClean] = useState(false);
   const isClean = clean ?? localClean;
@@ -24,11 +27,11 @@ export function SetupStyleToggle({
         {showSetupStyle && ownSetup !== undefined && onChange && (
           <button
             type="button"
-            aria-label={ownSetup ? "Växla till Ej uppst." : "Växla till uppställning"}
+            aria-label={ownSetup ? "Växla till uppställning" : "Växla till Ej uppst."}
             onClick={() => onChange(!ownSetup)}
             className="mode-toggle-button rounded-md px-3 py-1.5 text-sm font-medium"
           >
-            {ownSetup ? "Ej uppst." : "Uppst."}
+            {ownSetup ? "Uppst." : "Ej uppst."}
           </button>
         )}
         {showClean && (
@@ -38,9 +41,19 @@ export function SetupStyleToggle({
               if (onCleanChange) onCleanChange(!isClean);
               else setLocalClean(!isClean);
             }}
-            className="mode-toggle-button rounded-md px-3 py-1.5 text-sm font-medium"
+            className="mode-toggle-button w-16 justify-center rounded-md px-2 py-1.5 text-sm font-medium"
           >
-            {isClean ? "Vanlig layout" : "Clean"}
+            {isClean ? "Rutnät" : "Clean"}
+          </button>
+        )}
+        {onRandomize && (
+          <button
+            type="button"
+            onClick={onRandomize}
+            className="randomize-button rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-accent"
+          >
+            <RefreshCw className="mr-1 inline h-4 w-4" />
+            Slumpa
           </button>
         )}
       </div>
