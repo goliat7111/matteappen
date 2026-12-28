@@ -98,7 +98,7 @@ export function AddSubPage({
   const [friendTerms, setFriendTerms] = useState<2 | 3>(2);
   const [friendCount, setFriendCount] = useState(op === "add" ? DEFAULT_ADD_FRIEND_COUNT : 36);
   const [friendIncludeZero, setFriendIncludeZero] = useState(false);
-  const [lo, setLo] = useState(3);
+  const [lo, setLo] = useState(2);
   const [hi, setHi] = useState(3);
   const [speedLo, setSpeedLo] = useState(1);
   const [speedHi, setSpeedHi] = useState(2);
@@ -258,6 +258,7 @@ export function AddSubPage({
   const sel = "mt-1 block w-auto rounded-md border border-input bg-background px-2 py-1.5 text-sm";
   const [digitLo, digitHi] = addSubDigitRange([lo, hi], dec);
   const digitOptions = dec === 3 ? [4, 5] : [2, 3, 4, 5];
+  const showDecimalCount = (typeof dec === "number" && dec > 0) || dec === "slumpa-decimaler";
   const hundredTasks = tasks.map((task) => addSubHundredTask(task, op));
 
   if (exercise === null) {
@@ -720,29 +721,6 @@ export function AddSubPage({
                         </Popover>
                       </div>
                     </div>
-                    {(typeof dec === "number" && dec > 0) || dec === "slumpa-decimaler" ? (
-                      <label className="mt-2 block text-sm">
-                        Antal decimaler
-                        <select
-                          className={sel}
-                          value={dec === "slumpa-decimaler" ? "slumpa-decimaler" : dec}
-                          onChange={(e) =>
-                            setDec(
-                              e.target.value === "slumpa-decimaler"
-                                ? "slumpa-decimaler"
-                                : Number(e.target.value),
-                            )
-                          }
-                        >
-                          {[1, 2, 3].map((n) => (
-                            <option key={n} value={n}>
-                              {n} decimal{n > 1 ? "er" : ""}
-                            </option>
-                          ))}
-                          <option value="slumpa-decimaler">Slumpa decimaler</option>
-                        </select>
-                      </label>
-                    ) : null}
                     {dec === "slumpa-decimaler" && (
                       <p className="mt-2 text-xs text-muted-foreground">
                         Varje term får ett slumpat antal decimaler (1–3).
@@ -754,52 +732,85 @@ export function AddSubPage({
                       op === "add" ? "flex flex-wrap items-start gap-x-3 gap-y-3" : undefined
                     }
                   >
-                    <fieldset className={op === "add" ? "min-w-0" : undefined}>
-                      <legend className="mb-0.5 text-sm font-medium">Antal siffror per tal</legend>
-                      {dec !== 0 && (
-                        <p className="mb-2 text-xs text-muted-foreground">(inkl. decimaler)</p>
+                    <div
+                      className={
+                        showDecimalCount
+                          ? "flex w-full items-start justify-between gap-2"
+                          : undefined
+                      }
+                    >
+                      <fieldset className={op === "add" ? "min-w-0" : undefined}>
+                        <legend className="mb-0.5 text-sm font-medium">
+                          Antal siffror per tal
+                        </legend>
+                        {dec !== 0 && (
+                          <p className="mb-2 text-xs text-muted-foreground">(inkl. decimaler)</p>
+                        )}
+                        <div className="flex items-end gap-2">
+                          <label className="text-sm">
+                            Från
+                            <select
+                              aria-label="Siffror från"
+                              className={sel}
+                              value={digitLo}
+                              onChange={(e) => {
+                                const v = Number(e.target.value);
+                                setLo(v);
+                                if (v > hi) setHi(v);
+                              }}
+                            >
+                              {digitOptions.map((n) => (
+                                <option key={n} value={n}>
+                                  {n}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="text-sm">
+                            Till
+                            <select
+                              aria-label="Siffror till"
+                              className={sel}
+                              value={digitHi}
+                              onChange={(e) => {
+                                const v = Number(e.target.value);
+                                setHi(v);
+                                if (v < lo) setLo(v);
+                              }}
+                            >
+                              {digitOptions.map((n) => (
+                                <option key={n} value={n}>
+                                  {n}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                      </fieldset>
+                      {showDecimalCount && (
+                        <label className="block shrink-0 text-right text-sm font-medium">
+                          <span>Antal decimaler</span>
+                          <select
+                            className={`${sel} ml-auto font-normal`}
+                            value={dec === "slumpa-decimaler" ? "slumpa-decimaler" : dec}
+                            onChange={(e) =>
+                              setDec(
+                                e.target.value === "slumpa-decimaler"
+                                  ? "slumpa-decimaler"
+                                  : Number(e.target.value),
+                              )
+                            }
+                          >
+                            {[1, 2, 3].map((n) => (
+                              <option key={n} value={n}>
+                                {n} decimal{n > 1 ? "er" : ""}
+                              </option>
+                            ))}
+                            <option value="slumpa-decimaler">Slumpa</option>
+                          </select>
+                        </label>
                       )}
-                      <div className="flex items-end gap-2">
-                        <label className="text-sm">
-                          Från
-                          <select
-                            aria-label="Siffror från"
-                            className={sel}
-                            value={digitLo}
-                            onChange={(e) => {
-                              const v = Number(e.target.value);
-                              setLo(v);
-                              if (v > hi) setHi(v);
-                            }}
-                          >
-                            {digitOptions.map((n) => (
-                              <option key={n} value={n}>
-                                {n}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label className="text-sm">
-                          Till
-                          <select
-                            aria-label="Siffror till"
-                            className={sel}
-                            value={digitHi}
-                            onChange={(e) => {
-                              const v = Number(e.target.value);
-                              setHi(v);
-                              if (v < lo) setLo(v);
-                            }}
-                          >
-                            {digitOptions.map((n) => (
-                              <option key={n} value={n}>
-                                {n}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      </div>
-                    </fieldset>
+                    </div>
                     {op === "add" && (
                       <fieldset>
                         <legend className="mb-2 text-sm font-medium">Antal termer</legend>
@@ -827,6 +838,7 @@ export function AddSubPage({
                 clean={clean}
                 onCleanChange={setClean}
                 onRandomize={generate}
+                randomizeInHeading
               />
               {ownSetup && (
                 <fieldset>

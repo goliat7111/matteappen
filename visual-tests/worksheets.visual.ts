@@ -529,22 +529,121 @@ test("SheetAddSub: subtraktion med uppställning och facit", async ({ page }) =>
   await expect(key).toHaveScreenshot("subtraktion-facit-3x4.png");
 });
 
+test("Sifferantalet börjar på två i addition och subtraktion", async ({ page }) => {
+  for (const path of ["/addition", "/subtraktion"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+    const from = page.getByLabel("Siffror från");
+    await expect(from).toHaveValue("2");
+    await expect(page.getByLabel("Siffror till")).toHaveValue("3");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    const sheet = page.locator(".print-area > .a4-page.addsub-page").first();
+    await expect(sheet.locator(".own-setup-task")).toHaveCount(12);
+    const operands = await addSubOperands(sheet, 2);
+    expect(operands.flat().every((value) => Number(value) >= 10 && Number(value) <= 999)).toBe(
+      true,
+    );
+    await from.selectOption("3");
+    await page.getByRole("button", { name: "Decimaltal", exact: true }).click();
+    await expect(from).toHaveValue("3");
+  }
+});
+
+test("Decimalinställningen ligger högerställd bredvid sifferantalet", async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/addition", "/subtraktion"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+      await page.getByRole("button", { name: "Decimaltal", exact: true }).click();
+
+      const digits = page.getByRole("group", { name: "Antal siffror per tal" });
+      const rowBox = await digits.locator("..").boundingBox();
+      const heading = digits.locator("legend");
+      const decimalCount = page.getByLabel("Antal decimaler");
+      const decimalHeading = page.getByText("Antal decimaler", { exact: true });
+      const headingBox = await heading.boundingBox();
+      const digitsBox = await digits.boundingBox();
+      const decimalHeadingBox = await decimalHeading.boundingBox();
+      const decimalBox = await decimalCount.boundingBox();
+      if (!rowBox || !headingBox || !digitsBox || !decimalHeadingBox || !decimalBox) {
+        throw new Error("Decimalinställningarnas position kunde inte mätas.");
+      }
+
+      expect(Math.abs(headingBox.x - rowBox.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(headingBox.y - decimalHeadingBox.y)).toBeLessThanOrEqual(1);
+      expect(digitsBox.x + digitsBox.width).toBeLessThanOrEqual(decimalHeadingBox.x);
+      expect(decimalBox.y).toBeGreaterThanOrEqual(decimalHeadingBox.y + decimalHeadingBox.height);
+      expect(decimalBox.y - decimalHeadingBox.y - decimalHeadingBox.height).toBeLessThanOrEqual(8);
+      expect(
+        Math.abs(decimalBox.x + decimalBox.width - decimalHeadingBox.x - decimalHeadingBox.width),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(decimalBox.x + decimalBox.width - rowBox.x - rowBox.width),
+      ).toBeLessThanOrEqual(1);
+      expect(decimalBox.x + decimalBox.width).toBeLessThanOrEqual(width);
+
+      await decimalCount.selectOption("slumpa-decimaler");
+      await expect(
+        page.getByText("Varje term får ett slumpat antal decimaler (1–3)."),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Elevblad + facit" }).click();
+      const sheets = page.locator(".print-area > .a4-page.addsub-page");
+      await expect(sheets).toHaveCount(2);
+      expect(await addSubOperands(sheets.first(), 2)).toEqual(
+        await addSubOperands(sheets.last(), 2),
+      );
+    }
+  }
+});
+
+test("Slumpknappen ligger på samma rad som rubriken i addition och subtraktion", async ({
+  page,
+}) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/addition", "/subtraktion"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+      const designGroup = page.getByRole("group", { name: "Utformning av elevblad" });
+      const heading = designGroup.getByText("Utformning av elevblad", { exact: true });
+      const randomizeButton = designGroup.getByRole("button", { name: "Slumpa", exact: true });
+      const cleanButton = designGroup.getByRole("button", { name: "Clean", exact: true });
+      const headingBox = await heading.boundingBox();
+      const randomizeBox = await randomizeButton.boundingBox();
+      const cleanBox = await cleanButton.boundingBox();
+      if (!headingBox || !randomizeBox || !cleanBox) {
+        throw new Error("Rubrik eller knappar saknas.");
+      }
+      expect(randomizeBox.x).toBeGreaterThanOrEqual(headingBox.x + headingBox.width);
+      expect(randomizeBox.y).toBeLessThan(headingBox.y + headingBox.height);
+      expect(randomizeBox.y + randomizeBox.height).toBeGreaterThan(headingBox.y);
+      expect(randomizeBox.y + randomizeBox.height).toBeLessThanOrEqual(cleanBox.y);
+      expect(randomizeBox.x + randomizeBox.width).toBeLessThanOrEqual(width);
+      await expect(randomizeButton).toHaveCSS("background-color", "rgb(0, 204, 153)");
+
+      const sheets = page.locator(".print-area > .a4-page.addsub-page");
+      await generateWithSeed(randomizeButton, sheets.first());
+      await page.getByRole("button", { name: "Elevblad + facit" }).click();
+      await expect(sheets).toHaveCount(2);
+      expect(await addSubOperands(sheets.first(), 2)).toEqual(
+        await addSubOperands(sheets.last(), 2),
+      );
+    }
+  }
+});
+
 test("Tre decimaler använder fyrsiffriga termer utan att ändra två decimaler", async ({ page }) => {
   await page.goto("/addition");
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
-  const designGroup = page.getByRole("group", { name: "Utformning av elevblad" });
-  const cleanButton = designGroup.getByRole("button", { name: "Clean", exact: true });
-  const randomizeButton = designGroup.getByRole("button", { name: "Slumpa", exact: true });
-  const cleanBox = await cleanButton.boundingBox();
-  const randomizeBox = await randomizeButton.boundingBox();
-  expect(cleanBox).not.toBeNull();
-  expect(randomizeBox).not.toBeNull();
-  expect(randomizeBox!.x).toBeGreaterThan(cleanBox!.x + cleanBox!.width);
-  await expect(randomizeButton).toHaveCSS("background-color", "rgb(0, 204, 153)");
   await page.getByRole("button", { name: "Decimaltal", exact: true }).click();
 
   const decimalCount = page.getByLabel("Antal decimaler");
+  await expect(decimalCount.locator('option[value="slumpa-decimaler"]')).toHaveText("Slumpa");
   await decimalCount.selectOption("3");
   await expect(page.getByLabel("Siffror från")).toHaveValue("4");
   await expect(page.getByLabel("Siffror till")).toHaveValue("4");
@@ -559,8 +658,10 @@ test("Tre decimaler använder fyrsiffriga termer utan att ändra två decimaler"
   }
 
   await decimalCount.selectOption("2");
-  await expect(page.getByLabel("Siffror från")).toHaveValue("3");
+  await expect(page.getByLabel("Siffror från")).toHaveValue("2");
   await expect(page.getByLabel("Siffror till")).toHaveValue("3");
+  await decimalCount.selectOption({ label: "Slumpa" });
+  await expect(decimalCount).toHaveValue("slumpa-decimaler");
 });
 
 test("Slumpknappar använder appens gemensamma färg", async ({ page }) => {
