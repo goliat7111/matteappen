@@ -668,7 +668,7 @@ export function AddSubPage({
                           className={btn(dec === "slumpa")}
                           onClick={() => setDec("slumpa")}
                         >
-                          Slumpa
+                          Blandade tal
                         </button>
                         <Popover>
                           <PopoverTrigger asChild>

@@ -243,6 +243,7 @@ export function SheetDivisionMoments({
   fractionWorking = "invert",
   answers,
   showPictures,
+  compact = tasks.length === 45,
 }: {
   tasks: readonly DivisionMomentTask[];
   moment: number;
@@ -251,8 +252,8 @@ export function SheetDivisionMoments({
   fractionWorking?: "direct-numerator" | "common-denominator" | "invert";
   answers: boolean;
   showPictures: boolean;
+  compact?: boolean;
 }) {
-  const compact = tasks.length === 45;
   const instructions =
     moment === 1
       ? "Fördela det första talet lika i så många grupper som det andra talet anger. Hur många får varje grupp?"

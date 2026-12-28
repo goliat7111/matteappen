@@ -18,12 +18,15 @@ Det separata nivåläget innehåller 54 numrerade moment i sju huvudnivåer. Mom
 
 Delningsdivision och innehållsdivision har olika instruktioner och valbart bildstöd. Tabelluppgifter utan bilder har 45 uppgifter; övriga blad har 12. För uppställningsmomenten kan läraren välja egen uppställning eller kort division. Elevblad, facit, utskrift, PDF och nya slumpade varianter är valbara.
 
+Arbetsblad med flera moment erbjuder en krysslista med alla moment och delmoment. Moment som kräver olika bladlayouter eller olika lösningsinstruktioner kan inte väljas samtidigt. Läraren väljer antal sidor och kan justera antalet uppgifter per moment; elevblad och facit bygger på samma uppgifter.
+
 Mellanrester och nollor i kvoten analyseras positionsvis. Slutrest anges separat. Decimala och rationella svar beräknas från heltal och förkortade bråk. Periodiska svar beräknas till minst tre decimaler och avrundas till två; avrundningsmomentet anger en, två eller tre decimaler vid varje uppgift. Exakta svar avrundas inte. Bråkfacit visar direkt division av täljaren i 48 a, kvoten av täljarna i 50 a/b samt invertering och förkortning i 48 b och 50 c/d. Decimal nämnare förlängs till heltal.
 
 ## Teknik
 
 - Matematik och moment: `src/lib/division-moments.ts`
 - Nivåläge: `src/components/DivisionMomentsPage.tsx`
+- Flera moment: `src/components/MomentWorksheetsPage.tsx` och `src/lib/moment-worksheets.ts`
 - Uttrycksblad: `src/components/SheetDivisionMoments.tsx`
 - Återanvändning: `SheetDivision`, `SheetHeader`, `PrintContentChoice`, `ZoomControls`, `PdfPagesPreview` och gemensam PDF-export.
 - Tester: `src/lib/division-moments.test.ts`, `src/components/SheetDivisionMoments.test.tsx`, samt befintliga divisionstester.

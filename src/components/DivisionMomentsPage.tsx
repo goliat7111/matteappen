@@ -20,6 +20,7 @@ import { PrintContentChoice } from "./PrintContentChoice";
 import { SheetDivision } from "./SheetDivision";
 import { SheetDivisionMoments } from "./SheetDivisionMoments";
 import { ZoomControls } from "./ZoomControls";
+import { MomentWorksheetsPage } from "./MomentWorksheetsPage";
 
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
@@ -48,6 +49,7 @@ function momentDetails(moment: DivisionMomentId) {
 }
 
 export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
+  const [multipleMoments, setMultipleMoments] = useState(false);
   const [group, setGroup] = useState(0);
   const [moment, setMoment] = useState<DivisionMomentId>(1);
   const [pictures, setPictures] = useState(true);
@@ -160,6 +162,9 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
     );
   };
   const pages = Number(showSheet(content)) + Number(showKey(content));
+  if (multipleMoments)
+    return <MomentWorksheetsPage operation="div" onBack={() => setMultipleMoments(false)} />;
+
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
@@ -188,6 +193,13 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
               </button>
             </div>
           </fieldset>
+          <button
+            type="button"
+            onClick={() => setMultipleMoments(true)}
+            className="w-full rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent"
+          >
+            Arbetsblad med flera moment
+          </button>
           <label className="block text-sm font-medium">
             Huvudnivå
             <select
@@ -284,10 +296,12 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <button
             type="button"
+            aria-label="Slumpa"
+            title="Slumpa"
             onClick={() => regenerate(moment, group)}
             className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
           >
-            <RefreshCw className="h-4 w-4" /> Slumpa
+            <RefreshCw aria-hidden="true" className="h-4 w-4" />
           </button>
           <div className="space-y-2">
             <button

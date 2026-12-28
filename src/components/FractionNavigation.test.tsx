@@ -25,7 +25,8 @@ describe("bråkens direktlänkar", () => {
     const sheet = await renderRoute("/brakforstaelse");
     expect(sheet).toContain("Bråkförståelse");
     expect(sheet).toContain('data-moment="B01"');
-    expect(sheet).toContain("Slumpa</button>");
+    expect(sheet).toContain('aria-label="Slumpa"');
+    expect(sheet).not.toContain("Slumpa</button>");
   });
 
   it("visar den nivåbaserade bråkadditionen som en separat övning", async () => {
@@ -35,7 +36,8 @@ describe("bråkens direktlänkar", () => {
     const sheet = await renderRoute("/brakaddition-nivaer");
     expect(sheet).toContain("Nivåbaserad bråkaddition");
     expect(sheet).toContain('data-moment="A01"');
-    expect(sheet).toContain("Slumpa</button>");
+    expect(sheet).toContain('aria-label="Slumpa"');
+    expect(sheet).not.toContain("Slumpa</button>");
   });
 
   it("visar nivåbaserad bråksubtraktion utan att ersätta tidigare övningar", async () => {
@@ -45,7 +47,8 @@ describe("bråkens direktlänkar", () => {
     const sheet = await renderRoute("/braksubtraktion-nivaer");
     expect(sheet).toContain("Nivåbaserad bråksubtraktion");
     expect(sheet).toContain('data-moment="S01"');
-    expect(sheet).toContain("Slumpa</button>");
+    expect(sheet).toContain('aria-label="Slumpa"');
+    expect(sheet).not.toContain("Slumpa</button>");
   });
 
   it("visar nivåbaserad bråkmultiplikation som en separat övning", async () => {
@@ -56,7 +59,8 @@ describe("bråkens direktlänkar", () => {
     const sheet = await renderRoute("/brakmultiplikation-nivaer");
     expect(sheet).toContain("Nivåbaserad bråkmultiplikation");
     expect(sheet).toContain('data-moment="M01"');
-    expect(sheet).toContain("Slumpa</button>");
+    expect(sheet).toContain('aria-label="Slumpa"');
+    expect(sheet).not.toContain("Slumpa</button>");
   });
 
   it("visar nivåbaserad bråkdivision som en separat övning", async () => {
@@ -66,7 +70,8 @@ describe("bråkens direktlänkar", () => {
     const sheet = await renderRoute("/brakdivision-nivaer");
     expect(sheet).toContain("Nivåbaserad bråkdivision");
     expect(sheet).toContain('data-moment="D01"');
-    expect(sheet).toContain("Slumpa</button>");
+    expect(sheet).toContain('aria-label="Slumpa"');
+    expect(sheet).not.toContain("Slumpa</button>");
   });
 
   it.each(["/addition?exercise=fractions", "/subtraktion?exercise=fractions"])(

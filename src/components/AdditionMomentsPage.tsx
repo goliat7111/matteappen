@@ -27,6 +27,7 @@ import { SheetSignedAddition } from "./SheetSignedAddition";
 import { SheetTenFriends } from "./SheetTenFriends";
 import { ZoomControls } from "./ZoomControls";
 import { AdditionWorksheetsPage } from "./AdditionWorksheetsPage";
+import { MomentWorksheetsPage } from "./MomentWorksheetsPage";
 
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
@@ -231,8 +232,12 @@ export function AdditionMomentsPage({
     (clean && setupTasks.length === 12 && showSheet(content) ? 2 : showSheet(content) ? 1 : 0) +
     (showKey(content) ? 1 : 0);
 
-  if (op === "add" && multipleMoments)
-    return <AdditionWorksheetsPage onBack={() => setMultipleMoments(false)} />;
+  if (multipleMoments)
+    return op === "add" ? (
+      <AdditionWorksheetsPage onBack={() => setMultipleMoments(false)} />
+    ) : (
+      <MomentWorksheetsPage operation="sub" onBack={() => setMultipleMoments(false)} />
+    );
 
   return (
     <div className="min-h-screen bg-background">
@@ -270,15 +275,13 @@ export function AdditionMomentsPage({
               </button>
             </div>
           </fieldset>
-          {op === "add" && (
-            <button
-              type="button"
-              onClick={() => setMultipleMoments(true)}
-              className="w-full rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent"
-            >
-              Arbetsblad med flera moment
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setMultipleMoments(true)}
+            className="w-full rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent"
+          >
+            Arbetsblad med flera moment
+          </button>
           <label className="block text-sm font-medium">
             Huvudnivå
             <select
@@ -395,10 +398,12 @@ export function AdditionMomentsPage({
           {!randomizeInStyle && (
             <button
               type="button"
+              aria-label="Slumpa"
+              title="Slumpa"
               onClick={randomize}
               className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
             >
-              <RefreshCw className="h-4 w-4" /> Slumpa
+              <RefreshCw aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
           <div className="space-y-2">

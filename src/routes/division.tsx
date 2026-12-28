@@ -550,11 +550,12 @@ function DivisionPage() {
           <div className="space-y-2">
             <button
               type="button"
+              aria-label="Slumpa"
+              title="Slumpa"
               onClick={generate}
               className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium hover:bg-accent"
             >
-              <RefreshCw className="h-4 w-4" />
-              Slumpa
+              <RefreshCw aria-hidden="true" className="h-4 w-4" />
             </button>
             <button
               disabled={exporting || !tasks.length}

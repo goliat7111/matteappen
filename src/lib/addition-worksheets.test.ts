@@ -81,6 +81,25 @@ describe("additionsblad med flera moment", () => {
     expect(selections.map(({ count }) => count)).toEqual([6, 6, 6, 6]);
   });
 
+  it("behåller manuella antal och visar exakt valt antal sidor även när bladen inte är fulla", () => {
+    const pages = createAdditionWorksheets(
+      [
+        { moment: 1, count: 5 },
+        { moment: 2, count: 3 },
+      ],
+      Math.random,
+      2,
+    );
+    expect(pages.map((page) => page.tasks.length)).toEqual([4, 4]);
+    expect(pages.map((page) => page.moments)).toEqual([[1], [1, 2]]);
+    expect(() => createAdditionWorksheets([{ moment: 1, count: 13 }], Math.random, 1)).toThrow(
+      "måste rymmas",
+    );
+    expect(() => createAdditionWorksheets([{ moment: 1, count: 1 }], Math.random, 2)).toThrow(
+      "måste rymmas",
+    );
+  });
+
   it("stöder fler uppgifter än en enskild generatoromgång", () => {
     const pages = createAdditionWorksheets([{ moment: 1, count: 25 }]);
     expect(pages.map((page) => page.tasks.length)).toEqual([12, 12, 1]);

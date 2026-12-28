@@ -240,11 +240,13 @@ export function FractionAdditionPage<T extends string>({
               type="button"
               variant="outline"
               size="sm"
+              aria-label="Slumpa"
+              title="Slumpa"
               className="randomize-button"
               onClick={randomize}
               disabled={challenges.length === 0 || challenges.length > count}
             >
-              <RefreshCw /> Slumpa
+              <RefreshCw aria-hidden="true" />
             </Button>
             {challenges.length === 0 && (
               <p className="text-xs text-destructive">Välj minst en utmaning.</p>

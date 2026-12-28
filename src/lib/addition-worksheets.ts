@@ -152,6 +152,7 @@ export type AdditionWorksheet = {
 export function createAdditionWorksheets(
   selections: readonly { moment: number; count: number }[],
   random = Math.random,
+  pageCount?: number,
 ): AdditionWorksheet[] {
   if (!selections.length) throw new Error("Välj minst ett moment.");
   const layout = additionWorksheetLayout(selections[0]!.moment);
@@ -166,6 +167,14 @@ export function createAdditionWorksheets(
   if (total > 1200) throw new Error("Välj högst 1 200 uppgifter åt gången.");
 
   const perPage = additionWorksheetPageSize(layout);
+  if (
+    pageCount !== undefined &&
+    (!Number.isSafeInteger(pageCount) ||
+      pageCount < 1 ||
+      total < pageCount ||
+      total > pageCount * perPage)
+  )
+    throw new Error("Antalet uppgifter måste rymmas på de valda sidorna.");
   const entries = selections.flatMap(({ moment, count }) => {
     const tasks: AdditionWorksheetTask[] =
       moment === 6 ? generateMissingAddendTasks(count, random) : [];
@@ -178,8 +187,15 @@ export function createAdditionWorksheets(
     return tasks.map((task) => ({ moment, task }));
   });
   const pages: AdditionWorksheet[] = [];
-  for (let start = 0; start < entries.length; start += perPage) {
-    const page = entries.slice(start, start + perPage);
+  const numberOfPages = pageCount ?? Math.ceil(total / perPage);
+  let start = 0;
+  for (let index = 0; index < numberOfPages; index++) {
+    const size =
+      pageCount === undefined
+        ? perPage
+        : Math.floor(total / numberOfPages) + (index < total % numberOfPages ? 1 : 0);
+    const page = entries.slice(start, start + size);
+    start += size;
     pages.push({
       layout,
       moments: [...new Set(page.map(({ moment }) => moment))],

@@ -49,11 +49,13 @@ describe("SetupStyleToggle", () => {
       <SetupStyleToggle showSetupStyle={false} onRandomize={() => {}} />,
     );
     const cleanIndex = markup.indexOf(">Clean</button>");
-    const randomizeIndex = markup.indexOf(">Slumpa</button>");
+    const randomizeIndex = markup.indexOf('aria-label="Slumpa"');
 
     expect(cleanIndex).toBeGreaterThan(-1);
     expect(randomizeIndex).toBeGreaterThan(cleanIndex);
     expect(markup).toContain("randomize-button");
+    expect(markup).toContain('title="Slumpa"');
+    expect(markup).not.toContain(">Slumpa</button>");
   });
 
   it("can place the randomize action to the right of the heading", () => {

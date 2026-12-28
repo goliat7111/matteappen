@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
 import { ADDITION_GROUPS, ADDITION_MOMENTS } from "@/lib/addition-moments";
 import {
@@ -96,6 +96,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
   const [groupIndex, setGroupIndex] = useState(0);
   const [selected, setSelected] = useState<number[]>([]);
   const [pageCount, setPageCount] = useState("1");
+  const [countOverrides, setCountOverrides] = useState<Record<number, string>>({});
   const [pages, setPages] = useState<AdditionWorksheet[]>([]);
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
@@ -145,10 +146,18 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
     Number.isSafeInteger(pageCountValue) &&
     pageCountValue >= minPageCount &&
     pageCountValue <= maxPageCount;
-  const defaults =
-    selected.length && validPageCount
-      ? distributeAdditionMoments(selected, pageCountValue * perPage)
-      : [];
+  const selections = useMemo(
+    () =>
+      selected.length && validPageCount
+        ? distributeAdditionMoments(selected, pageCountValue * perPage).map(
+            ({ moment, count }) => ({
+              moment,
+              count: Number(countOverrides[moment] ?? count),
+            }),
+          )
+        : [],
+    [selected, validPageCount, pageCountValue, perPage, countOverrides],
+  );
   const create = useCallback(() => {
     if (mode === "custom" && selected.length === 0) {
       setPages([]);
@@ -163,12 +172,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
     try {
       let next: AdditionWorksheet[];
       if (mode === "custom") {
-        const selectedLayout = additionWorksheetLayout(selected[0]!);
-        const selections = distributeAdditionMoments(
-          selected,
-          pageCountValue * additionWorksheetPageSize(selectedLayout),
-        );
-        next = createAdditionWorksheets(selections);
+        next = createAdditionWorksheets(selections, Math.random, pageCountValue);
       } else {
         const groups =
           mode === "group"
@@ -186,9 +190,19 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
       setPages(next);
       setError("");
     } catch (cause) {
+      setPages([]);
       setError(cause instanceof Error ? cause.message : "Arbetsbladen kunde inte skapas.");
     }
-  }, [mode, groupIndex, selected, pageCountValue, validPageCount, minPageCount, maxPageCount]);
+  }, [
+    mode,
+    groupIndex,
+    selected,
+    selections,
+    pageCountValue,
+    validPageCount,
+    minPageCount,
+    maxPageCount,
+  ]);
 
   useEffect(() => {
     create();
@@ -326,7 +340,10 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                   <button
                     type="button"
                     disabled={selected.length === 0}
-                    onClick={() => setSelected([])}
+                    onClick={() => {
+                      setSelected([]);
+                      setCountOverrides({});
+                    }}
                     className="rounded-md border border-input px-2 py-1 text-xs font-medium hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Rensa val
@@ -356,8 +373,16 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                               checked={selected.includes(moment)}
                               disabled={disabled}
                               onChange={(event) => {
+                                const checked = event.currentTarget.checked;
+                                if (!checked) {
+                                  setCountOverrides((current) => {
+                                    const next = { ...current };
+                                    delete next[moment];
+                                    return next;
+                                  });
+                                }
                                 setSelected((previous) =>
-                                  event.target.checked
+                                  checked
                                     ? [...previous, moment].sort((a, b) => a - b)
                                     : previous.filter((value) => value !== moment),
                                 );
@@ -373,41 +398,61 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                   ))}
                 </div>
               </fieldset>
-              {defaults.length > 0 && (
+              {selections.length > 0 && (
                 <fieldset className="space-y-2">
                   <legend className="mb-2 text-sm font-medium">Antal uppgifter per moment</legend>
-                  {defaults.map(({ moment, count }) => (
-                    <div key={moment} className="flex items-center justify-between gap-2 text-xs">
+                  {selections.map(({ moment, count }) => (
+                    <label key={moment} className="flex items-center justify-between gap-2 text-xs">
                       <span>Moment {moment}</span>
                       <span>{count} uppgifter</span>
-                    </div>
+                      <input
+                        type="number"
+                        aria-label={`Antal uppgifter för moment ${moment}`}
+                        min={1}
+                        max={pageCountValue * perPage}
+                        step={1}
+                        value={countOverrides[moment] ?? count}
+                        onChange={(event) =>
+                          setCountOverrides((current) => ({
+                            ...current,
+                            [moment]: event.target.value,
+                          }))
+                        }
+                        className="w-16 rounded-md border border-input bg-background px-2 py-1"
+                      />
+                    </label>
                   ))}
                   <p className="text-xs text-muted-foreground">
-                    Uppgifterna fördelas så jämnt som möjligt över {pageCountValue} sidor.
+                    Ändra antalet för att betona valda moment. Uppgifterna måste rymmas på de valda
+                    sidorna.
                   </p>
                 </fieldset>
               )}
             </>
           )}
-          <label className="flex items-center justify-between gap-2 text-sm font-medium">
-            <span>Antal sidor</span>
-            <input
-              type="number"
-              min={minPageCount}
-              max={maxPageCount}
-              step={1}
-              value={pageCount}
-              className="w-16 rounded-md border border-input bg-background px-2 py-1"
-              onChange={(event) => setPageCount(event.target.value)}
-            />
-          </label>
-          <button
-            type="button"
-            onClick={create}
-            className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
-          >
-            <RefreshCw className="h-4 w-4" /> Slumpa
-          </button>
+          <div className="flex items-center gap-2">
+            <label className="flex min-w-0 flex-1 items-center justify-between gap-2 text-sm font-medium">
+              <span>Antal sidor</span>
+              <input
+                type="number"
+                min={minPageCount}
+                max={maxPageCount}
+                step={1}
+                value={pageCount}
+                className="w-16 rounded-md border border-input bg-background px-2 py-1"
+                onChange={(event) => setPageCount(event.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              aria-label="Slumpa"
+              title="Slumpa"
+              onClick={create}
+              className="randomize-button flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border"
+            >
+              <RefreshCw aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </div>
           {pages.length > 0 &&
             (pages[0]!.layout === "setup" || pages[0]!.layout === "three-terms") && (
               <>

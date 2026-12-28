@@ -413,6 +413,8 @@ function BlandadeMallarPage() {
             {worksheet !== "probability" && (
               <Button
                 variant="outline"
+                aria-label="Slumpa"
+                title="Slumpa"
                 className="randomize-button w-full"
                 onClick={() =>
                   worksheet === "daily"
@@ -422,8 +424,7 @@ function BlandadeMallarPage() {
                       : setNumberTasks(createNumberTasks())
                 }
               >
-                <RefreshCw className="h-4 w-4" />
-                Slumpa
+                <RefreshCw aria-hidden="true" className="h-4 w-4" />
               </Button>
             )}
             <Button

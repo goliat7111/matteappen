@@ -345,6 +345,31 @@ test("Slumpknappar använder appens gemensamma färg", async ({ page }) => {
   );
 });
 
+test("Slumpa-knappar visar bara en symbol och behåller sitt tillgängliga namn", async ({
+  page,
+}) => {
+  for (const path of [
+    "/division",
+    "/multiplikation",
+    "/blandade-mallar?worksheet=pyramids",
+    "/brakforstaelse",
+    "/brakaddition-nivaer",
+    "/funktionsmaskinen",
+  ]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    if (path === "/funktionsmaskinen") {
+      await page.getByRole("button", { name: "2. Elevblad" }).click();
+    }
+    const button = page.getByRole("button", { name: "Slumpa", exact: true });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveText("");
+    await expect(button).toHaveAttribute("title", "Slumpa");
+    await expect(button.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+    await button.click();
+  }
+});
+
 test("SheetAddSub: egen uppställning med och utan rutnät samt facit", async ({ page }) => {
   await page.goto("/addition");
   await page.waitForLoadState("networkidle");
@@ -1003,6 +1028,19 @@ test("Rensa val avmarkerar alla valda moment", async ({ page }) => {
   await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
   await page.getByRole("button", { name: "Nivåbaserat" }).click();
   await page.getByRole("button", { name: "Arbetsblad med flera moment" }).click();
+  const pageCountInput = page.getByLabel("Antal sidor");
+  const randomizeButton = page.getByRole("button", { name: "Slumpa", exact: true });
+  await expect(randomizeButton).toBeVisible();
+  await expect(randomizeButton).toBeEmpty();
+  await expect(randomizeButton.locator("svg")).toHaveCount(1);
+  const pageCountBox = await pageCountInput.boundingBox();
+  const randomizeBox = await randomizeButton.boundingBox();
+  if (!pageCountBox || !randomizeBox) throw new Error("Sidantal eller slumpa-knapp saknas.");
+  expect(randomizeBox.x).toBeGreaterThan(pageCountBox.x + pageCountBox.width);
+  expect(
+    Math.abs(randomizeBox.y + randomizeBox.height / 2 - (pageCountBox.y + pageCountBox.height / 2)),
+  ).toBeLessThan(8);
+  await expect(page.getByRole("button", { name: "Momentgrupp" })).toBeVisible();
 
   const momentGroup = page.getByRole("group", { name: "Välj moment" });
   const clearButton = momentGroup.getByRole("button", { name: "Rensa val" });

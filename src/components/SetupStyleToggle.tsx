@@ -37,8 +37,7 @@ export function SetupStyleToggle({
       onClick={onRandomize}
       className={`randomize-button rounded-md border border-input text-sm font-medium hover:bg-accent ${randomizeInHeading ? "p-2" : "px-3 py-1.5"}`}
     >
-      <RefreshCw className={randomizeInHeading ? "h-4 w-4" : "mr-1 inline h-4 w-4"} />
-      {!randomizeInHeading && "Slumpa"}
+      <RefreshCw aria-hidden="true" className="h-4 w-4" />
     </button>
   ) : null;
   return (
