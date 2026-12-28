@@ -65,6 +65,12 @@ export const SUBTRACTION_MOMENTS = [
   "Negativa bråk",
 ] as const;
 
+export const SUBTRACTION_MENTAL_MATH_MOMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 20, 36, 37] as const;
+
+export function supportsSubtractionMentalMath(moment: number): boolean {
+  return SUBTRACTION_MENTAL_MATH_MOMENTS.some((eligibleMoment) => eligibleMoment === moment);
+}
+
 export const SUBTRACTION_GRADES = [
   "1",
   "1",
@@ -270,8 +276,9 @@ export function generateSubtractionMoment(
 ): SubtractionMomentTask[] {
   if (!Number.isInteger(moment) || moment < 1 || moment > 48)
     throw new RangeError("Okänt subtraktionsmoment.");
-  if (!Number.isInteger(count) || count < 1 || count > 24)
-    throw new RangeError("Antalet uppgifter måste vara mellan 1 och 24.");
+  const maxCount = supportsSubtractionMentalMath(moment) ? 30 : 24;
+  if (!Number.isInteger(count) || count < 1 || count > maxCount)
+    throw new RangeError(`Antalet uppgifter måste vara mellan 1 och ${maxCount}.`);
   const r = (min: number, max: number) => min + Math.floor(random() * (max - min + 1));
   const decimal = (value: number, decimals = 0): SignedTerm => ({
     kind: "decimal",

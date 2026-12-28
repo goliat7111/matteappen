@@ -5,8 +5,10 @@ import { subtractFractionTerms } from "./fraction-subtraction";
 import {
   SUBTRACTION_GRADES,
   SUBTRACTION_GROUPS,
+  SUBTRACTION_MENTAL_MATH_MOMENTS,
   SUBTRACTION_MOMENTS,
   generateSubtractionMoment,
+  supportsSubtractionMentalMath,
 } from "./subtraction-moments";
 
 function randomSource() {
@@ -25,6 +27,19 @@ describe("subtraktionens moment", () => {
         Array.from({ length: g.last - g.first + 1 }, (_, i) => g.first + i),
       ),
     ).toEqual(SUBTRACTION_MOMENTS.map((_, i) => i + 1));
+  });
+
+  it("tillåter 30 huvudräkningsuppgifter endast för de angivna momenten", () => {
+    const allowed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 20, 36, 37];
+    expect(SUBTRACTION_MENTAL_MATH_MOMENTS).toEqual(allowed);
+    for (let moment = 1; moment <= 48; moment++) {
+      expect(supportsSubtractionMentalMath(moment)).toBe(allowed.includes(moment));
+      if (allowed.includes(moment)) {
+        expect(generateSubtractionMoment(moment, 30, randomSource())).toHaveLength(30);
+      } else {
+        expect(() => generateSubtractionMoment(moment, 30, randomSource())).toThrow(RangeError);
+      }
+    }
   });
 
   it("genererar korrekta talområden och växlingar", () => {

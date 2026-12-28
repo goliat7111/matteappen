@@ -5,6 +5,8 @@ Utgå från de bifogade Excel-filerna och börja med två flikar/övningstyper f
 
 I nivåbaserad addition, subtraktion, multiplikation och division kan läraren välja flera moment till arbetsblad, ange antal sidor och justera antalet uppgifter per moment. Moment med olika bladlayouter eller lösningsinstruktioner väljs separat. Elevblad och facit använder samma uppgifter.
 
+I nivåbaserad subtraktion erbjuder moment 1–9, 14, 20 och 36–37 även huvudräkning med 30 uppgifter och facit.
+
 1. 102 tal (5min) - multiplikationsdiagnos med anpassningsbara intervall för faktor 1 och faktor 2 (standard 2-9 och 3-9), slumpade uppgifter, fält för namn, datum och poäng (av 102).
 2. Mult.uppst (1-talsfaktor) (få) - multiplikationsuppställning med 1-talsfaktor med rutnätslayout för uppställning och minnessiffror, anpassningsbara faktorer (standard 2 till 9), samt generering av ny slumpad variant och utskriftsoptimerad A4-vy.
 

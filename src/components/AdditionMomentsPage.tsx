@@ -14,6 +14,7 @@ import {
   SUBTRACTION_GRADES,
   SUBTRACTION_MOMENTS,
   generateSubtractionMoment,
+  supportsSubtractionMentalMath,
 } from "@/lib/subtraction-moments";
 import { pagesLabel, showKey, showSheet, type PrintContent } from "@/lib/print-content";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
@@ -73,7 +74,11 @@ export function AdditionMomentsPage({
   const regenerate = useCallback(
     (nextMoment: number, nextLevel: number, nextClean: boolean, nextHeadMath = false) => {
       try {
-        const useHeadMath = op === "add" && nextHeadMath && supportsAdditionMentalMath(nextMoment);
+        const useHeadMath =
+          nextHeadMath &&
+          (op === "add"
+            ? supportsAdditionMentalMath(nextMoment)
+            : supportsSubtractionMentalMath(nextMoment));
         const count =
           useHeadMath || (op === "add" && nextMoment === 3)
             ? 30
@@ -166,7 +171,8 @@ export function AdditionMomentsPage({
   const tenFriendsTasks = op === "add" && moment === 3 ? setupTasks : [];
   const fractionTasks = tasks.flatMap((entry) => (entry.kind === "fraction" ? [entry.task] : []));
   const signedTasks = tasks.flatMap((entry) => (entry.kind === "signed" ? [entry.terms] : []));
-  const headMathAvailable = op === "add" && supportsAdditionMentalMath(moment);
+  const headMathAvailable =
+    op === "add" ? supportsAdditionMentalMath(moment) : supportsSubtractionMentalMath(moment);
   const randomizeInStyle =
     (setupTasks.length > 0 && tenFriendsTasks.length === 0) ||
     (fractionTasks.length > 0 && headMathAvailable);
@@ -179,7 +185,8 @@ export function AdditionMomentsPage({
         <SheetMentalMath
           tasks={tasks}
           answers={answers}
-          subtitle={`Huvudräkning · Nivå ${level} · Moment ${moment}. ${ADDITION_MOMENTS[moment - 1]}`}
+          op={op}
+          subtitle={`Huvudräkning · Nivå ${level} · Moment ${moment}. ${moments[moment - 1]}`}
         />
       );
     if (tenFriendsTasks.length > 0)

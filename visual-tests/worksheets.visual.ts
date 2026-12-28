@@ -892,6 +892,61 @@ test("Moment 6 har tre kolumner och tio rader på elevblad och facit", async ({ 
   }
 });
 
+test("Subtraktion: huvudräkning för valda moment med elevblad och facit", async ({ page }) => {
+  await page.goto("/subtraktion");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+  await page.getByRole("button", { name: "Nivåbaserat" }).click();
+  const level = page.getByLabel("Huvudnivå");
+  const moment = page.getByRole("combobox", { name: "Moment", exact: true });
+  await page.getByRole("button", { name: "Huvudräkning" }).click();
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+
+  for (const [levelNumber, moments] of [
+    ["1", [1, 2, 3, 4, 5, 6]],
+    ["2", [7, 8, 9]],
+    ["3", [14, 20]],
+    ["7", [36, 37]],
+  ] as const) {
+    await level.selectOption(levelNumber);
+    for (const number of moments) {
+      await moment.selectOption(String(number));
+      const sheets = page.locator(".mental-math-page");
+      await expect(sheets).toHaveCount(2);
+      for (const sheet of await sheets.all()) {
+        await expect(sheet).toContainText(`Moment ${number}.`);
+        await expect(sheet.locator(".mental-math-task")).toHaveCount(30);
+        const layout = await sheet.locator(".mental-math-grid").evaluate((grid) => {
+          const styles = getComputedStyle(grid);
+          return {
+            columns: styles.gridTemplateColumns.split(" ").length,
+            rows: styles.gridTemplateRows.split(" ").length,
+            overflow: [...grid.querySelectorAll(".mental-math-task")].some(
+              (task) => task.scrollWidth > task.clientWidth + 1,
+            ),
+          };
+        });
+        expect(layout).toEqual({ columns: 3, rows: 10, overflow: false });
+      }
+    }
+  }
+
+  await page.getByRole("button", { name: "Förhandsgranska & ladda ner PDF" }).click();
+  const preview = page.getByRole("dialog", { name: "Förhandsgranskning av PDF" });
+  await expect(preview.getByText("Förhandsgranskning av PDF · 2 sidor")).toBeVisible({
+    timeout: 30_000,
+  });
+  await preview.getByRole("button", { name: "Stäng" }).click();
+  await page.emulateMedia({ media: "print" });
+  const pdf = await page.pdf({ printBackground: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  await page.emulateMedia({ media: "screen" });
+
+  await moment.selectOption("38");
+  await expect(page.locator(".mental-math-page")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Huvudräkning" })).toHaveCount(0);
+});
+
 test("Huvudräkning erbjuds bara för angivna moment i nivåbaserat läge", async ({ page }) => {
   await page.goto("/addition");
   await page.waitForLoadState("networkidle");

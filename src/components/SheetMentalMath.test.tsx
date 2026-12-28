@@ -21,6 +21,24 @@ const fractionTasks: AdditionMomentTask[] = Array.from({ length: 30 }, () => ({
   },
 }));
 
+const subtractionTasks: AdditionMomentTask[] = Array.from({ length: 30 }, () => ({
+  kind: "setup",
+  task: { op: "sub", terms: [12, 3], decs: [0, 0] },
+}));
+
+const fractionSubtractionTasks: AdditionMomentTask[] = Array.from({ length: 30 }, () => ({
+  kind: "fraction",
+  task: {
+    terms: [
+      { kind: "whole", whole: 1, n: 0, d: 1 },
+      { kind: "fraction", whole: 0, n: 1, d: 3 },
+    ],
+    graphic: "none",
+    level: null,
+    kind: "subtraction",
+  },
+}));
+
 describe("SheetMentalMath", () => {
   it("uses 24 sums followed by three missing addends in each order", () => {
     const markup = renderToStaticMarkup(
@@ -55,6 +73,32 @@ describe("SheetMentalMath", () => {
       renderToStaticMarkup(
         <SheetMentalMath tasks={numericTasks.slice(0, 12)} answers={false} subtitle="Moment 1" />,
       ),
-    ).toThrow("Huvudräkningsbladet kräver 30 additionsuppgifter.");
+    ).toThrow("Huvudräkningsbladet kräver 30 uppgifter.");
+  });
+
+  it("keeps subtraction operands in order for missing numbers and the answer key", () => {
+    const student = renderToStaticMarkup(
+      <SheetMentalMath tasks={subtractionTasks} answers={false} subtitle="Moment 1" op="sub" />,
+    );
+    const key = renderToStaticMarkup(
+      <SheetMentalMath tasks={subtractionTasks} answers subtitle="Moment 1" op="sub" />,
+    );
+    expect(student).toContain("Subtraktion");
+    expect(student).toContain('aria-label="Uppgift 25: 12 − saknat tal = 9"');
+    expect(student).toContain('aria-label="Uppgift 26: saknat tal − 3 = 9"');
+    expect(key).toContain('aria-label="Uppgift 25: 12 − 3 = 9"');
+    expect(key).toContain('aria-label="Uppgift 26: 12 − 3 = 9"');
+  });
+
+  it("calculates fraction differences and rejects the wrong operation", () => {
+    const key = renderToStaticMarkup(
+      <SheetMentalMath tasks={fractionSubtractionTasks} answers subtitle="Moment 37" op="sub" />,
+    );
+    expect(key).toContain('aria-label="Uppgift 26: 1 − 1/3 = 2/3"');
+    expect(() =>
+      renderToStaticMarkup(
+        <SheetMentalMath tasks={numericTasks} answers subtitle="Moment 1" op="sub" />,
+      ),
+    ).toThrow("fel räknesätt");
   });
 });

@@ -5,6 +5,7 @@ import {
   type FractionAdditionTask,
   type FractionTerm,
 } from "@/lib/fraction-addition";
+import { subtractFractionTerms } from "@/lib/fraction-subtraction";
 import type { MatchValue } from "@/lib/para-ihop";
 import type { AdditionMomentTask } from "@/lib/addition-moments";
 import { formatDecimal } from "@/lib/worksheets";
@@ -27,11 +28,11 @@ function fractionResultLabel(value: MatchValue): string {
   return whole > 0 && remainder > 0 ? `${whole} ${remainder}/${value.d}` : `${value.n}/${value.d}`;
 }
 
-function fractionProblem(task: FractionAdditionTask): MentalMathProblem {
-  if (task.kind !== "addition") {
-    throw new Error("Huvudräkning stöder bara additionsuppgifter med bråk.");
+function fractionProblem(task: FractionAdditionTask, op: "add" | "sub"): MentalMathProblem {
+  if (task.kind !== (op === "add" ? "addition" : "subtraction")) {
+    throw new Error("Bråkuppgiften har fel räknesätt för huvudräkningsbladet.");
   }
-  const result = sumFractionTerms(task.terms);
+  const result = op === "add" ? sumFractionTerms(task.terms) : subtractFractionTerms(task.terms);
   return {
     terms: task.terms.map((term) => ({
       label: fractionTermLabel(term),
@@ -42,10 +43,10 @@ function fractionProblem(task: FractionAdditionTask): MentalMathProblem {
   };
 }
 
-function problemFor(entry: AdditionMomentTask): MentalMathProblem {
+function problemFor(entry: AdditionMomentTask, op: "add" | "sub"): MentalMathProblem {
   if (entry.kind === "setup") {
-    if (entry.task.op !== "add") {
-      throw new Error("Huvudräkningsbladet kräver additionsuppgifter.");
+    if (entry.task.op !== op) {
+      throw new Error("Uppgiften har fel räknesätt för huvudräkningsbladet.");
     }
     return {
       terms: entry.task.terms.map((value, index) => ({
@@ -56,7 +57,7 @@ function problemFor(entry: AdditionMomentTask): MentalMathProblem {
       result: <span>{formatDecimal(addSubResult(entry.task), maxDec(entry.task))}</span>,
     };
   }
-  if (entry.kind === "fraction") return fractionProblem(entry.task);
+  if (entry.kind === "fraction") return fractionProblem(entry.task, op);
   throw new Error("Huvudräkningsbladet stöder inte tecknade uppgifter.");
 }
 
@@ -64,42 +65,47 @@ export function SheetMentalMath({
   tasks,
   answers,
   subtitle,
+  op = "add",
 }: {
   tasks: AdditionMomentTask[];
   answers: boolean;
   subtitle: string;
+  op?: "add" | "sub";
 }) {
   if (tasks.length !== 30) {
-    throw new Error("Huvudräkningsbladet kräver 30 additionsuppgifter.");
+    throw new Error("Huvudräkningsbladet kräver 30 uppgifter.");
   }
 
-  const problems = tasks.map(problemFor);
+  const problems = tasks.map((task) => problemFor(task, op));
+  const operator = op === "add" ? "+" : "−";
+  const title = op === "add" ? "Addition" : "Subtraktion";
   return (
     <div className="a4-page mental-math-page" data-sheet={answers ? "key" : "student"}>
-      <SheetHeader
-        title={answers ? "Addition – Facit" : "Addition"}
-        subtitle={subtitle}
-        score="av 30"
-      />
+      <SheetHeader title={answers ? `${title} – Facit` : title} subtitle={subtitle} score="av 30" />
       <p className="mental-math-instruction">
         {answers
           ? "Facit till huvudräkningsuppgifterna."
-          : "Räkna i huvudet. Skriv summan eller det saknade talet."}
+          : `Räkna i huvudet. Skriv ${op === "add" ? "summan" : "differensen"} eller det saknade talet.`}
       </p>
       <ol className="mental-math-grid">
         {problems.map((problem, index) => {
           const firstMissingIndex = problems.length - 6;
           const isMissingAddend = index >= firstMissingIndex;
-          const missingIndex = isMissingAddend ? problem.terms.length - 1 : -1;
           const missingFirst = isMissingAddend && (index - firstMissingIndex) % 2 === 1;
-          const termOrder = isMissingAddend
-            ? missingFirst
-              ? [
-                  missingIndex,
-                  ...[...problem.terms.keys()].filter((termIndex) => termIndex !== missingIndex),
-                ]
-              : [...problem.terms.keys()]
-            : [...problem.terms.keys()];
+          const missingIndex = isMissingAddend
+            ? op === "sub" && missingFirst
+              ? 0
+              : problem.terms.length - 1
+            : -1;
+          const termOrder =
+            isMissingAddend && op === "add"
+              ? missingFirst
+                ? [
+                    missingIndex,
+                    ...[...problem.terms.keys()].filter((termIndex) => termIndex !== missingIndex),
+                  ]
+                : [...problem.terms.keys()]
+              : [...problem.terms.keys()];
           const termLabel = (termIndex: number) =>
             isMissingAddend && termIndex === missingIndex && !answers
               ? "saknat tal"
@@ -117,13 +123,13 @@ export function SheetMentalMath({
               className="mental-math-task"
               data-equation-type={equationType}
               data-term-count={problem.terms.length}
-              aria-label={`Uppgift ${index + 1}: ${termOrder.map(termLabel).join(" + ")} = ${resultLabel}`}
+              aria-label={`Uppgift ${index + 1}: ${termOrder.map(termLabel).join(` ${operator} `)} = ${resultLabel}`}
             >
               <span className="mental-math-number">{index + 1}.</span>
               <span className="mental-math-expression">
                 {termOrder.map((termIndex, termPosition) => (
                   <Fragment key={termIndex}>
-                    {termPosition > 0 && <span aria-hidden="true">+</span>}
+                    {termPosition > 0 && <span aria-hidden="true">{operator}</span>}
                     {isMissingAddend && termIndex === missingIndex ? (
                       answers ? (
                         problem.terms[termIndex]!.display
