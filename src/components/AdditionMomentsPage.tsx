@@ -29,6 +29,9 @@ import { AdditionWorksheetsPage } from "./AdditionWorksheetsPage";
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
 
+const isThreeTermAdditionMoment = (op: "add" | "sub", moment: number) =>
+  op === "add" && ((moment >= 25 && moment <= 27) || moment === 33);
+
 export function AdditionMomentsPage({
   op = "add",
   onSettings,
@@ -64,13 +67,15 @@ export function AdditionMomentsPage({
   const grades = op === "add" ? ADDITION_GRADES : SUBTRACTION_GRADES;
 
   const regenerate = useCallback(
-    (nextMoment: number, nextLevel: number) => {
+    (nextMoment: number, nextLevel: number, nextClean: boolean) => {
       try {
         const count =
           op === "add" && nextMoment === 3
             ? 30
-            : op === "add" && ((nextMoment >= 25 && nextMoment <= 27) || nextMoment === 33)
-              ? 8
+            : isThreeTermAdditionMoment(op, nextMoment)
+              ? nextClean
+                ? 6
+                : 8
               : 12;
         const nextTasks =
           op === "add"
@@ -87,11 +92,29 @@ export function AdditionMomentsPage({
     [op],
   );
   useEffect(() => {
-    regenerate(1, 1);
+    regenerate(1, 1, false);
     return () => {
       if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
     };
   }, [regenerate]);
+
+  const changeClean = (nextClean: boolean) => {
+    if (isThreeTermAdditionMoment(op, moment)) {
+      if (nextClean) {
+        setTasks((current) => current.slice(0, 6));
+      } else {
+        try {
+          const extraTasks = generateAdditionMoment(moment, 2);
+          setTasks((current) => [...current, ...extraTasks]);
+          setError("");
+        } catch (cause) {
+          setError(cause instanceof Error ? cause.message : "Uppgifterna kunde inte skapas.");
+          return;
+        }
+      }
+    }
+    setClean(nextClean);
+  };
 
   const closePreview = () => {
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
@@ -133,7 +156,8 @@ export function AdditionMomentsPage({
   const tenFriendsTasks = op === "add" && moment === 3 ? setupTasks : [];
   const fractionTasks = tasks.flatMap((entry) => (entry.kind === "fraction" ? [entry.task] : []));
   const signedTasks = tasks.flatMap((entry) => (entry.kind === "signed" ? [entry.terms] : []));
-  const pageSize = tasks.length === 8 ? 8 : 6;
+  const pageSize = 6;
+  const cleanProgressionLayout = clean && isThreeTermAdditionMoment(op, moment);
   const sheet = (answers: boolean) => {
     if (tenFriendsTasks.length > 0)
       return <SheetTenFriends tasks={tenFriendsTasks} answers={answers} />;
@@ -147,6 +171,7 @@ export function AdditionMomentsPage({
             ownSetup={ownSetup}
             ownGrid={ownGrid}
             clean
+            cleanProgressionLayout={cleanProgressionLayout}
             showHeader={index === 0}
             startIndex={index * pageSize}
             scoreTotal={setupTasks.length}
@@ -154,7 +179,13 @@ export function AdditionMomentsPage({
         ));
       }
       return (
-        <SheetAddSub tasks={setupTasks} answers={answers} ownSetup={ownSetup} ownGrid={ownGrid} />
+        <SheetAddSub
+          tasks={setupTasks}
+          answers={answers}
+          ownSetup={ownSetup}
+          ownGrid={ownGrid}
+          cleanProgressionLayout={cleanProgressionLayout}
+        />
       );
     }
     if (fractionTasks.length > 0)
@@ -233,7 +264,7 @@ export function AdditionMomentsPage({
               value={level}
               onChange={(event) => {
                 const next = groups.find((item) => item.level === Number(event.target.value));
-                if (next) regenerate(next.first, next.level);
+                if (next) regenerate(next.first, next.level, clean);
               }}
             >
               {groups.map((item) => (
@@ -248,7 +279,7 @@ export function AdditionMomentsPage({
             <select
               className="mt-1 block w-full rounded-md border border-input bg-background px-2 py-1.5"
               value={moment}
-              onChange={(event) => regenerate(Number(event.target.value), level)}
+              onChange={(event) => regenerate(Number(event.target.value), level, clean)}
             >
               {moments.slice(group.first - 1, group.last).map((label, index) => {
                 const number = group.first + index;
@@ -269,7 +300,7 @@ export function AdditionMomentsPage({
                 ownSetup={ownSetup}
                 onChange={setOwnSetup}
                 clean={clean}
-                onCleanChange={setClean}
+                onCleanChange={changeClean}
               />
               {ownSetup && (
                 <fieldset>
@@ -324,7 +355,7 @@ export function AdditionMomentsPage({
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <button
             type="button"
-            onClick={() => regenerate(moment, level)}
+            onClick={() => regenerate(moment, level, clean)}
             className="flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
           >
             <RefreshCw className="h-4 w-4" /> Ny slumpad variant

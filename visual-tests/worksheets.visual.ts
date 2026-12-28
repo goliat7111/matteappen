@@ -426,6 +426,16 @@ async function expectTasksInsideSheet(sheet: Locator, taskSelector: string) {
   expect(inside).toBe(true);
 }
 
+async function expectEqualGridRows(sheet: Locator) {
+  const rows = await sheet.locator(".addsub-grid").evaluate((grid) =>
+    getComputedStyle(grid)
+      .gridTemplateRows.split(" ")
+      .map((size) => Number.parseFloat(size)),
+  );
+  expect(rows).toHaveLength(3);
+  expect(rows[0]).toBeCloseTo(rows[1]!, 1);
+  expect(rows[1]).toBeCloseTo(rows[2]!, 1);
+}
 
 test("Layoutskydd: division med uppställning och facit", async ({ page }) => {
   await page.goto("/division");
@@ -542,3 +552,179 @@ for (const { route, name } of [
     await expect(key).toHaveScreenshot(`${name}-kompakt-45-facit.png`);
   });
 }
+
+for (const { moment, terms, name } of [
+  { moment: "26", terms: 3, name: "tre-termer" },
+  { moment: "27", terms: 4, name: "fyra-termer" },
+]) {
+  test(`Layoutskydd: Clean-progression med ${name}`, async ({ page }) => {
+    await page.goto("/addition");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+    await page.getByRole("button", { name: "Nivåbaserat" }).click();
+    await page.getByLabel("Huvudnivå").selectOption("5");
+    await page.getByRole("combobox", { name: "Moment", exact: true }).selectOption(moment);
+    const sheets = page.locator(".print-area > .a4-page.addsub-page");
+    await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
+    const originalOperands = await addSubOperands(sheets.first(), terms);
+    await page.getByRole("button", { name: "Clean", exact: true }).click();
+    await expect(sheets.first().locator(".own-setup-task")).toHaveCount(6);
+    expect(await displayedAddSubOperands(sheets.first())).toEqual(originalOperands.slice(0, 6));
+    await generateWithSeed(
+      page.getByRole("button", { name: "Ny slumpad variant" }),
+      sheets.first(),
+    );
+    await page.getByRole("button", { name: "Elevblad + facit" }).click();
+    await expect(sheets).toHaveCount(2);
+    const sheet = sheets.first();
+    const key = sheets.last();
+    await expect(sheet).toHaveClass(/clean-worksheet/);
+    await expect(sheet).toHaveClass(/addsub-page--three-terms/);
+    await expect(sheet.locator(".own-setup-task")).toHaveCount(6);
+    await expect(sheet.locator(".addsub-box")).toHaveCount(0);
+    await expect(key.locator(".addsub-setup")).toHaveCount(6);
+    await expect(
+      page.getByText("6 uppgifter · PDF: 2 sidor (blad + facit) · A4 stående."),
+    ).toBeVisible();
+    const expectedNumbers = Array.from({ length: 6 }, (_, index) => `${index + 1})`);
+    expect(await sheet.locator(".own-setup-number").allTextContents()).toEqual(expectedNumbers);
+    expect(await key.locator(".own-setup-number").allTextContents()).toEqual(expectedNumbers);
+    expect(await displayedAddSubOperands(sheet)).toEqual(await addSubOperands(key, terms));
+    await prepareScreenshot(page);
+    for (const current of [sheet, key]) {
+      await checkSheet(current, ".addsub-grid", 2, 3);
+      await expectTasksInsideSheet(current, ".own-setup-task");
+      await expectEqualGridRows(current);
+    }
+    await expect(sheet).toHaveScreenshot(`addition-clean-progression-${name}-sex-elevblad.png`);
+    await expect(key).toHaveScreenshot(`addition-clean-progression-${name}-sex-facit.png`);
+    await page.emulateMedia({ media: "print" });
+    for (const current of [sheet, key]) {
+      await checkSheet(current, ".addsub-grid", 2, 3);
+      await expectTasksInsideSheet(current, ".own-setup-task");
+    }
+    await page.emulateMedia({ media: "screen" });
+    if (moment === "26") {
+      await page.getByRole("button", { name: "Förhandsgranska & ladda ner PDF" }).click();
+      const preview = page.getByRole("dialog", { name: "Förhandsgranskning av PDF" });
+      await expect(preview.getByText("Förhandsgranskning av PDF · 2 sidor")).toBeVisible({
+        timeout: 30_000,
+      });
+      await preview.getByRole("button", { name: "Stäng" }).click();
+    }
+    const cleanOperands = await displayedAddSubOperands(sheet);
+    await page.getByRole("button", { name: "Clean", exact: true }).click();
+    await expect(sheet.locator(".own-setup-task")).toHaveCount(8);
+    expect((await addSubOperands(sheet, terms)).slice(0, 6)).toEqual(cleanOperands);
+    await expect(key.locator(".addsub-setup")).toHaveCount(8);
+  });
+}
+
+for (const { level, moment } of [
+  { level: "5", moment: "25" },
+  { level: "6", moment: "33" },
+]) {
+  test(`Clean-progression skapar sex uppgifter för moment ${moment}`, async ({ page }) => {
+    await page.goto("/addition");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+    await page.getByRole("button", { name: "Nivåbaserat" }).click();
+    await page.getByRole("button", { name: "Clean", exact: true }).click();
+    await page.getByLabel("Huvudnivå").selectOption(level);
+    await page.getByRole("combobox", { name: "Moment", exact: true }).selectOption(moment);
+    const sheets = page.locator(".print-area > .a4-page.addsub-page");
+    await page.getByRole("button", { name: "Elevblad + facit" }).click();
+    await expect(sheets).toHaveCount(2);
+    await expect(sheets.first().locator(".own-setup-task")).toHaveCount(6);
+    await expect(sheets.last().locator(".addsub-setup")).toHaveCount(6);
+    for (const current of [sheets.first(), sheets.last()]) {
+      await expect(current).toHaveClass(/addsub-page--six-tasks/);
+      await checkSheet(current, ".addsub-grid", 2, 3);
+      await expectEqualGridRows(current);
+    }
+    await page.getByRole("button", { name: "Clean", exact: true }).click();
+    await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
+    await expect(sheets.last().locator(".addsub-setup")).toHaveCount(8);
+    await expect(sheets.last()).not.toHaveClass(/addsub-page--six-tasks/);
+    await page.getByRole("button", { name: "Clean", exact: true }).click();
+    await page.getByRole("button", { name: "Ny slumpad variant" }).click();
+    await expect(sheets.first().locator(".own-setup-task")).toHaveCount(6);
+    await expect(sheets.last().locator(".addsub-setup")).toHaveCount(6);
+    const displayed = (await sheets.first().locator(".own-setup-expression").allTextContents()).map(
+      (expression) =>
+        (expression.replace(/^\d+\)\s*/, "").match(/\d+(?:,\d+)?/g) ?? []).map((term) =>
+          Number(term.replace(",", ".")),
+        ),
+    );
+    const answers = await sheets
+      .last()
+      .locator(".addsub-setup")
+      .evaluateAll((setups) =>
+        setups.map((setup) =>
+          [3, 4, 5].map((row) =>
+            Number(
+              Array.from(setup.children)
+                .filter(
+                  (element) =>
+                    element instanceof HTMLElement &&
+                    element.classList.contains("addsub-cell") &&
+                    element.style.gridRow === String(row) &&
+                    /^\d,?$/.test(element.textContent?.trim() ?? ""),
+                )
+                .map((element) => element.textContent?.trim() ?? "")
+                .join("")
+                .replace(",", "."),
+            ),
+          ),
+        ),
+      );
+    expect(displayed).toEqual(answers);
+  });
+}
+
+test("Blandade moment behåller normal layout på sista sidan med sex uppgifter", async ({
+  page,
+}) => {
+  await page.goto("/addition");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+  await page.getByRole("button", { name: "Nivåbaserat" }).click();
+  await page.getByRole("button", { name: "Arbetsblad med flera moment" }).click();
+  await page.getByRole("button", { name: "Välj moment själv" }).click();
+  await page.getByLabel("25. Tre termer utan växling").check();
+  await page.getByLabel("26. Tre termer med flera växlingar").check();
+  await page.getByLabel("Moment 25", { exact: true }).fill("7");
+  await page.getByLabel("Moment 26", { exact: true }).fill("7");
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  const sheets = page.locator(".print-area > .a4-page.addsub-page");
+  await expect(sheets).toHaveCount(4);
+  for (const [index, count] of [8, 6, 8, 6].entries()) {
+    const sheet = sheets.nth(index);
+    await expect(sheet.locator(".own-setup-task")).toHaveCount(count);
+    await expect(sheet).not.toHaveClass(/addsub-page--six-tasks/);
+    await checkSheet(sheet, ".addsub-grid", 2, 4);
+    await expectTasksInsideSheet(sheet, ".own-setup-task");
+  }
+  for (const index of [0, 1]) {
+    const operands = await addSubOperands(sheets.nth(index), 3);
+    const key = sheets.nth(index + 2);
+    expect(await addSubOperands(key, 3)).toEqual(operands);
+    const sums = await key.locator(".addsub-setup").evaluateAll((setups) =>
+      setups.map((setup) =>
+        Number(
+          Array.from(setup.querySelectorAll(".is-answer"), (cell) => cell.textContent?.trim() ?? "")
+            .join("")
+            .replace(",", "."),
+        ),
+      ),
+    );
+    expect(sums).toEqual(
+      operands.map((terms) => terms.reduce((sum, term) => sum + Number(term), 0)),
+    );
+  }
+  await page.emulateMedia({ media: "print" });
+  for (let index = 0; index < 4; index++) {
+    await checkSheet(sheets.nth(index), ".addsub-grid", 2, 4);
+    await expectTasksInsideSheet(sheets.nth(index), ".own-setup-task");
+  }
+});

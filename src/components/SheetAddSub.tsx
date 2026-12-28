@@ -166,6 +166,7 @@ export function SheetAddSub({
   ownSetup,
   ownGrid = true,
   clean = false,
+  cleanProgressionLayout = false,
   showHeader = true,
   startIndex = 0,
   scoreTotal = tasks.length,
@@ -176,6 +177,7 @@ export function SheetAddSub({
   ownSetup: boolean;
   ownGrid?: boolean;
   clean?: boolean;
+  cleanProgressionLayout?: boolean;
   showHeader?: boolean;
   startIndex?: number;
   scoreTotal?: number;
@@ -202,7 +204,7 @@ export function SheetAddSub({
   const setupGrid = SETUP_GRID;
   return (
     <div
-      className={`a4-page addsub-page${progressionThreeTerms ? " addsub-page--three-terms" : ""}${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}`}
+      className={`a4-page addsub-page${progressionThreeTerms ? " addsub-page--three-terms" : ""}${progressionThreeTerms && cleanProgressionLayout ? " addsub-page--six-tasks" : ""}${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}`}
     >
       {showHeader && (
         <SheetHeader

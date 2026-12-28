@@ -1563,6 +1563,9 @@ body {
 .clean-worksheet.addsub-page .addsub-grid {
   grid-template-rows: repeat(3, minmax(0, 1fr));
 }
+.addsub-page--three-terms.addsub-page--six-tasks .addsub-grid {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
 .addsub-page .own-setup-task {
   display: flex;
   flex-direction: column;

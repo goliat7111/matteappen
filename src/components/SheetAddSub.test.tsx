@@ -115,6 +115,26 @@ describe("AddSubSetup", () => {
     }
   });
 
+  it("applies the six-task progression layout only when explicitly requested", () => {
+    const tasks = Array.from({ length: 6 }, (_, index) => ({
+      op: "add" as const,
+      terms: [index + 10, 20, 30],
+      decs: [0, 0, 0],
+      progressionLevel: 5,
+    }));
+    for (const answers of [false, true]) {
+      const standard = renderToStaticMarkup(
+        <SheetAddSub tasks={tasks} answers={answers} ownSetup={false} />,
+      );
+      const cleanProgression = renderToStaticMarkup(
+        <SheetAddSub tasks={tasks} answers={answers} ownSetup={false} cleanProgressionLayout />,
+      );
+
+      expect(standard).not.toContain("addsub-page--six-tasks");
+      expect(cleanProgression).toContain("addsub-page--six-tasks");
+    }
+  });
+
   it("behåller 12 uppgiftpositioner på elevblad och facit", () => {
     const tasks = Array.from({ length: 12 }, (_, index) => ({
       op: "add" as const,
