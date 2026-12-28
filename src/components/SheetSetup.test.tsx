@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SheetOwnSetup } from "./SheetOwnSetup";
+import { genSetup } from "@/lib/worksheets";
 import { Problem, SheetSetup } from "./SheetSetup";
 
 describe("Problem", () => {
@@ -168,5 +169,36 @@ describe("Problem", () => {
       );
       expect(markup.match(/border border-sheet-grid/g)).toHaveLength(90);
     }
+  });
+});
+
+describe("Räknestöd", () => {
+  const task = genSetup([3, 3], [2, 2], 1)[0]!;
+  const render = (answers: boolean, additionLine: boolean) =>
+    renderToStaticMarkup(
+      <Problem n={1} t={task} answers={answers} digitMm={5.5} additionLine={additionLine} />,
+    );
+
+  it("draws the addition line when calculation support is on", () => {
+    expect(render(false, true)).toContain("data-addition-line");
+  });
+
+  it("leaves out the addition line when calculation support is off", () => {
+    expect(render(false, false)).not.toContain("data-addition-line");
+  });
+
+  it("keeps the addition line in the answer key", () => {
+    const sheet = (answers: boolean) =>
+      renderToStaticMarkup(
+        <SheetSetup
+          tasks={[task]}
+          answers={answers}
+          topDigits={[3, 3]}
+          bottomDigits={[2, 2]}
+          support={false}
+        />,
+      );
+    expect(sheet(true)).toContain("data-addition-line");
+    expect(sheet(false)).not.toContain("data-addition-line");
   });
 });

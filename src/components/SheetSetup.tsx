@@ -14,6 +14,7 @@ export function SheetSetup({
   topDigits,
   bottomDigits,
   clean = false,
+  support = true,
   showHeader = true,
   startIndex = 0,
   scoreTotal = Math.min(tasks.length, 12),
@@ -23,6 +24,7 @@ export function SheetSetup({
   topDigits: [number, number];
   bottomDigits: [number, number];
   clean?: boolean;
+  support?: boolean;
   showHeader?: boolean;
   startIndex?: number;
   scoreTotal?: number;
@@ -63,6 +65,7 @@ export function SheetSetup({
                   answers={answers}
                   digitMm={5.5}
                   showNumber={false}
+                  additionLine={answers || support}
                 />
               </div>
             )}
@@ -80,6 +83,7 @@ export function Problem({
   digitMm,
   showNumber = true,
   emptyGrid = false,
+  additionLine = true,
 }: {
   n: number;
   t: SetupTask;
@@ -87,6 +91,7 @@ export function Problem({
   digitMm: number;
   showNumber?: boolean;
   emptyGrid?: boolean;
+  additionLine?: boolean;
 }) {
   const L = setupLayout(t);
   const cellSize =
@@ -216,9 +221,10 @@ export function Problem({
               fontSize={fontSize}
             />
           )}
-          {/* Streck mellan delprodukterna och summan. */}
-          {multi && (
+          {/* Streck mellan delprodukterna och summan; elevbladet kan utelämna det som räknestöd. */}
+          {multi && additionLine && (
             <div
+              data-addition-line=""
               style={{
                 gridColumn: `${operationCol(L.sumLeft + 1)} / ${carryColumn}`,
                 gridRow: productRowIdx,

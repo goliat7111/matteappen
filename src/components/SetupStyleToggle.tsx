@@ -10,6 +10,9 @@ export function SetupStyleToggle({
   onCleanChange,
   onRandomize,
   randomizeInHeading = false,
+  support,
+  onSupportChange,
+  supportDisabled = false,
   headMath,
   onHeadMathChange,
   headMathAlternateLabel = "Uppställning",
@@ -22,6 +25,9 @@ export function SetupStyleToggle({
   onCleanChange?: (clean: boolean) => void;
   onRandomize?: () => void;
   randomizeInHeading?: boolean;
+  support?: boolean;
+  onSupportChange?: (support: boolean) => void;
+  supportDisabled?: boolean;
   headMath?: boolean;
   onHeadMathChange?: (headMath: boolean) => void;
   headMathAlternateLabel?: string;
@@ -74,6 +80,20 @@ export function SetupStyleToggle({
           >
             {isClean ? "Rutnät" : "Clean"}
           </button>
+        )}
+        {onSupportChange && (
+          <label
+            className={`flex items-center gap-1.5 text-sm font-medium${supportDisabled ? " text-muted-foreground" : ""}`}
+          >
+            <input
+              type="checkbox"
+              checked={support ?? true}
+              disabled={supportDisabled}
+              onChange={(event) => onSupportChange(event.target.checked)}
+              className="h-4 w-4 shrink-0 accent-primary"
+            />
+            Räknestöd
+          </label>
         )}
         {onHeadMathChange && (
           <button

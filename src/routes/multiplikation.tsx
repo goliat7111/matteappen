@@ -45,6 +45,7 @@ function MultiplikationPage() {
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
   const [clean, setClean] = useState(false);
+  const [support, setSupport] = useState(true);
   const [f1, setF1] = useState<[number, number]>([2, 9]);
   const [f2, setF2] = useState<[number, number]>([3, 9]);
   const [sd, setSd] = useState<[number, number]>([3, 3]);
@@ -250,6 +251,9 @@ function MultiplikationPage() {
                 onCleanChange={setClean}
                 onRandomize={regenerate}
                 randomizeInHeading
+                support={support}
+                onSupportChange={setSupport}
+                supportDisabled={ownSetup || clean}
               />
               {ownSetup && (
                 <p className="text-sm text-muted-foreground">
@@ -368,7 +372,13 @@ function MultiplikationPage() {
                     />
                   ))
                 ) : (
-                  <SheetSetup tasks={tSetup} answers={false} topDigits={sd} bottomDigits={sb} />
+                  <SheetSetup
+                    tasks={tSetup}
+                    answers={false}
+                    topDigits={sd}
+                    bottomDigits={sb}
+                    support={support}
+                  />
                 ))}
               {showKey(content) && (
                 <SheetSetup tasks={tSetup} answers topDigits={sd} bottomDigits={sb} />
