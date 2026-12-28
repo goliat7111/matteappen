@@ -216,15 +216,10 @@ function WordSearchPage() {
           </label>
           <button
             type="button"
-            aria-pressed={allDirections}
-            className={`w-full rounded-lg border px-4 py-2 text-sm font-medium ${
-              allDirections
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-emerald-300 bg-emerald-100 text-emerald-950 hover:bg-emerald-200"
-            }`}
+            className="mode-toggle-button w-full rounded-lg border px-4 py-2 text-sm font-medium"
             onClick={() => updateInput(() => setAllDirections((enabled) => !enabled))}
           >
-            Alla riktningar: {allDirections ? "På" : "Av"}
+            {allDirections ? "Stäng av alla riktningar" : "Aktivera alla riktningar"}
           </button>
           <p className="text-xs text-muted-foreground">
             {allDirections
@@ -323,7 +318,7 @@ function WordSearchPage() {
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              className="rounded-lg bg-emerald-700 px-2 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+              className="mode-toggle-button rounded-lg px-2 py-2 text-sm font-medium"
               onClick={resetForm}
             >
               Återställ

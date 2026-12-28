@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
 import { ADDITION_GROUPS, ADDITION_MOMENTS } from "@/lib/addition-moments";
 import {
@@ -16,6 +16,7 @@ import { PdfPagesPreview } from "./PdfPagesPreview";
 import { PrintContentChoice } from "./PrintContentChoice";
 import { SheetAddSub } from "./SheetAddSub";
 import { SheetFractionAddition } from "./SheetFractionAddition";
+import { SheetMissingAddend } from "./SheetMissingAddend";
 import { SheetSignedAddition } from "./SheetSignedAddition";
 import { SheetTenFriends } from "./SheetTenFriends";
 import { ZoomControls } from "./ZoomControls";
@@ -36,6 +37,13 @@ function Worksheet({
   ownGrid: boolean;
 }) {
   const subtitle = `Moment ${page.moments.join(", ")}`;
+  if (page.layout === "missing-addend") {
+    const tasks = page.tasks.map((entry) => {
+      if (entry.kind !== "missing-addend") throw new Error("Uppgiften saknar en saknad term.");
+      return entry;
+    });
+    return <SheetMissingAddend tasks={tasks} answers={answers} />;
+  }
   if (page.layout === "setup" || page.layout === "three-terms" || page.layout === "ten-friends") {
     const tasks = page.tasks.map((entry) => {
       if (entry.kind !== "setup") throw new Error("Uppgiften saknar additionsuppställning.");
@@ -84,10 +92,10 @@ function Worksheet({
 }
 
 export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
-  const [mode, setMode] = useState<Mode>("group");
+  const [mode, setMode] = useState<Mode>("custom");
   const [groupIndex, setGroupIndex] = useState(0);
   const [selected, setSelected] = useState<number[]>([]);
-  const [counts, setCounts] = useState<Record<number, string>>({});
+  const [pageCount, setPageCount] = useState("1");
   const [pages, setPages] = useState<AdditionWorksheet[]>([]);
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
@@ -103,6 +111,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
   const [fileName, setFileName] = useState("");
   const previewUrl = useRef<string | null>(null);
   const { mainProps, zoom, setZoom, zoomStep } = useSheetZoom();
+  const momentLegendId = useId();
 
   useEffect(
     () => () => {
@@ -113,14 +122,42 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
 
   const group = ADDITION_WORKSHEET_GROUPS[groupIndex]!;
   const presetGroups = mode === "series" ? additionWorksheetSeries(groupIndex) : [group];
+  const generationGroups = mode === "group" ? [group] : mode === "series" ? presetGroups : [];
   const presetMoments = [...new Set(presetGroups.flatMap((item) => item.moments))];
   const layout = selected.length ? additionWorksheetLayout(selected[0]!) : null;
   const perPage = layout ? additionWorksheetPageSize(layout) : 12;
-  const defaults = selected.length ? distributeAdditionMoments(selected, perPage) : [];
+  const minPageCount =
+    mode === "custom"
+      ? Math.max(1, Math.ceil(selected.length / perPage))
+      : Math.max(
+          1,
+          ...generationGroups.map((item) =>
+            Math.ceil(item.moments.length / additionWorksheetPageSize(item.layout)),
+          ),
+        );
+  const tasksPerPage =
+    mode === "custom"
+      ? perPage
+      : generationGroups.reduce((total, item) => total + additionWorksheetPageSize(item.layout), 0);
+  const maxPageCount = Math.max(1, Math.floor(1200 / tasksPerPage));
+  const pageCountValue = Number(pageCount);
+  const validPageCount =
+    Number.isSafeInteger(pageCountValue) &&
+    pageCountValue >= minPageCount &&
+    pageCountValue <= maxPageCount;
+  const defaults =
+    selected.length && validPageCount
+      ? distributeAdditionMoments(selected, pageCountValue * perPage)
+      : [];
   const create = useCallback(() => {
     if (mode === "custom" && selected.length === 0) {
       setPages([]);
       setError("");
+      return;
+    }
+    if (!validPageCount) {
+      setPages([]);
+      setError(`Ange mellan ${minPageCount} och ${maxPageCount} sidor.`);
       return;
     }
     try {
@@ -129,19 +166,20 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
         const selectedLayout = additionWorksheetLayout(selected[0]!);
         const selections = distributeAdditionMoments(
           selected,
-          additionWorksheetPageSize(selectedLayout),
-        ).map(({ moment, count }) => ({
-          moment,
-          count: counts[moment] === undefined ? count : Number(counts[moment]),
-        }));
+          pageCountValue * additionWorksheetPageSize(selectedLayout),
+        );
         next = createAdditionWorksheets(selections);
       } else {
-        const groups = mode === "group"
-          ? [ADDITION_WORKSHEET_GROUPS[groupIndex]!]
-          : additionWorksheetSeries(groupIndex);
+        const groups =
+          mode === "group"
+            ? [ADDITION_WORKSHEET_GROUPS[groupIndex]!]
+            : additionWorksheetSeries(groupIndex);
         next = groups.flatMap((item) =>
           createAdditionWorksheets(
-            distributeAdditionMoments(item.moments, additionWorksheetPageSize(item.layout)),
+            distributeAdditionMoments(
+              item.moments,
+              pageCountValue * additionWorksheetPageSize(item.layout),
+            ),
           ),
         );
       }
@@ -150,7 +188,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Arbetsbladen kunde inte skapas.");
     }
-  }, [mode, groupIndex, selected, counts]);
+  }, [mode, groupIndex, selected, pageCountValue, validPageCount, minPageCount, maxPageCount]);
 
   useEffect(() => {
     create();
@@ -217,9 +255,9 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
             <div className="flex flex-wrap gap-2">
               {(
                 [
-                  ["group", "Färdig momentgrupp"],
+                  ["custom", "Välj moment"],
+                  ["group", "Momentgrupp"],
                   ["series", "Progression - samma layout"],
-                  ["custom", "Välj moment själv"],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -287,8 +325,18 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
             </>
           ) : (
             <>
-              <fieldset>
-                <legend className="mb-2 text-sm font-medium">Välj moment</legend>
+              <fieldset aria-labelledby={momentLegendId}>
+                <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-medium">
+                  <span id={momentLegendId}>Välj moment</span>
+                  <button
+                    type="button"
+                    disabled={selected.length === 0}
+                    onClick={() => setSelected([])}
+                    className="rounded-md border border-input px-2 py-1 text-xs font-medium hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Rensa val
+                  </button>
+                </legend>
                 <p className="mb-2 text-xs text-muted-foreground">
                   Moment med en annan bladlayout är gråmarkerade. Avmarkera alla för att välja en
                   annan layout.
@@ -318,11 +366,6 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                                     ? [...previous, moment].sort((a, b) => a - b)
                                     : previous.filter((value) => value !== moment),
                                 );
-                                setCounts((previous) => {
-                                  const next = { ...previous };
-                                  delete next[moment];
-                                  return next;
-                                });
                               }}
                             />
                             <span>
@@ -339,28 +382,30 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                 <fieldset className="space-y-2">
                   <legend className="mb-2 text-sm font-medium">Antal uppgifter per moment</legend>
                   {defaults.map(({ moment, count }) => (
-                    <label key={moment} className="flex items-center justify-between gap-2 text-xs">
+                    <div key={moment} className="flex items-center justify-between gap-2 text-xs">
                       <span>Moment {moment}</span>
-                      <input
-                        type="number"
-                        min={1}
-                        step={1}
-                        value={counts[moment] ?? count}
-                        className="w-16 rounded-md border border-input bg-background px-2 py-1"
-                        onChange={(event) => {
-                          setCounts((previous) => ({ ...previous, [moment]: event.target.value }));
-                        }}
-                      />
-                    </label>
+                      <span>{count} uppgifter</span>
+                    </div>
                   ))}
                   <p className="text-xs text-muted-foreground">
-                    Antalet är jämnt fördelat från början och kan ändras. Fler uppgifter fördelas på
-                    flera blad.
+                    Uppgifterna fördelas så jämnt som möjligt över {pageCountValue} sidor.
                   </p>
                 </fieldset>
               )}
             </>
           )}
+          <label className="flex items-center justify-between gap-2 text-sm font-medium">
+            <span>Antal sidor</span>
+            <input
+              type="number"
+              min={minPageCount}
+              max={maxPageCount}
+              step={1}
+              value={pageCount}
+              className="w-16 rounded-md border border-input bg-background px-2 py-1"
+              onChange={(event) => setPageCount(event.target.value)}
+            />
+          </label>
           <button
             type="button"
             onClick={create}
@@ -376,32 +421,22 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      className={buttonClass(!ownSetup)}
-                      aria-pressed={!ownSetup}
-                      onClick={() => setOwnSetup(false)}
+                      className={`mode-toggle-button ${buttonClass(true)}`}
+                      onClick={() => setOwnSetup((current) => !current)}
                     >
-                      Färdig uppställning
+                      {ownSetup ? "Uppställning" : "Ej uppställning"}
                     </button>
-                    <button
-                      type="button"
-                      className={buttonClass(ownSetup)}
-                      aria-pressed={ownSetup}
-                      onClick={() => setOwnSetup(true)}
-                    >
-                      Egen uppställning
-                    </button>
+                    {ownSetup && (
+                      <button
+                        type="button"
+                        className={`mode-toggle-button ${buttonClass(true)}`}
+                        onClick={() => setOwnGrid(!ownGrid)}
+                      >
+                        {ownGrid ? "Utan rutnät" : "Med rutnät"}
+                      </button>
+                    )}
                   </div>
                 </fieldset>
-                {ownSetup && (
-                  <button
-                    type="button"
-                    className={buttonClass(ownGrid)}
-                    aria-pressed={ownGrid}
-                    onClick={() => setOwnGrid(!ownGrid)}
-                  >
-                    {ownGrid ? "Med rutnät" : "Utan rutnät"}
-                  </button>
-                )}
               </>
             )}
           <PrintContentChoice value={content} onChange={setContent} />

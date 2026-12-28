@@ -189,7 +189,7 @@ function BingoPage() {
               {numberRange === 75 ? "Brickor per sida" : "Brickor per A4"}: {perPage}
             </p>
             <button
-              className={`${button} border-green-300 bg-green-100 text-green-900 hover:bg-green-200`}
+              className={`mode-toggle-button ${button}`}
               type="button"
               onClick={() => setPerPage(alternatePerPage)}
             >
@@ -198,12 +198,11 @@ function BingoPage() {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button
-              className={`${button} ${free ? "bg-primary text-primary-foreground" : ""}`}
+              className={`mode-toggle-button ${button}`}
               type="button"
-              aria-pressed={free}
               onClick={() => setFree((value) => !value)}
             >
-              Fri mittruta
+              {free ? "Ta bort friruta" : "Lägg till friruta"}
             </button>
             <button className={button} type="button" onClick={resetSettings}>
               Återställ

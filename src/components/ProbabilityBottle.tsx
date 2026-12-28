@@ -234,7 +234,7 @@ export function ProbabilityBottle() {
             Skaka flaskan och jämför resultaten med andelarna i flaskan.
           </p>
         </div>
-        <Button type="button" variant="outline" onClick={toggleFullscreen}>
+        <Button type="button" variant="outline" className="mode-toggle-button" onClick={toggleFullscreen}>
           {full ? <Minimize /> : <Maximize />}
           {full ? "Stäng helskärm" : "Helskärm för smartboard"}
         </Button>
@@ -290,6 +290,7 @@ export function ProbabilityBottle() {
             <Button
               type="button"
               variant="outline"
+              className="mode-toggle-button"
               disabled={history.length === 0 || pendingDraws !== null}
               onClick={() => setShowAnswer((previous) => !previous)}
             >

@@ -624,7 +624,7 @@ function MallarPage({
                     <Button
                       type="button"
                       size="sm"
-                      className="h-7 px-3 text-xs font-semibold"
+                      className="mode-toggle-button h-7 px-3 text-xs font-semibold"
                       variant="outline"
                       onClick={() => setFractionShowValues((visible) => !visible)}
                     >
@@ -639,9 +639,8 @@ function MallarPage({
                     <Button
                       type="button"
                       size="sm"
-                      className="h-7 px-3 text-xs font-semibold"
+                      className="mode-toggle-button h-7 px-3 text-xs font-semibold"
                       variant={fractionVisibleColumns ? "default" : "outline"}
-                      aria-pressed={fractionVisibleColumns !== null}
                       onClick={() =>
                         fractionVisibleColumns
                           ? setFractionVisibleColumns(null)
@@ -723,8 +722,7 @@ function MallarPage({
                       type="button"
                       size="sm"
                       variant={circleColors ? "default" : "outline"}
-                      aria-pressed={circleColors}
-                      className="h-7 justify-self-start px-3 text-xs font-semibold"
+                      className="mode-toggle-button h-7 justify-self-start px-3 text-xs font-semibold"
                       onClick={() => setCircleColors((colors) => !colors)}
                     >
                       {circleColors ? "Visa svartvitt" : "Visa färg"}
@@ -733,8 +731,7 @@ function MallarPage({
                       type="button"
                       size="sm"
                       variant={circleShowPercent ? "default" : "outline"}
-                      aria-pressed={circleShowPercent}
-                      className="h-7 justify-self-start px-3 text-xs font-semibold"
+                      className="mode-toggle-button h-7 justify-self-start px-3 text-xs font-semibold"
                       onClick={() => setCircleShowPercent((visible) => !visible)}
                     >
                       {circleShowPercent ? "Dölj procent" : "Visa procent"}
@@ -743,8 +740,7 @@ function MallarPage({
                       type="button"
                       size="sm"
                       variant={circleShaded ? "default" : "outline"}
-                      aria-pressed={circleShaded}
-                      className="h-7 justify-self-start px-3 text-xs font-semibold"
+                      className="mode-toggle-button h-7 justify-self-start px-3 text-xs font-semibold"
                       onClick={() => setCircleShaded((shaded) => !shaded)}
                     >
                       {circleShaded ? "Dölj markering" : "Visa markering"}
@@ -764,8 +760,7 @@ function MallarPage({
                       type="button"
                       size="sm"
                       variant={circleShowValues ? "default" : "outline"}
-                      aria-pressed={circleShowValues}
-                      className="h-7 justify-self-start px-3 text-xs font-semibold"
+                      className="mode-toggle-button h-7 justify-self-start px-3 text-xs font-semibold"
                       onClick={() => setCircleShowValues((visible) => !visible)}
                     >
                       {circleShowValues ? "Dölj bråktal" : "Visa bråktal"}
@@ -774,8 +769,7 @@ function MallarPage({
                       type="button"
                       size="sm"
                       variant={circleShowMixedForm ? "default" : "outline"}
-                      aria-pressed={circleShowMixedForm}
-                      className="h-7 justify-self-start px-3 text-xs font-semibold"
+                      className="mode-toggle-button h-7 justify-self-start px-3 text-xs font-semibold"
                       aria-label={circleShowMixedForm ? "Dölj blandad form" : "Visa blandad form"}
                       onClick={() => setCircleShowMixedForm((visible) => !visible)}
                     >

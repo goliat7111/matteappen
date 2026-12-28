@@ -24,29 +24,23 @@ export function SetupStyleToggle({
         {showSetupStyle && ownSetup !== undefined && onChange && (
           <button
             type="button"
-            aria-pressed={ownSetup}
-            aria-label={ownSetup ? "Växla till uppställning" : "Växla till Ej uppst."}
+            aria-label={ownSetup ? "Växla till Ej uppst." : "Växla till uppställning"}
             onClick={() => onChange(!ownSetup)}
-            className="rounded-md bg-green-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-800"
+            className="mode-toggle-button rounded-md px-3 py-1.5 text-sm font-medium"
           >
-            {ownSetup ? "Uppst." : "Ej uppst."}
+            {ownSetup ? "Ej uppst." : "Uppst."}
           </button>
         )}
         {showClean && (
           <button
             type="button"
-            aria-pressed={isClean}
             onClick={() => {
               if (onCleanChange) onCleanChange(!isClean);
               else setLocalClean(!isClean);
             }}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-              isClean
-                ? "bg-green-700 text-white hover:bg-green-800"
-                : "border border-input bg-background text-foreground hover:bg-accent"
-            }`}
+            className="mode-toggle-button rounded-md px-3 py-1.5 text-sm font-medium"
           >
-            Clean
+            {isClean ? "Vanlig layout" : "Clean"}
           </button>
         )}
       </div>

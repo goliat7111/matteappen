@@ -6,14 +6,10 @@ import {
 } from "./addition-moments";
 
 export type AdditionWorksheetLayout =
-  | "setup"
-  | "three-terms"
-  | "ten-friends"
-  | "fraction"
-  | "signed";
+  "setup" | "three-terms" | "ten-friends" | "missing-addend" | "fraction" | "signed";
 
 export function additionWorksheetPageSize(layout: AdditionWorksheetLayout) {
-  if (layout === "ten-friends") return 30;
+  if (layout === "ten-friends" || layout === "missing-addend") return 30;
   return layout === "three-terms" ? 8 : 12;
 }
 
@@ -21,6 +17,7 @@ export function additionWorksheetLayout(moment: number): AdditionWorksheetLayout
   if (!Number.isInteger(moment) || moment < 1 || moment > ADDITION_MOMENTS.length)
     throw new RangeError("Okänt additionsmoment.");
   if (moment === 3) return "ten-friends";
+  if (moment === 6) return "missing-addend";
   if ((moment >= 25 && moment <= 27) || moment === 33) return "three-terms";
   if (moment <= 33) return "setup";
   if (moment <= 39) return "fraction";
@@ -33,6 +30,50 @@ export type AdditionWorksheetGroup = {
   layout: AdditionWorksheetLayout;
   moments: number[];
 };
+
+export type MissingAddendWorksheetTask = {
+  kind: "missing-addend";
+  known: number;
+  answer: number;
+  unknownFirst: boolean;
+};
+
+type AdditionWorksheetTask = AdditionMomentTask | MissingAddendWorksheetTask;
+
+function shuffle<T>(values: readonly T[], random: () => number): T[] {
+  const result = [...values];
+  for (let index = result.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [result[index], result[swapIndex]] = [result[swapIndex]!, result[index]!];
+  }
+  return result;
+}
+
+function generateMissingAddendTasks(
+  count: number,
+  random: () => number,
+): MissingAddendWorksheetTask[] {
+  const tasks: MissingAddendWorksheetTask[] = [];
+  while (tasks.length < count) {
+    const knownNumbers = shuffle(
+      Array.from({ length: 19 }, (_, index) => index + 1),
+      random,
+    );
+    const firstUnknownFirst = random() < 0.5;
+    const firstPass = knownNumbers.map((known, index) => ({
+      kind: "missing-addend" as const,
+      known,
+      answer: 20 - known,
+      unknownFirst: index % 2 === 0 ? firstUnknownFirst : !firstUnknownFirst,
+    }));
+    const variations = [
+      ...firstPass,
+      ...firstPass.map((task) => ({ ...task, unknownFirst: !task.unknownFirst })),
+    ];
+    tasks.push(...variations.slice(0, Math.min(30, count - tasks.length)));
+  }
+  return tasks;
+}
 
 export const ADDITION_WORKSHEET_GROUPS: AdditionWorksheetGroup[] = ADDITION_GROUPS.flatMap(
   (group) => {
@@ -105,7 +146,7 @@ export function distributeAdditionMoments(moments: readonly number[], perPage: n
 export type AdditionWorksheet = {
   layout: AdditionWorksheetLayout;
   moments: number[];
-  tasks: AdditionMomentTask[];
+  tasks: AdditionWorksheetTask[];
 };
 
 export function createAdditionWorksheets(
@@ -126,10 +167,13 @@ export function createAdditionWorksheets(
 
   const perPage = additionWorksheetPageSize(layout);
   const entries = selections.flatMap(({ moment, count }) => {
-    const tasks: AdditionMomentTask[] = [];
-    while (tasks.length < count) {
-      const batch = Math.min(24, count - tasks.length);
-      tasks.push(...generateAdditionMoment(moment, batch, random));
+    const tasks: AdditionWorksheetTask[] =
+      moment === 6 ? generateMissingAddendTasks(count, random) : [];
+    if (moment !== 6) {
+      while (tasks.length < count) {
+        const batch = Math.min(24, count - tasks.length);
+        tasks.push(...generateAdditionMoment(moment, batch, random));
+      }
     }
     return tasks.map((task) => ({ moment, task }));
   });

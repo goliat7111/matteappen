@@ -243,8 +243,13 @@ function Funktionsmaskinen() {
           )}
           {stage === "4-6" && !useCustomFunctions && !ownOnly && (
             <div className="flex items-center gap-1">
-              <Button type="button" variant={challenge ? "default" : "outline"} className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal" aria-pressed={challenge} onClick={() => setChallenge((value) => !value)}>
-                Utmaning: baklänges-subtraktion
+              <Button
+                type="button"
+                variant={challenge ? "default" : "outline"}
+                className="mode-toggle-button h-auto min-h-9 min-w-0 flex-1 whitespace-normal"
+                onClick={() => setChallenge((value) => !value)}
+              >
+                {challenge ? "Vanlig subtraktion" : "Utmaning: baklänges-subtraktion"}
               </Button>
               {exerciseInfo}
             </div>
@@ -263,7 +268,7 @@ function Funktionsmaskinen() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full whitespace-normal"
+                className="mode-toggle-button w-full whitespace-normal"
                 aria-expanded={showCustomFunctions}
                 onClick={() => setShowCustomFunctions((visible) => !visible)}
               >

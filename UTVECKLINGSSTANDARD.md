@@ -1,6 +1,6 @@
 MATTEAPPEN – UTVECKLINGSSTANDARD
-Version: 1.0
-Datum: 2026-12-14
+Version: 1.2
+Datum: 2026-12-28
 Status: Fastställd
 
 SYFTE
@@ -209,6 +209,13 @@ Appens olika delar ska ha ett sammanhängande visuellt uttryck.
 
 Krav
 Konsekventa knappar och reglage.
+En enskild knapp som växlar mellan två lägen ska visa det alternativa läget
+som går att välja, inte det aktiva läget. Knappens text ska beskriva samma
+val som dess tillgängliga namn. Använd inte `aria-pressed` för en sådan
+åtgärdsknapp; visa det aktuella läget separat om det behöver framgå. Regeln
+gäller hela programmet. Grupper med en knapp per fast alternativ behåller
+alternativens namn och markerar det valda alternativet. Växlingsknappar ska
+ha bakgrundsfärgen `#26b63e` i båda lägena.
 Genomtänkt färganvändning.
 Läsbara matematiska figurer.
 Inga överlappande objekt.

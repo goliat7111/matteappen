@@ -51,7 +51,7 @@ export function ProbabilityLive({ questions }: { questions: ProbabilityQuestion[
         <span data-live-counter className="text-lg font-semibold">Fråga {index + 1} av {questions.length}</span>
         <Button size="lg" disabled={index === questions.length - 1} onClick={() => go(1)}>Nästa<ChevronRight /></Button>
         <Button variant="outline" onClick={() => setShown(true)} disabled={shown}><Eye />Visa svaret</Button>
-        <Button className="ml-auto" onClick={toggleFull}>{full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}</Button>
+        <Button className="mode-toggle-button ml-auto" onClick={toggleFull}>{full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}</Button>
       </div>
 
       <p data-live-question className={`font-semibold leading-snug ${full ? "text-4xl sm:text-5xl" : "text-2xl sm:text-3xl"}`}>{q.text}</p>

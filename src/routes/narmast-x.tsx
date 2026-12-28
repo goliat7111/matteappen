@@ -171,16 +171,13 @@ function NarmastX() {
             Alla tärningar måste användas
           </label>
           <div className="flex items-center justify-between gap-3 text-sm font-medium">
-            <span id="parens-label">Parenteser</span>
+            <span>Parenteser</span>
             <button
               type="button"
-              role="switch"
-              aria-checked={parens}
-              aria-labelledby="parens-label"
               onClick={() => setParens((v) => !v)}
-              className={`h-9 min-w-28 rounded-md border px-3 text-sm font-semibold ${parens ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background text-foreground hover:bg-accent"}`}
+              className="mode-toggle-button h-9 min-w-28 rounded-md border px-3 text-sm font-semibold"
             >
-              {parens ? "Tillåtna" : "Inte tillåtna"}
+              {parens ? "Stäng av parenteser" : "Tillåt parenteser"}
             </button>
           </div>
           <label className="block text-sm font-medium">

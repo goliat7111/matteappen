@@ -253,9 +253,7 @@ function BlandadeMallarPage() {
                 <Button
                   type="button"
                   size="sm"
-                  className="bg-green-600 text-white hover:bg-green-700"
-                  aria-label="Rutnät på elevbladet"
-                  aria-pressed={showGrid}
+                  className="mode-toggle-button"
                   onClick={() => setShowGrid(!showGrid)}
                 >
                   {showGrid ? "Tom ruta" : "Rutnät"}

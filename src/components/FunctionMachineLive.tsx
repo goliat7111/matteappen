@@ -163,14 +163,23 @@ export function FunctionMachineLive({
         {full && <div className="flex items-center gap-2" role="group" aria-label="Stadium">
           {STAGES.map((s) => <Button key={s} size="lg" variant={stage === s ? "default" : "outline"} aria-pressed={stage === s} onClick={() => setStage(s)}>Åk {s.replace("-", "–")}</Button>)}
         </div>}
-        {full && stage === "4-6" && !useCustomRules && <Button type="button" variant={challenge ? "default" : "outline"} aria-pressed={challenge} onClick={() => setChallenge(!challenge)}>Utmaning: baklänges-subtraktion</Button>}
+        {full && stage === "4-6" && !useCustomRules && (
+          <Button
+            type="button"
+            variant={challenge ? "default" : "outline"}
+            className="mode-toggle-button"
+            onClick={() => setChallenge(!challenge)}
+          >
+            {challenge ? "Vanlig subtraktion" : "Utmaning: baklänges-subtraktion"}
+          </Button>
+        )}
         <Button variant="secondary" disabled={!rule} onClick={newMachine}><Shuffle />Ny maskin</Button>
-        <Button variant="outline" disabled={!rule} onClick={() => setRevealed((v) => !v)}>{revealed ? <EyeOff /> : <Eye />}{revealed ? "Dölj regeln" : "Visa regeln"}</Button>
+        <Button className="mode-toggle-button" variant="outline" disabled={!rule} onClick={() => setRevealed((v) => !v)}>{revealed ? <EyeOff /> : <Eye />}{revealed ? "Dölj regeln" : "Visa regeln"}</Button>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="size-4" checked={guessFirst} onChange={(e) => setGuessFirst(e.target.checked)} />
           Klassen gissar först
         </label>
-        <Button className="ml-auto" onClick={toggleFull}>{full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}</Button>
+        <Button className="mode-toggle-button ml-auto" onClick={toggleFull}>{full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}</Button>
       </div>
 
       {rule && <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.8fr)_auto_minmax(0,1fr)]">
@@ -212,7 +221,7 @@ export function FunctionMachineLive({
               <input id="machine-proposal" autoComplete="off" value={proposedFunction} onChange={(event) => setProposedFunction(event.target.value)} placeholder="t.ex. y = 20 − x"
                 className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-2 text-center text-lg font-bold" />
               </div>
-              <Button type="button" variant="outline" className="h-auto min-h-9 w-full whitespace-normal px-2 py-2 text-sm" aria-expanded={showFunctionKeys} aria-controls="machine-function-keys" onClick={() => setShowFunctionKeys((shown) => !shown)}>
+              <Button type="button" variant="outline" className="mode-toggle-button h-auto min-h-9 w-full whitespace-normal px-2 py-2 text-sm" aria-expanded={showFunctionKeys} aria-controls="machine-function-keys" onClick={() => setShowFunctionKeys((shown) => !shown)}>
                 {showFunctionKeys ? "Dölj funktionsknappar" : "Visa funktionsknappar"}
               </Button>
               {showFunctionKeys && <div id="machine-function-keys" className="grid grid-cols-3 gap-1" role="group" aria-label="Funktionsknappar">
@@ -229,7 +238,7 @@ export function FunctionMachineLive({
               <input id="machine-guess" inputMode="decimal" autoComplete="off" value={guess} disabled={!waiting} onChange={(e) => { setGuess(e.target.value); setGuessError(""); }}
                 className="h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background text-center text-xl font-bold disabled:opacity-70" />
               </div>
-              <Button type="button" variant="outline" className="h-auto min-h-9 w-full whitespace-normal px-2 py-2 text-sm" aria-expanded={showGuessKeys} aria-controls="machine-guess-keys" onClick={() => setShowGuessKeys((shown) => !shown)}>
+              <Button type="button" variant="outline" className="mode-toggle-button h-auto min-h-9 w-full whitespace-normal px-2 py-2 text-sm" aria-expanded={showGuessKeys} aria-controls="machine-guess-keys" onClick={() => setShowGuessKeys((shown) => !shown)}>
                 {showGuessKeys ? "Dölj sifferknappar" : "Visa sifferknappar"}
               </Button>
               {showGuessKeys && <div id="machine-guess-keys" className="space-y-1.5">

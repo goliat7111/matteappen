@@ -133,11 +133,10 @@ export function BlockModelToolbar({
         <Grid2X2 aria-hidden="true" /> Dela i
       </button>
       <button
-        className={`${buttonClass} ${placingText ? "bm-tool-active" : ""}`}
+        className={`mode-toggle-button ${buttonClass} ${placingText ? "bm-tool-active" : ""}`}
         onClick={onAddText}
-        aria-pressed={placingText}
       >
-        <Type aria-hidden="true" /> {placingText ? "Klicka på ytan" : "Text"}
+        <Type aria-hidden="true" /> {placingText ? "Avbryt textplacering" : "Text"}
       </button>
       <div className="bm-symbol-tool" role="group" aria-label="Lägg till okänd storhet">
         <button
@@ -193,9 +192,8 @@ export function BlockModelToolbar({
         )}
       <span className="bm-toolbar-divider" aria-hidden="true" />
       <button
-        className={`${buttonClass} ${activeTool === "pen" ? "bm-tool-active" : ""}`}
+        className={`mode-toggle-button ${buttonClass} ${activeTool === "pen" ? "bm-tool-active" : ""}`}
         onClick={() => onToolChange(activeTool === "pen" ? "select" : "pen")}
-        aria-pressed={activeTool === "pen"}
       >
         {activeTool === "pen" ? <Hand aria-hidden="true" /> : <PenLine aria-hidden="true" />}
         {activeTool === "pen" ? "Markera" : "Penna"}

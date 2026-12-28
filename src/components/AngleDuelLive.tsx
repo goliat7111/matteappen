@@ -169,7 +169,7 @@ export function AngleDuelLive({ seed, level }: { seed: number; level: AngleLevel
           <RotateCcw />
           Börja om
         </Button>
-        <Button className="ml-auto" onClick={toggleFull}>
+        <Button className="mode-toggle-button ml-auto" onClick={toggleFull}>
           {full ? <Minimize /> : <Maximize />}
           {full ? "Stäng helskärm" : "Helskärm för smartboard"}
         </Button>

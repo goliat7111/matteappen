@@ -507,11 +507,10 @@ export function AddSubPage({
                 </label>
                 <button
                   type="button"
-                  className={btn(!friendIncludeZero)}
-                  aria-pressed={!friendIncludeZero}
+                  className={`mode-toggle-button ${btn(!friendIncludeZero)}`}
                   onClick={() => setFriendIncludeZero((include) => !include)}
                 >
-                  Utan 0
+                  {friendIncludeZero ? "Utan 0" : "Med 0"}
                 </button>
               </div>
               {op === "add" && (

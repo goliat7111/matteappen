@@ -57,7 +57,7 @@ export function MultiplicationChainLive() {
         <Button variant="outline" disabled={game.history.length === 0} onClick={() => { setGame((current) => undoChainMove(current)); setError(""); }}>
           <Undo2 />Ångra sista draget
         </Button>
-        <Button className="ml-auto" onClick={toggleFull}>
+        <Button className="mode-toggle-button ml-auto" onClick={toggleFull}>
           {full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}
         </Button>
       </div>

@@ -168,6 +168,7 @@ function SudokuPage() {
                 <Button
                   type="button"
                   variant="outline"
+                  className="mode-toggle-button"
                   onClick={() => setShowSolution((current) => !current)}
                 >
                   {showSolution ? (
@@ -181,7 +182,7 @@ function SudokuPage() {
                   <RotateCcw className="mr-2 h-4 w-4" />
                   Ny ruta
                 </Button>
-                <Button type="button" variant="outline" onClick={toggleFullscreen}>
+                <Button type="button" variant="outline" className="mode-toggle-button" onClick={toggleFullscreen}>
                   <Maximize className="mr-2 h-4 w-4" />
                   Helskärm
                 </Button>
@@ -216,7 +217,7 @@ function SudokuPage() {
                 <Button type="button" size="sm" variant="outline" onClick={() => zoomStep(1)}>
                   +
                 </Button>
-                <Button type="button" size="sm" onClick={toggleFullscreen}>
+                <Button type="button" size="sm" className="mode-toggle-button" onClick={toggleFullscreen}>
                   <Minimize className="mr-2 h-4 w-4" />
                   Avsluta helskärm
                 </Button>

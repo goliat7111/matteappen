@@ -100,8 +100,19 @@
   cursor: pointer;
 }
 
+.bm-tool-button.mode-toggle-button {
+  border-color: #26b63e;
+  background-color: #26b63e;
+  color: #000;
+}
+
 .bm-tool-button:hover:not(:disabled) {
   background: var(--accent);
+}
+
+.bm-tool-button.mode-toggle-button:hover:not(:disabled) {
+  background-color: #26b63e;
+  filter: brightness(0.94);
 }
 
 .bm-tool-primary {
@@ -118,6 +129,12 @@
   border-color: var(--primary);
   background: color-mix(in oklch, var(--primary) 12%, white);
   color: var(--primary);
+}
+
+.bm-tool-button.mode-toggle-button.bm-tool-active {
+  border-color: #26b63e;
+  background-color: #26b63e;
+  color: #000;
 }
 
 .bm-symbol-tool {

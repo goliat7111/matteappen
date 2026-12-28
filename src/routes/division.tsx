@@ -508,15 +508,11 @@ function DivisionPage() {
               <div className="space-y-2 text-sm text-muted-foreground">
                 <button
                   type="button"
-                  aria-pressed={showComplexityMatrix}
+                  aria-expanded={showComplexityMatrix}
                   onClick={() => setShowComplexityMatrix((value) => !value)}
-                  className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
-                    showComplexityMatrix
-                      ? "border-green-600 bg-green-600 text-white hover:bg-green-700"
-                      : "border-input bg-background text-foreground hover:bg-accent"
-                  }`}
+                  className="mode-toggle-button rounded-md border px-2.5 py-1 text-xs font-medium"
                 >
-                  Komplexitetsmatris
+                  {showComplexityMatrix ? "Dölj komplexitetsmatris" : "Visa komplexitetsmatris"}
                 </button>
                 {showComplexityMatrix && (
                   <div className="rounded-md border border-border bg-muted/30 p-3">

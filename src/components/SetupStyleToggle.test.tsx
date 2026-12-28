@@ -3,18 +3,24 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SetupStyleToggle } from "./SetupStyleToggle";
 
 describe("SetupStyleToggle", () => {
-  it("offers the blank-box choice when a ready-made setup is active", () => {
-    const markup = renderToStaticMarkup(<SetupStyleToggle ownSetup={false} onChange={() => {}} />);
-
-    expect(markup).toContain('aria-label="Växla till Ej uppst."');
-    expect(markup).toContain(">Ej uppst.</button>");
-  });
-
-  it("offers the setup choice when a blank box is active", () => {
-    const markup = renderToStaticMarkup(<SetupStyleToggle ownSetup onChange={() => {}} />);
+  it("offers the setup choice when a ready-made setup is active", () => {
+    const markup = renderToStaticMarkup(
+      <SetupStyleToggle ownSetup={false} onChange={() => {}} showClean={false} />,
+    );
 
     expect(markup).toContain('aria-label="Växla till uppställning"');
     expect(markup).toContain(">Uppst.</button>");
+    expect(markup).not.toContain("aria-pressed");
+  });
+
+  it("offers the blank-box choice when a setup is active", () => {
+    const markup = renderToStaticMarkup(
+      <SetupStyleToggle ownSetup onChange={() => {}} showClean={false} />,
+    );
+
+    expect(markup).toContain('aria-label="Växla till Ej uppst."');
+    expect(markup).toContain(">Ej uppst.</button>");
+    expect(markup).not.toContain("aria-pressed");
   });
 
   it("keeps the same button color in both modes", () => {
@@ -22,8 +28,7 @@ describe("SetupStyleToggle", () => {
       <SetupStyleToggle ownSetup={false} onChange={() => {}} />,
     );
     const setup = renderToStaticMarkup(<SetupStyleToggle ownSetup onChange={() => {}} />);
-    const buttonClass =
-      "rounded-md bg-green-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-800";
+    const buttonClass = "mode-toggle-button rounded-md px-3 py-1.5 text-sm font-medium";
 
     expect(blankBox).toContain(buttonClass);
     expect(setup).toContain(buttonClass);
@@ -31,12 +36,12 @@ describe("SetupStyleToggle", () => {
 
   it("places a Clean toggle beside the setup style button", () => {
     const markup = renderToStaticMarkup(<SetupStyleToggle ownSetup onChange={() => {}} />);
-    const setupIndex = markup.indexOf(">Uppst.</button>");
+    const setupIndex = markup.indexOf(">Ej uppst.</button>");
     const cleanIndex = markup.indexOf(">Clean</button>");
 
     expect(setupIndex).toBeGreaterThan(-1);
     expect(cleanIndex).toBeGreaterThan(setupIndex);
-    expect(markup).toContain('aria-pressed="false"');
+    expect(markup).not.toContain("aria-pressed");
   });
 
   it("can show Clean without a setup-style toggle for other twelve-task worksheets", () => {
@@ -52,7 +57,8 @@ describe("SetupStyleToggle", () => {
       <SetupStyleToggle showSetupStyle={false} clean onCleanChange={() => {}} />,
     );
 
-    expect(markup).toContain('aria-pressed="true"');
+    expect(markup).toContain(">Vanlig layout</button>");
+    expect(markup).not.toContain("aria-pressed");
   });
 
   it("can hide Clean when the selected worksheet does not have twelve tasks", () => {
@@ -60,7 +66,7 @@ describe("SetupStyleToggle", () => {
       <SetupStyleToggle ownSetup onChange={() => {}} showClean={false} />,
     );
 
-    expect(markup).toContain(">Uppst.</button>");
+    expect(markup).toContain(">Ej uppst.</button>");
     expect(markup).not.toContain(">Clean</button>");
   });
 });

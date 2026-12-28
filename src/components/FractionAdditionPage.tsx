@@ -214,8 +214,7 @@ export function FractionAdditionPage<T extends string>({
               type="button"
               size="sm"
               variant={showPictures ? "default" : "outline"}
-              aria-label="Bildstöd"
-              aria-pressed={showPictures}
+              className="mode-toggle-button"
               onClick={() => setShowPictures((shown) => !shown)}
             >
               {showPictures ? "Dölj bildstöd" : "Visa bildstöd"}
@@ -260,11 +259,10 @@ export function FractionAdditionPage<T extends string>({
             <Button
               type="button"
               size="sm"
-              aria-label="Bildfärg"
-              aria-pressed={colors}
+              className="mode-toggle-button"
               onClick={() => setColors((previous) => !previous)}
             >
-              {colors ? "Färg" : "Svartvitt"}
+              {colors ? "Svartvitt" : "Färg"}
             </Button>
           </fieldset>
           <PrintContentChoice value={content} onChange={setContent} />

@@ -43,7 +43,7 @@ export function AlgebraRaceLive() {
     <div className="mb-4 flex flex-wrap gap-2">
       <Button variant="secondary" onClick={() => reset()}><RotateCcw />Börja om</Button>
       <Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (!previous) return; setGame(previous); setHistory(old => old.slice(0, -1)); clearTurn(); setMessage(""); }}><Undo2 />Ångra</Button>
-      <Button className="ml-auto" onClick={toggleFull}>{full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}</Button>
+      <Button className="mode-toggle-button ml-auto" onClick={toggleFull}>{full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}</Button>
     </div>
     <div className={`grid gap-5 ${full ? "lg:grid-cols-[minmax(0,1fr)_340px]" : "xl:grid-cols-[minmax(0,1fr)_300px]"}`}>
       <AlgebraRaceBoard game={game} />
@@ -60,7 +60,7 @@ export function AlgebraRaceLive() {
             <div className="grid grid-cols-3 gap-1">{["1", "2", "3", "4", "5", "6", "7", "8", "9", "−", "0", "delete"].map(key => <Button key={key} variant="outline" aria-label={key === "delete" ? "Sudda sista siffran" : key === "−" ? "Byt tecken" : `Siffra ${key}`} onClick={() => { setAnswer(old => key === "delete" ? old.slice(0, -1) : key === "−" ? old.startsWith("-") ? old.slice(1) : `-${old}` : old + key); setError(""); }}>{key === "delete" ? <Delete /> : key}</Button>)}</div>
             {error && <p role="alert" className="font-semibold text-destructive">{error}</p>}
             <Button className="w-full" onClick={move}>Flytta hästen</Button>
-            <Button variant="ghost" className="w-full" onClick={() => setRevealed(v => !v)}><Eye />{revealed ? "Dölj svaret" : "Visa svaret"}</Button>
+            <Button variant="ghost" className="mode-toggle-button w-full" onClick={() => setRevealed(v => !v)}><Eye />{revealed ? "Dölj svaret" : "Visa svaret"}</Button>
             {revealed && <p className="text-center font-semibold">r = {dice[0]}, g = {dice[1]} → {steps} steg</p>}
           </div>}
         </>}

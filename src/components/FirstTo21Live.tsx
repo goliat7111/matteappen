@@ -59,7 +59,7 @@ export function FirstTo21Live() {
           <Undo2 />
           Ångra sista draget
         </Button>
-        <Button className="ml-auto" onClick={toggleFull}>
+        <Button className="mode-toggle-button ml-auto" onClick={toggleFull}>
           {full ? <Minimize /> : <Maximize />}
           {full ? "Stäng helskärm" : "Helskärm för smartboard"}
         </Button>

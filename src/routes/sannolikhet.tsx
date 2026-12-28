@@ -90,7 +90,7 @@ function Sannolikhet() {
                 Förbered en egen flaska för förevisning eller slumpa ett dolt innehåll. Skaka en gång
                 i taget eller simulera många skakningar och undersök resultaten.
               </p>
-              <Button type="button" variant="secondary" className="w-full" onClick={() => setView(view === "bottle" ? "bottle-sheet" : "bottle")}>
+              <Button type="button" variant="secondary" className="mode-toggle-button w-full" onClick={() => setView(view === "bottle" ? "bottle-sheet" : "bottle")}>
                 {view === "bottle" ? "Visa flaskprotokoll" : "Tillbaka till flaskexperimentet"}
               </Button>
             </>
