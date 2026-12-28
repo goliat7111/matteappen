@@ -83,3 +83,11 @@ Om regler eller instruktioner verkar stå i konflikt ska konflikten redovisas in
 - Kör relevanta tester, TypeScript och ESLint före commit.
 - Om en fil innehåller äldre formateringsfel ska omfattningen bedömas innan hela filen formateras.
 - Om formateringen påverkar fler filer än avsett ska arbetet avbrytas och rapporteras.
+
+# CSS och layoutansvar
+
+- Undersök alltid befintliga CSS-regler innan nya regler skapas. Identifiera ansvarig komponent och CSS-selektor samt andra aktiviteter som använder samma klasser.
+- Undvik att lägga nya överstyrningar ovanpå befintliga regler för att lösa layoutproblem; ändra i första hand den befintliga ansvariga regeln.
+- Avgränsa nya speciallayouter tydligt till avsedda aktiviteter och bevara avsiktliga pedagogiska skillnader mellan arbetsblad.
+- Kontrollera både elevblad och facit samt kör relevanta Vitest- och Playwright-tester efter layoutändringar.
+- Kontrollera PDF och utskrift när ändringen påverkar A4 eller sidindelning.
