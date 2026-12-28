@@ -3,8 +3,10 @@ import { addCarries, addSubResult, hasRegroup, maxDec, scaledTerms } from "./add
 import {
   ADDITION_GRADES,
   ADDITION_GROUPS,
+  ADDITION_MENTAL_MATH_MOMENTS,
   ADDITION_MOMENTS,
   generateAdditionMoment,
+  supportsAdditionMentalMath,
   signedSum,
 } from "./addition-moments";
 import { sumFractionTerms } from "./fraction-addition";
@@ -49,6 +51,86 @@ describe("additionens 44 moment", () => {
     ).toEqual(ADDITION_MOMENTS.map((_, index) => index + 1));
   });
 
+  it("begränsar huvudräkning till den gemensamma momentlistan och skapar 30 uppgifter", () => {
+    expect(ADDITION_MENTAL_MATH_MOMENTS).toEqual([1, 2, 4, 5, 6, 7, 8, 10, 14, 34, 35]);
+
+    for (const moment of ADDITION_MENTAL_MATH_MOMENTS) {
+      expect(supportsAdditionMentalMath(moment)).toBe(true);
+      const tasks = generateAdditionMoment(moment, 30, randomSource());
+      expect(tasks).toHaveLength(30);
+      if (moment <= 33) {
+        expect(tasks.every((entry) => entry.kind === "setup")).toBe(true);
+      } else {
+        expect(tasks.every((entry) => entry.kind === "fraction")).toBe(true);
+        for (const entry of tasks) {
+          if (entry.kind !== "fraction") throw new Error("Momentet ska skapa bråkuppgifter.");
+          const [a, b] = entry.task.terms;
+          if (!a || !b) throw new Error("Bråkterm saknas.");
+          expect(a.d).toBe(b.d);
+          if (moment === 35) expect(a.n + b.n).toBeGreaterThan(a.d);
+        }
+      }
+    }
+
+    for (const moment of [3, 9, 33, 36]) {
+      expect(supportsAdditionMentalMath(moment)).toBe(false);
+    }
+
+    for (const moment of [9, 33, 36]) {
+      expect(() => generateAdditionMoment(moment, 30, randomSource())).toThrow(RangeError);
+    }
+  });
+
+  it("fördelar moment 23 jämnt mellan större och mindre tal först", () => {
+    for (const count of [12, 24]) {
+      const tasks = generateAdditionMoment(23, count, randomSource());
+      const orders = tasks.map((entry) => {
+        if (entry.kind !== "setup") throw new Error("Moment 23 är inte en uppställning.");
+        const [first, second] = entry.task.terms;
+        return first! > second! ? "större först" : "mindre först";
+      });
+
+      expect(orders.filter((order) => order === "större först")).toHaveLength(count / 2);
+      expect(orders.filter((order) => order === "mindre först")).toHaveLength(count / 2);
+    }
+
+    const oddTasks = generateAdditionMoment(23, 11, randomSource());
+    const largerFirst = oddTasks.filter(
+      (entry) => entry.kind === "setup" && entry.task.terms[0]! > entry.task.terms[1]!,
+    ).length;
+    expect(Math.abs(largerFirst - (oddTasks.length - largerFirst))).toBe(1);
+  });
+
+  it("blandar tre- och fyrsiffriga uppgifter i moment 27", () => {
+    for (const count of [6, 8, 12, 24]) {
+      const digitCounts = generateAdditionMoment(27, count, randomSource()).map((entry) => {
+        if (entry.kind !== "setup") throw new Error("Moment 27 är inte en uppställning.");
+        const positions = entry.task.terms.map((term) => String(term).length);
+        expect(positions).toHaveLength(4);
+        expect(new Set(positions).size).toBe(1);
+        expect([3, 4]).toContain(positions[0]);
+        return positions[0]!;
+      });
+
+      expect(digitCounts.filter((digits) => digits === 3)).toHaveLength(count / 2);
+      expect(digitCounts.filter((digits) => digits === 4)).toHaveLength(count / 2);
+      expect(digitCounts.slice(0, count / 2).every((digits) => digits === 3)).toBe(true);
+      expect(digitCounts.slice(count / 2).every((digits) => digits === 4)).toBe(true);
+    }
+
+    const oddTasks = generateAdditionMoment(27, 11, randomSource());
+    const oddDigitCounts = oddTasks.map((entry) => {
+      if (entry.kind !== "setup") throw new Error("Moment 27 är inte en uppställning.");
+      return String(entry.task.terms[0]).length;
+    });
+    expect(
+      oddDigitCounts.slice(0, Math.ceil(oddTasks.length / 2)).every((digits) => digits === 3),
+    ).toBe(true);
+    expect(
+      oddDigitCounts.slice(Math.ceil(oddTasks.length / 2)).every((digits) => digits === 4),
+    ).toBe(true);
+  });
+
   it("genererar uppgifter med rätt talområde och växling för varje heltals- och decimalmoment", () => {
     const random = randomSource();
     for (let moment = 1; moment <= 33; moment++) {
@@ -83,7 +165,13 @@ describe("additionens 44 moment", () => {
         if (moment === 20) check(sum <= 10000 && !hasRegroup(t));
         if (moment === 21) check(sum <= 10000 && c(1) > 0 && c(2) === 0 && c(3) > 0);
         if (moment === 22) check(a % 100 === 99 && b < 10 && c(1) > 0 && c(2) > 0);
-        if (moment === 23) check(a >= 10000 && b >= 100 && b < 1000 && sum <= 100000);
+        if (moment === 23)
+          check(
+            Math.max(a, b) >= 10000 &&
+              Math.min(a, b) >= 100 &&
+              Math.min(a, b) < 1000 &&
+              sum <= 100000,
+          );
         if (moment === 24)
           check(
             a >= 100000 && b >= 100000 && sum <= 1000000 && carry.filter((n) => n > 0).length >= 2,

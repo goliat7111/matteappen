@@ -1575,6 +1575,59 @@ body {
   flex-direction: column;
   height: 297mm;
 }
+.mental-math-page {
+  display: flex;
+  flex-direction: column;
+  height: 297mm;
+}
+.mental-math-instruction {
+  margin: 3mm 0 2mm;
+  font-size: 12px;
+}
+.mental-math-grid {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  column-gap: 2mm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mental-math-task {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5mm;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.mental-math-number {
+  flex: none;
+  color: var(--sheet-muted);
+  font-size: 10px;
+}
+.mental-math-expression {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5mm;
+}
+.mental-math-expression .fraction-wall-value {
+  font-size: 11pt;
+}
+.mental-math-expression .fraction-wall-bar {
+  margin-bottom: 0.25em;
+}
+.mental-math-blank {
+  display: inline-block;
+  width: 10mm;
+  height: 4mm;
+  border-bottom: 0.3mm solid currentColor;
+}
 .addsub-page .addsub-grid {
   flex: 1;
   min-height: 0;

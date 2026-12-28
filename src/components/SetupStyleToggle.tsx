@@ -9,6 +9,9 @@ export function SetupStyleToggle({
   clean,
   onCleanChange,
   onRandomize,
+  headMath,
+  onHeadMathChange,
+  headMathAlternateLabel = "Uppställning",
 }: {
   ownSetup?: boolean;
   onChange?: (ownSetup: boolean) => void;
@@ -17,9 +20,13 @@ export function SetupStyleToggle({
   clean?: boolean;
   onCleanChange?: (clean: boolean) => void;
   onRandomize?: () => void;
+  headMath?: boolean;
+  onHeadMathChange?: (headMath: boolean) => void;
+  headMathAlternateLabel?: string;
 }) {
   const [localClean, setLocalClean] = useState(false);
   const isClean = clean ?? localClean;
+  const headMathTarget = headMath ? headMathAlternateLabel : "Huvudräkning";
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium">Utformning av elevblad</legend>
@@ -44,6 +51,16 @@ export function SetupStyleToggle({
             className="mode-toggle-button w-16 justify-center rounded-md px-2 py-1.5 text-sm font-medium"
           >
             {isClean ? "Rutnät" : "Clean"}
+          </button>
+        )}
+        {onHeadMathChange && (
+          <button
+            type="button"
+            aria-label={`Växla till ${headMathTarget}`}
+            onClick={() => onHeadMathChange(!headMath)}
+            className="mode-toggle-button rounded-md px-3 py-1.5 text-sm font-medium"
+          >
+            {headMathTarget}
           </button>
         )}
         {onRandomize && (

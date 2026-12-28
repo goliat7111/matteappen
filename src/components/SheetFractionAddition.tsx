@@ -5,11 +5,11 @@ import {
   picturesFit,
   compareFractions,
   type FractionAdditionTask,
-  type FractionTerm,
 } from "@/lib/fraction-addition";
 import type { MatchValue } from "@/lib/para-ihop";
 import { subtractFractionTerms } from "@/lib/fraction-subtraction";
-import { FractionCircle, FractionRectangle, FractionValue } from "./SheetFractionCircles";
+import { FractionCircle, FractionRectangle } from "./SheetFractionCircles";
+import { FractionAdditionAnswer, FractionAdditionTerm } from "./FractionAdditionParts";
 import { FractionSumWorking } from "./FractionSumWorking";
 import { SheetHeader } from "./SheetHeader";
 
@@ -40,45 +40,6 @@ function FractionPictures({
         />
       ))}
     </div>
-  );
-}
-
-function Term({ term }: { term: FractionTerm }) {
-  return (
-    <span className="fraction-add-term">
-      {term.kind !== "fraction" && <span>{term.whole}</span>}
-      {term.kind !== "whole" && <FractionValue numerator={term.n} denominator={term.d} />}
-    </span>
-  );
-}
-
-function Answer({ value }: { value: MatchValue }) {
-  const negative = value.n < 0;
-  const numerator = Math.abs(value.n);
-  const whole = Math.floor(numerator / value.d);
-  const remainder = numerator % value.d;
-  if (value.d === 1)
-    return (
-      <span>
-        {negative ? "−" : ""}
-        {numerator}
-      </span>
-    );
-  return (
-    <>
-      {negative && <span>−</span>}
-      <FractionValue numerator={numerator} denominator={value.d} />
-      {whole > 0 && remainder > 0 && (
-        <>
-          <span>=</span>
-          <span className="fraction-add-term">
-            {negative && <span>−</span>}
-            <span>{whole}</span>
-            <FractionValue numerator={remainder} denominator={value.d} />
-          </span>
-        </>
-      )}
-    </>
   );
 }
 
@@ -191,7 +152,7 @@ export function SheetFractionAddition({
                       ) : (
                         <span>{task.kind === "subtraction" ? "−" : "+"}</span>
                       ))}
-                    <Term term={term} />
+                    <FractionAdditionTerm term={term} />
                   </Fragment>
                 ))}
                 {!answers && (task.kind === "addition" || task.kind === "subtraction") && (
@@ -212,7 +173,7 @@ export function SheetFractionAddition({
               {answers && (task.kind === "addition" || task.kind === "subtraction") && (
                 <div className="fraction-add-expression fraction-add-expression--answer">
                   <span>=</span>
-                  <Answer
+                  <FractionAdditionAnswer
                     value={
                       task.kind === "subtraction"
                         ? subtractFractionTerms(task.terms)
@@ -240,7 +201,7 @@ export function SheetFractionAddition({
                                 )}
                               </span>
                             )}
-                            <Term term={term} />
+                            <FractionAdditionTerm term={term} />
                           </Fragment>
                         ))
                     : Array.from({ length: 3 }, (_, termIndex) => (

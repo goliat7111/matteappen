@@ -35,12 +35,12 @@ export const ADDITION_MOMENTS = [
   "Övergång till tusental",
   "Fyrsiffriga tal utan växling",
   "Flera separata växlingar",
-  "Sammanhängande växlingar genom nior",
+  "Växlingar genom nior",
   "Olika antal siffror",
   "Många positioner och växlingar",
   "Tre termer utan växling",
   "Tre termer med flera växlingar",
-  "Fyra termer med minnessiffra större än 1",
+  "Fyra termer, minnessiffra >1",
   "Tiondelar utan växling",
   "Tiondelar med växling",
   "Hundradelar",
@@ -59,6 +59,12 @@ export const ADDITION_MOMENTS = [
   "Negativa decimaltal",
   "Negativa bråk med olika nämnare",
 ] as const;
+
+export const ADDITION_MENTAL_MATH_MOMENTS = [1, 2, 4, 5, 6, 7, 8, 10, 14, 34, 35] as const;
+
+export function supportsAdditionMentalMath(moment: number): boolean {
+  return ADDITION_MENTAL_MATH_MOMENTS.some((eligibleMoment) => eligibleMoment === moment);
+}
 
 export const ADDITION_GRADES = [
   "1",
@@ -140,7 +146,12 @@ function sampleSetup(
   throw new Error(`Kunde inte skapa en uppgift för moment ${moment}.`);
 }
 
-function numericTask(moment: number, random: () => number, allowZero = true): AddSubTask {
+function numericTask(
+  moment: number,
+  random: () => number,
+  allowZero = true,
+  termDigits = 2,
+): AddSubTask {
   const r = (min: number, max: number) => int(random, min, max);
   const two =
     (lo1: number, hi1: number, lo2 = lo1, hi2 = hi1) =>
@@ -231,11 +242,14 @@ function numericTask(moment: number, random: () => number, allowZero = true): Ad
         () => setup([r(100, 999), r(100, 999), r(100, 999)]),
         (t) => carries(t).filter((c) => c > 0).length >= 2,
       );
-    case 27:
+    case 27: {
+      const min = 10 ** (termDigits - 1);
+      const max = 10 ** termDigits - 1;
       return find(
-        () => setup([r(10, 99), r(10, 99), r(10, 99), r(10, 99)]),
+        () => setup(Array.from({ length: 4 }, () => r(min, max))),
         (t) => carries(t).some((c) => c > 1),
       );
+    }
     case 28:
       return find(
         () => setup([r(10, 89), r(10, 89)], [1, 1]),
@@ -354,16 +368,20 @@ export function generateAdditionMoment(
 ): AdditionMomentTask[] {
   if (!Number.isInteger(moment) || moment < 1 || moment > ADDITION_MOMENTS.length)
     throw new RangeError("Okänt additionsmoment.");
-  const maxCount = moment === 3 ? 30 : 24;
+  const maxCount = moment === 3 || supportsAdditionMentalMath(moment) ? 30 : 24;
   if (!Number.isInteger(count) || count < 1 || count > maxCount)
     throw new RangeError(`Antalet uppgifter måste vara mellan 1 och ${maxCount}.`);
   let zeroTasks = 0;
   const maxZeroTasks = Math.floor(count / 10);
-  return Array.from({ length: count }, () => {
+  const startSmallFirst = moment === 23 && random() < 0.5;
+  return Array.from({ length: count }, (_, index) => {
     if (moment <= 33) {
-      const task = numericTask(moment, random, moment > 6 || zeroTasks < maxZeroTasks);
+      const termDigits = moment === 27 ? (index < count / 2 ? 3 : 4) : 2;
+      const task = numericTask(moment, random, moment > 6 || zeroTasks < maxZeroTasks, termDigits);
       if (task.terms.includes(0)) zeroTasks++;
       if (task.terms.length >= 3) task.progressionLevel = moment <= 27 ? 5 : 6;
+      const reverseTerms = moment === 23 && (startSmallFirst ? index % 2 === 0 : index % 2 !== 0);
+      if (reverseTerms) task.terms.reverse();
       return { kind: "setup", task };
     }
     if (moment <= 39) return { kind: "fraction", task: fractionTask(moment, random) };

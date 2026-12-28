@@ -866,6 +866,96 @@ test("Moment 6 har tre kolumner och tio rader på elevblad och facit", async ({ 
   }
 });
 
+test("Huvudräkning erbjuds bara för angivna moment i nivåbaserat läge", async ({ page }) => {
+  await page.goto("/addition");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+  await page.getByRole("button", { name: "Nivåbaserat" }).click();
+
+  const moment = page.getByRole("combobox", { name: "Moment", exact: true });
+  const headMath = page.getByRole("button", { name: "Huvudräkning" });
+  await expect(headMath).toBeVisible();
+  await headMath.click();
+  await expect(page.locator(".mental-math-task")).toHaveCount(30);
+  await expect(page.getByRole("button", { name: "Uppställning" })).toBeVisible();
+
+  await moment.selectOption("3");
+  await expect(page.getByRole("button", { name: "Huvudräkning" })).toHaveCount(0);
+  await expect(page.locator(".mental-math-page")).toHaveCount(0);
+});
+
+test("Huvudräkning stöder bråkmoment 34 med elevblad och facit", async ({ page }) => {
+  await page.goto("/addition");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+  await page.getByRole("button", { name: "Nivåbaserat" }).click();
+  await page.getByLabel("Huvudnivå").selectOption("7");
+  await page.getByRole("combobox", { name: "Moment", exact: true }).selectOption("34");
+  await page.getByRole("button", { name: "Huvudräkning" }).click();
+  await expect(page.getByRole("button", { name: "Bråkuppgifter" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  const sheets = page.locator(".mental-math-page");
+  await expect(sheets).toHaveCount(2);
+  for (const sheet of await sheets.all()) {
+    const grid = sheet.locator(".mental-math-grid");
+    await expect(grid.locator(".mental-math-task")).toHaveCount(30);
+    await expect(grid.locator('[data-term-count="2"]')).toHaveCount(30);
+    await expect(grid.locator('[data-equation-type="sum"]')).toHaveCount(24);
+    await expect(grid.locator('[data-equation-type="missing-end"]')).toHaveCount(3);
+    await expect(grid.locator('[data-equation-type="missing-start"]')).toHaveCount(3);
+    const dimensions = await grid.evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return {
+        columns: styles.gridTemplateColumns.split(" ").length,
+        rows: styles.gridTemplateRows.split(" ").length,
+      };
+    });
+    expect(dimensions).toEqual({ columns: 3, rows: 10 });
+    const overflows = await grid
+      .locator(".mental-math-task")
+      .evaluateAll((tasks) => tasks.some((task) => task.scrollWidth > task.clientWidth + 1));
+    expect(overflows).toBe(false);
+  }
+
+  const studentQuestions = await sheets
+    .first()
+    .locator(".mental-math-task")
+    .evaluateAll((tasks) => tasks.map((task) => task.getAttribute("aria-label")));
+  expect(
+    studentQuestions.slice(24).filter((label) => label?.includes("saknat tal +")),
+  ).toHaveLength(3);
+  expect(
+    studentQuestions.slice(24).filter((label) => label?.includes("+ saknat tal =")),
+  ).toHaveLength(3);
+
+  await page.getByRole("combobox", { name: "Moment", exact: true }).selectOption("35");
+  await expect(sheets.first()).toContainText("Moment 35. Bråksumman passerar ett helt");
+  for (const sheet of await sheets.all()) {
+    await expect(sheet.locator(".mental-math-task")).toHaveCount(30);
+  }
+
+  await page.getByRole("button", { name: "Förhandsgranska & ladda ner PDF" }).click();
+  const preview = page.getByRole("dialog", { name: "Förhandsgranskning av PDF" });
+  await expect(preview.getByText("Förhandsgranskning av PDF · 2 sidor")).toBeVisible({
+    timeout: 30_000,
+  });
+  await preview.getByRole("button", { name: "Stäng" }).click();
+
+  await page.emulateMedia({ media: "print" });
+  for (const sheet of await sheets.all()) {
+    const dimensions = await sheet.locator(".mental-math-grid").evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return {
+        columns: styles.gridTemplateColumns.split(" ").length,
+        rows: styles.gridTemplateRows.split(" ").length,
+      };
+    });
+    expect(dimensions).toEqual({ columns: 3, rows: 10 });
+    await expectTasksInsideSheet(sheet, ".mental-math-task");
+  }
+});
+
 test("Uppställningsläget växlar med en knapp i arbetsblad med flera moment", async ({ page }) => {
   await page.goto("/addition");
   await page.waitForLoadState("networkidle");

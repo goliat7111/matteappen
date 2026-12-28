@@ -81,4 +81,24 @@ describe("SetupStyleToggle", () => {
     expect(markup).toContain(">Uppst.</button>");
     expect(markup).not.toContain(">Clean</button>");
   });
+
+  it("uses the current worksheet type for the alternative head-math mode", () => {
+    const regular = renderToStaticMarkup(
+      <SetupStyleToggle headMath={false} onHeadMathChange={() => {}} />,
+    );
+    const fraction = renderToStaticMarkup(
+      <SetupStyleToggle
+        headMath
+        onHeadMathChange={() => {}}
+        headMathAlternateLabel="Bråkuppgifter"
+      />,
+    );
+
+    expect(regular).toContain('aria-label="Växla till Huvudräkning"');
+    expect(regular).toContain(">Huvudräkning</button>");
+    expect(fraction).toContain('aria-label="Växla till Bråkuppgifter"');
+    expect(fraction).toContain(">Bråkuppgifter</button>");
+    expect(regular).not.toContain("aria-pressed");
+    expect(fraction).not.toContain("aria-pressed");
+  });
 });

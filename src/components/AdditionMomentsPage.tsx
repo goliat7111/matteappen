@@ -6,6 +6,7 @@ import {
   ADDITION_GRADES,
   ADDITION_MOMENTS,
   generateAdditionMoment,
+  supportsAdditionMentalMath,
   type AdditionMomentTask,
 } from "@/lib/addition-moments";
 import {
@@ -21,6 +22,7 @@ import { PrintContentChoice } from "./PrintContentChoice";
 import { SetupStyleToggle } from "./SetupStyleToggle";
 import { SheetAddSub } from "./SheetAddSub";
 import { SheetFractionAddition } from "./SheetFractionAddition";
+import { SheetMentalMath } from "./SheetMentalMath";
 import { SheetSignedAddition } from "./SheetSignedAddition";
 import { SheetTenFriends } from "./SheetTenFriends";
 import { ZoomControls } from "./ZoomControls";
@@ -48,6 +50,7 @@ export function AdditionMomentsPage({
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
   const [clean, setClean] = useState(false);
+  const [headMath, setHeadMath] = useState(false);
   const [showPictures, setShowPictures] = useState(false);
   const [content, setContent] = useState<PrintContent>("sheet");
   const [error, setError] = useState("");
@@ -67,10 +70,11 @@ export function AdditionMomentsPage({
   const grades = op === "add" ? ADDITION_GRADES : SUBTRACTION_GRADES;
 
   const regenerate = useCallback(
-    (nextMoment: number, nextLevel: number, nextClean: boolean) => {
+    (nextMoment: number, nextLevel: number, nextClean: boolean, nextHeadMath = false) => {
       try {
+        const useHeadMath = op === "add" && nextHeadMath && supportsAdditionMentalMath(nextMoment);
         const count =
-          op === "add" && nextMoment === 3
+          useHeadMath || (op === "add" && nextMoment === 3)
             ? 30
             : isThreeTermAdditionMoment(op, nextMoment)
               ? nextClean
@@ -84,6 +88,7 @@ export function AdditionMomentsPage({
         setTasks(nextTasks);
         setLevel(nextLevel);
         setMoment(nextMoment);
+        setHeadMath(useHeadMath);
         setError("");
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : "Uppgifterna kunde inte skapas.");
@@ -114,6 +119,10 @@ export function AdditionMomentsPage({
       }
     }
     setClean(nextClean);
+  };
+
+  const changeHeadMath = (nextHeadMath: boolean) => {
+    regenerate(moment, level, clean, nextHeadMath);
   };
 
   const closePreview = () => {
@@ -156,9 +165,18 @@ export function AdditionMomentsPage({
   const tenFriendsTasks = op === "add" && moment === 3 ? setupTasks : [];
   const fractionTasks = tasks.flatMap((entry) => (entry.kind === "fraction" ? [entry.task] : []));
   const signedTasks = tasks.flatMap((entry) => (entry.kind === "signed" ? [entry.terms] : []));
+  const headMathAvailable = op === "add" && supportsAdditionMentalMath(moment);
   const pageSize = 6;
   const cleanProgressionLayout = clean && isThreeTermAdditionMoment(op, moment);
   const sheet = (answers: boolean) => {
+    if (headMath && headMathAvailable)
+      return (
+        <SheetMentalMath
+          tasks={tasks}
+          answers={answers}
+          subtitle={`Huvudräkning · Nivå ${level} · Moment ${moment}. ${ADDITION_MOMENTS[moment - 1]}`}
+        />
+      );
     if (tenFriendsTasks.length > 0)
       return <SheetTenFriends tasks={tenFriendsTasks} answers={answers} />;
     if (setupTasks.length > 0) {
@@ -264,7 +282,7 @@ export function AdditionMomentsPage({
               value={level}
               onChange={(event) => {
                 const next = groups.find((item) => item.level === Number(event.target.value));
-                if (next) regenerate(next.first, next.level, clean);
+                if (next) regenerate(next.first, next.level, clean, headMath);
               }}
             >
               {groups.map((item) => (
@@ -279,7 +297,7 @@ export function AdditionMomentsPage({
             <select
               className="mt-1 block w-full rounded-md border border-input bg-background px-2 py-1.5"
               value={moment}
-              onChange={(event) => regenerate(Number(event.target.value), level, clean)}
+              onChange={(event) => regenerate(Number(event.target.value), level, clean, headMath)}
             >
               {moments.slice(group.first - 1, group.last).map((label, index) => {
                 const number = group.first + index;
@@ -299,10 +317,14 @@ export function AdditionMomentsPage({
               <SetupStyleToggle
                 ownSetup={ownSetup}
                 onChange={setOwnSetup}
+                showSetupStyle={!headMath}
                 clean={clean}
                 onCleanChange={changeClean}
+                showClean={!headMath}
+                headMath={headMath}
+                {...(headMathAvailable ? { onHeadMathChange: changeHeadMath } : {})}
               />
-              {ownSetup && (
+              {ownSetup && !headMath && (
                 <fieldset>
                   <legend className="mb-2 text-sm font-medium">Rutnät i rutan</legend>
                   <div className="flex gap-2">
@@ -325,7 +347,16 @@ export function AdditionMomentsPage({
               )}
             </>
           )}
-          {fractionTasks.length > 0 && (
+          {fractionTasks.length > 0 && headMathAvailable && (
+            <SetupStyleToggle
+              showSetupStyle={false}
+              showClean={false}
+              headMath={headMath}
+              onHeadMathChange={changeHeadMath}
+              headMathAlternateLabel="Bråkuppgifter"
+            />
+          )}
+          {fractionTasks.length > 0 && !headMath && (
             <fieldset>
               <legend className="mb-2 text-sm font-medium">Bildstöd</legend>
               <div className="flex gap-2">
@@ -355,7 +386,7 @@ export function AdditionMomentsPage({
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <button
             type="button"
-            onClick={() => regenerate(moment, level, clean)}
+            onClick={() => regenerate(moment, level, clean, headMath)}
             className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
           >
             <RefreshCw className="h-4 w-4" /> Slumpa
