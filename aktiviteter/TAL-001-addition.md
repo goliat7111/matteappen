@@ -10,6 +10,12 @@
 - **Syfte:** Träna addition med anpassat talområde och vald komplexitet.
 - **Material:** TAL-001-E01 elevblad och TAL-001-F01 facit, A4 stående.
 
+## Egna inställningar
+
+Med växling har de tre första uppgifterna en minnessiffra, de sex följande en eller två och de tre sista tre. Kolumnsumman inkluderar eventuell inkommande minnessiffra. Utan växling är varje kolumnsumma mindre än 10. Om en giltig uppgift inte kan skapas visas ett fel i stället för en uppgift med fel växling.
+
+Med tre termer, egen uppställning och ett sifferintervall som inkluderar fem siffror skapas åtta uppgifter i två kolumner. Växlingsfördelningen anpassas till två, fyra och två uppgifter; elevblad och facit visar samma uppgifter.
+
 ## Flera moment
 
 Det nivåbaserade additionsläget behåller sina enmomentsblad och erbjuder även arbetsblad med flera moment. Det äldre valet "Tidigare nivåer" är borttaget eftersom innehållet täcks av "Nivåbaserat" och "Egna inställningar". Läraren kan välja en färdig momentgrupp eller själv välja moment och antal uppgifter per moment.
@@ -30,6 +36,7 @@ Vid egna val visas samtliga moment. Moment som inte kan använda samma befintlig
 
 ## Kontroller
 
+- [x] Växlingsvalet har kontrollerats för två och tre termer, decimaler, elevblad och facit.
 - [x] Befintliga momentgeneratorer, bladmotorer och PDF-export återanvänds.
 - [x] Momentgrupper, fördelning, sidbrytning och inkompatibla val testas automatiskt.
 - [x] Flera layouter, elevblad, facit och progressionsserie har kontrollerats i webbläsaren.

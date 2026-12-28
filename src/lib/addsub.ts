@@ -41,6 +41,7 @@ export type AddSubOptions = {
   terms: number;
   regroup: boolean;
   count: number;
+  additionCarryCounts?: readonly number[];
 };
 
 export function addSubDigitRange(
@@ -165,13 +166,25 @@ function genNoRegroup(op: AddSubOp, lens: number[], decs: number[]): number[] {
 
 export function genAddSub(o: AddSubOptions): AddSubTask[] {
   const [rangeLo, rangeHi] = addSubDigitRange(o.digits, o.dec);
+  if (
+    o.additionCarryCounts &&
+    (o.op !== "add" ||
+      !o.regroup ||
+      o.additionCarryCounts.length !== o.count ||
+      o.additionCarryCounts.some((count) => !Number.isInteger(count) || count < 1 || count > 3))
+  ) {
+    throw new Error("Ogiltig fördelning av minnessiffror.");
+  }
+  if (o.additionCarryCounts?.includes(3) && typeof o.dec === "number" && rangeHi < 3) {
+    throw new Error("Tre minnessiffror kräver minst tre siffror. Öka valt sifferantal.");
+  }
   // Sifferantalet räknas inklusive decimaler, så hela intervallet gäller även vid "slumpa".
   const nTerms = o.op === "sub" ? 2 : Math.min(3, Math.max(2, o.terms));
   const lo = o.dec === "slumpa" && o.maxIntegerTerms !== undefined ? Math.max(rangeLo, 2) : rangeLo;
   const hi = Math.max(lo, rangeHi);
   const out: AddSubTask[] = [];
   for (let n = 0; n < o.count; n++) {
-    let best: AddSubTask | null = null;
+    let accepted: AddSubTask | null = null;
     for (let tries = 0; tries < 5000; tries++) {
       const lens = Array.from({ length: nTerms }, () => rand(lo, hi));
       const integerTerms =
@@ -210,11 +223,24 @@ export function genAddSub(o: AddSubOptions): AddSubTask[] {
         if (terms[0]! * 10 ** (m - decs[0]!) === terms[1]! * 10 ** (m - decs[1]!)) continue;
       }
       const t: AddSubTask = { op: o.op, terms, decs };
-      best = t;
-      if (hasRegroup(t) === o.regroup) break;
-      terms = [];
+      if (
+        hasRegroup(t) === o.regroup &&
+        (!o.additionCarryCounts ||
+          addCarries(scaledTerms(t)).filter((carry) => carry > 0).length ===
+            o.additionCarryCounts[n])
+      ) {
+        accepted = t;
+        break;
+      }
     }
-    out.push(best!);
+    if (!accepted) {
+      throw new Error(
+        o.additionCarryCounts
+          ? "Kunde inte skapa uppgifter som matchar valet av växling. Prova fler siffror eller andra decimalinställningar."
+          : "Kunde inte skapa uppgifter som matchar valet av växling. Försök igen.",
+      );
+    }
+    out.push(accepted);
   }
   return out;
 }

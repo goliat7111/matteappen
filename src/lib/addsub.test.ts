@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   addSubLayout,
   addSubResult,
@@ -181,6 +181,102 @@ describe("genAddFriends", () => {
 });
 
 describe("genAddSub", () => {
+  it("bedömer gränsen 9/10 och minnessiffror som förs vidare", () => {
+    const task = (terms: number[]) => ({ op: "add" as const, terms, decs: terms.map(() => 0) });
+    expect(hasRegroup(task([4, 5]))).toBe(false);
+    expect(hasRegroup(task([4, 6]))).toBe(true);
+    expect(hasRegroup(task([99, 1]))).toBe(true);
+  });
+
+  it.each([2, 3])("följer kolumnsummorna för addition med %i termer", (terms) => {
+    for (const dec of [0, 2, "slumpa"] as const) {
+      for (const regroup of [false, true]) {
+        const tasks = genAddSub({
+          op: "add",
+          digits: [3, 5],
+          dec,
+          terms,
+          regroup,
+          count: 40,
+        });
+        for (const task of tasks) {
+          const values = scaledTerms(task);
+          let carry = 0;
+          let exchanged = false;
+          for (let column = 0; column < String(Math.max(...values)).length; column++) {
+            const sum = values.reduce(
+              (total, value) => total + (Math.floor(value / 10 ** column) % 10),
+              carry,
+            );
+            carry = Math.floor(sum / 10);
+            if (sum >= 10) exchanged = true;
+          }
+          expect(exchanged).toBe(regroup);
+        }
+      }
+    }
+  });
+
+  it.each([
+    [2, 0],
+    [3, 0],
+    [2, 2],
+    [3, "slumpa"],
+  ] as const)("fördelar exakta minnessiffror för %i termer och decimalval %s", (terms, dec) => {
+    const expected = [1, 1, 1, 1, 2, 1, 2, 1, 2, 3, 3, 3];
+    for (let run = 0; run < 5; run++) {
+      const tasks = genAddSub({
+        op: "add",
+        digits: [3, 4],
+        dec,
+        terms,
+        regroup: true,
+        count: 12,
+        additionCarryCounts: expected,
+      });
+      const counts = tasks.map((task) => {
+        const values = scaledTerms(task);
+        let carry = 0;
+        let count = 0;
+        for (let column = 0; column < String(Math.max(...values)).length; column++) {
+          const sum = values.reduce(
+            (total, value) => total + (Math.floor(value / 10 ** column) % 10),
+            carry,
+          );
+          carry = Math.floor(sum / 10);
+          if (carry > 0) count++;
+        }
+        return count;
+      });
+      expect(counts).toEqual(expected);
+    }
+  });
+
+  it("meddelar när tre minnessiffror inte ryms i valt sifferantal", () => {
+    expect(() =>
+      genAddSub({
+        op: "add",
+        digits: [2, 2],
+        dec: 0,
+        terms: 2,
+        regroup: true,
+        count: 1,
+        additionCarryCounts: [3],
+      }),
+    ).toThrow("Tre minnessiffror kräver minst tre siffror");
+  });
+
+  it("ger ett tydligt fel i stället för en uppgift med fel växling när slumpningen misslyckas", () => {
+    const random = vi.spyOn(Math, "random").mockReturnValue(0);
+    try {
+      expect(() =>
+        genAddSub({ op: "add", digits: [3, 3], dec: 0, terms: 2, regroup: true, count: 1 }),
+      ).toThrow("matchar valet av växling");
+    } finally {
+      random.mockRestore();
+    }
+  });
+
   for (const op of ["add", "sub"] as const)
     for (const regroup of [true, false])
       for (const dec of [0, 2])

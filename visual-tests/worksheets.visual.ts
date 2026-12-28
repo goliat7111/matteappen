@@ -20,34 +20,54 @@ async function prepareScreenshot(page: Page) {
     .evaluate((element) => element.remove());
 }
 
+
+
 async function generateWithSeed(button: Locator, sheet: Locator) {
   await expect(button).toHaveAccessibleName("Slumpa");
   const initialContent = await sheet.textContent();
+
   await button.evaluate((element) => {
     const originalRandom = Math.random;
     let seed = 123456789;
+
     Math.random = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 0x100000000;
     };
+
     try {
       (element as HTMLButtonElement).click();
     } finally {
       Math.random = originalRandom;
     }
   });
+
   await expect.poll(() => sheet.textContent()).not.toBe(initialContent);
 }
-
-async function checkSheet(sheet: Locator, gridSelector: string, columns: number, rows: number) {
+async function checkSheet(
+  sheet: Locator,
+  gridSelector: string,
+  columns: number,
+  rows: number
+) {
   await expect
-    .poll(() => sheet.evaluate((element) => Number(getComputedStyle(element).zoom)))
+    .poll(() =>
+      sheet.evaluate((element) =>
+        Number(getComputedStyle(element).zoom)
+      )
+    )
     .toBe(1);
+
   const layout = await sheet.evaluate((element, selector) => {
     const grid = element.querySelector(selector);
-    if (!grid) throw new Error(`Rutnät saknas: ${selector}`);
+
+    if (!grid) {
+      throw new Error(`Rutnät saknas: ${selector}`);
+    }
+
     const style = getComputedStyle(grid);
     const rect = element.getBoundingClientRect();
+
     return {
       width: rect.width,
       height: rect.height,
@@ -55,12 +75,12 @@ async function checkSheet(sheet: Locator, gridSelector: string, columns: number,
       rows: style.gridTemplateRows.split(" ").length,
     };
   }, gridSelector);
+
   expect(layout.width).toBeCloseTo((210 * 96) / 25.4, 0);
   expect(layout.height).toBeCloseTo((297 * 96) / 25.4, 0);
   expect(layout.columns).toBe(columns);
   expect(layout.rows).toBe(rows);
 }
-
 async function multiplicationFactors(sheet: Locator) {
   return sheet.locator(".multiplication-answer-grid").evaluateAll((grids) =>
     grids.map((grid) =>
@@ -267,6 +287,219 @@ async function displayedAddSubOperands(sheet: Locator) {
     (expression) => expression.replace(/^\d+\)\s*/, "").match(/\d+/g) ?? [],
   );
 }
+
+test("Addition: växlingsvalet gäller alla uppgifter och facit", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/addition");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  const sheets = page.locator(".print-area > .a4-page.addsub-page");
+  await expect(sheets).toHaveCount(2);
+  for (const terms of [2, 3]) {
+    await page.getByRole("button", { name: `${terms} tal`, exact: true }).click();
+    for (const regroup of [false, true]) {
+      await page.getByRole("button", { name: regroup ? "Med växling" : "Utan växling" }).click();
+      await expect(
+        page.getByText(
+          regroup
+            ? "Uppgift 1–3: en minnessiffra. Uppgift 4–9: en eller två. Uppgift 10–12: tre."
+            : "Ingen talsort ger någon minnessiffra.",
+        ),
+      ).toBeVisible();
+      await expect
+        .poll(async () => {
+          const operands = await addSubOperands(sheets.first(), terms);
+          return operands.filter((values, index) => {
+            let carry = 0;
+            let carries = 0;
+            for (
+              let column = 0;
+              column < Math.max(...values.map((value) => value.length));
+              column++
+            ) {
+              const sum = values.reduce(
+                (total, value) => total + Number(value[value.length - 1 - column] ?? 0),
+                carry,
+              );
+              carry = Math.floor(sum / 10);
+              if (sum >= 10) carries++;
+            }
+            return carries === (regroup ? [1, 1, 1, 1, 2, 1, 2, 1, 2, 3, 3, 3][index] : 0);
+          }).length;
+        })
+        .toBe(12);
+      expect(await addSubOperands(sheets.first(), terms)).toEqual(
+        await addSubOperands(sheets.last(), terms),
+      );
+    }
+  }
+  for (const sheet of await sheets.all()) {
+    const positions = await sheet.locator(".own-setup-task").evaluateAll((tasks) =>
+      tasks.map((task) => {
+        const box = task.getBoundingClientRect();
+        return { x: Math.round(box.x), y: Math.round(box.y) };
+      }),
+    );
+    expect(positions).toHaveLength(12);
+    for (let row = 0; row < 4; row++) {
+      const current = positions.slice(row * 3, row * 3 + 3);
+      expect(new Set(current.map((position) => position.y)).size).toBe(1);
+      expect(current[0]!.x).toBeLessThan(current[1]!.x);
+      expect(current[1]!.x).toBeLessThan(current[2]!.x);
+      if (row > 0) expect(current[0]!.y).toBeGreaterThan(positions[(row - 1) * 3]!.y);
+    }
+  }
+  await page.getByRole("button", { name: "Förhandsgranska & ladda ner PDF" }).click();
+  const preview = page.getByRole("dialog", { name: "Förhandsgranskning av PDF" });
+  await expect(preview.getByText("Förhandsgranskning av PDF · 2 sidor")).toBeVisible({
+    timeout: 30_000,
+  });
+  await preview.getByRole("button", { name: "Stäng" }).click();
+  await page.emulateMedia({ media: "print" });
+  const pdf = await page.pdf({ printBackground: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  await page.emulateMedia({ media: "screen" });
+  await page.getByLabel("Siffror till").selectOption("2");
+  await expect(page.getByRole("alert")).toContainText("Tre minnessiffror kräver minst tre siffror");
+  await expect(page.getByRole("button", { name: "Skriv ut" })).toBeDisabled();
+  await page.getByRole("button", { name: "Utan växling" }).click();
+  await expect(sheets).toHaveCount(2);
+  await page.getByRole("button", { name: "Med växling" }).click();
+  await page.getByLabel("Siffror till").selectOption("3");
+  await page.getByLabel("Siffror från").selectOption("3");
+  await expect(sheets).toHaveCount(2);
+  await page
+    .getByRole("group", { name: "Utformning av elevblad" })
+    .getByRole("button", { name: "Slumpa", exact: true })
+    .evaluate((element) => {
+      const original = Math.random;
+      Math.random = () => 0;
+      try {
+        (element as HTMLButtonElement).click();
+      } finally {
+        Math.random = original;
+      }
+    });
+  await expect(page.getByRole("alert")).toContainText("matchar valet av växling");
+  await expect(page.getByRole("button", { name: "Skriv ut" })).toBeDisabled();
+  await page.getByRole("button", { name: "Slumpa", exact: true }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(sheets).toHaveCount(2);
+});
+
+test("Addition: tre femsiffriga tal med egen uppställning ryms på åtta rutor", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/addition");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+  await page.getByRole("button", { name: "3 tal", exact: true }).click();
+  await page.getByLabel("Siffror från").selectOption("5");
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  const sheets = page.locator(".print-area > .a4-page.addsub-page");
+  await expect(sheets).toHaveCount(2);
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
+
+  await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
+  for (const sheet of await sheets.all()) {
+    await expect(sheet.locator(".own-setup-task")).toHaveCount(8);
+    await expect(sheet).toContainText("av 8");
+    await expectTasksInsideSheet(sheet, ".own-setup-task");
+    const layout = await sheet.locator(".addsub-grid").evaluate((grid) => {
+      const style = getComputedStyle(grid);
+      return {
+        columns: style.gridTemplateColumns.split(" ").length,
+        rows: style.gridTemplateRows.split(" ").length,
+        overflow: [...grid.querySelectorAll(".own-setup-expression")].some(
+          (expression) => expression.scrollWidth > expression.clientWidth + 1,
+        ),
+      };
+    });
+    expect(layout).toEqual({ columns: 2, rows: 4, overflow: false });
+  }
+  await expect(page.getByText("8 uppgifter · 4 rader × 2 kolumner.")).toBeVisible();
+  expect(await displayedAddSubOperands(sheets.first())).toEqual(
+    await addSubOperands(sheets.last(), 3),
+  );
+  const operands = await addSubOperands(sheets.last(), 3);
+  const answers = await sheets
+    .last()
+    .locator(".addsub-setup")
+    .evaluateAll((setups) =>
+      setups.map((setup) =>
+        Number(
+          [...setup.querySelectorAll(".is-answer")]
+            .map((cell) => cell.textContent?.trim() ?? "")
+            .join(""),
+        ),
+      ),
+    );
+  expect(answers).toEqual(
+    operands.map((values) => values.reduce((sum, value) => sum + Number(value), 0)),
+  );
+  expect(
+    operands.map((values) => {
+      let carry = 0;
+      let count = 0;
+      for (let column = 0; column < 5; column++) {
+        const sum = values.reduce(
+          (total, value) => total + Number(value[value.length - 1 - column] ?? 0),
+          carry,
+        );
+        carry = Math.floor(sum / 10);
+        if (carry > 0) count++;
+      }
+      return count;
+    }),
+  ).toEqual([1, 1, 1, 2, 1, 2, 3, 3]);
+  const original = await displayedAddSubOperands(sheets.first());
+  await page.getByRole("button", { name: "Utan rutnät" }).click();
+  await expect(sheets.first().locator(".addsub-box--grid")).toHaveCount(0);
+  expect(await displayedAddSubOperands(sheets.first())).toEqual(original);
+  await page.getByRole("button", { name: "Med rutnät" }).click();
+  await page.getByLabel("Siffror från").selectOption("4");
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
+  await page.getByLabel("Siffror till").selectOption("4");
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
+  await page.getByLabel("Siffror till").selectOption("5");
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
+
+  await page.getByRole("button", { name: "Utan växling" }).click();
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
+  await page.getByRole("button", { name: "Med växling" }).click();
+  await page.getByRole("button", { name: "Decimaltal", exact: true }).click();
+  await page.getByLabel("Antal decimaler").selectOption("3");
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
+  expect(
+    await sheets
+      .first()
+      .locator(".own-setup-expression")
+      .evaluateAll((items) => items.some((item) => item.scrollWidth > item.clientWidth + 1)),
+  ).toBe(false);
+  await page.getByRole("button", { name: "Förhandsgranska & ladda ner PDF" }).click();
+  const preview = page.getByRole("dialog", { name: "Förhandsgranskning av PDF" });
+  await expect(preview.getByText("Förhandsgranskning av PDF · 2 sidor")).toBeVisible({
+    timeout: 30_000,
+  });
+  await preview.getByRole("button", { name: "Stäng" }).click();
+  await page.emulateMedia({ media: "print" });
+  const pdf = await page.pdf({ printBackground: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  await page.emulateMedia({ media: "screen" });
+
+  await page.getByRole("button", { name: "Clean", exact: true }).click();
+  await expect(sheets).toHaveCount(3);
+  await expect(sheets.nth(0).locator(".own-setup-task")).toHaveCount(6);
+  await expect(sheets.nth(1).locator(".own-setup-task")).toHaveCount(2);
+  await expect(sheets.nth(2).locator(".own-setup-task")).toHaveCount(8);
+  await page.getByRole("button", { name: "Rutnät", exact: true }).click();
+  await page.getByRole("button", { name: "2 tal", exact: true }).click();
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
+  await page.getByRole("button", { name: "3 tal", exact: true }).click();
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
+  await page.getByRole("button", { name: "Växla till uppställning" }).click();
+  await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
+});
 
 test("SheetAddSub: subtraktion med uppställning och facit", async ({ page }) => {
   await page.goto("/subtraktion");

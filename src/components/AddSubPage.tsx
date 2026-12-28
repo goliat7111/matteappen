@@ -120,7 +120,13 @@ export function AddSubPage({
     pages: number;
     images: string[];
   } | null>(null);
-  const setupCount = SETUP_COUNT;
+  const wideOwnSetup =
+    op === "add" &&
+    !speedSheet &&
+    ownSetup &&
+    terms === 3 &&
+    addSubDigitRange([lo, hi], dec)[1] === 5;
+  const setupCount = wideOwnSetup ? 8 : SETUP_COUNT;
   const cleanPageCount = 6;
   const [fileName, setFileName] = useState("");
   const previewUrl = useRef<string | null>(null);
@@ -143,7 +149,14 @@ export function AddSubPage({
                 ...(!speed && dec === "slumpa" ? { maxIntegerTerms: 1 } : {}),
                 terms: speed ? 2 : terms,
                 regroup,
-                count: speed ? 100 : SETUP_COUNT,
+                count: speed ? 100 : setupCount,
+                ...(!speed && op === "add" && regroup
+                  ? {
+                      additionCarryCounts: wideOwnSetup
+                        ? [1, 1, 1, 2, 1, 2, 3, 3]
+                        : [1, 1, 1, 1, 2, 1, 2, 1, 2, 3, 3, 3],
+                    }
+                  : {}),
               });
 
   useEffect(() => {
@@ -151,7 +164,7 @@ export function AddSubPage({
       h = Math.max(hi, l);
     if (l !== lo) setLo(l);
     if (h !== hi) setHi(h);
-    setTasks(createTasks());
+    generate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     op,
@@ -160,6 +173,7 @@ export function AddSubPage({
     dec,
     terms,
     regroup,
+    wideOwnSetup,
     speedSheet,
     speedLo,
     speedHi,
@@ -179,7 +193,15 @@ export function AddSubPage({
     [],
   );
 
-  const generate = () => setTasks(createTasks());
+  const generate = () => {
+    try {
+      setTasks(createTasks());
+      setError("");
+    } catch (cause) {
+      setTasks([]);
+      setError(cause instanceof Error ? cause.message : "Uppgifterna kunde inte skapas.");
+    }
+  };
   const selectExercise = (exercise: "friends" | "setup" | "speed") => {
     const alreadySelected =
       (exercise === "friends" && addFriends) ||
@@ -636,6 +658,15 @@ export function AddSubPage({
                     Utan växling
                   </button>
                 </div>
+                {op === "add" && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {regroup
+                      ? wideOwnSetup
+                        ? "Uppgift 1–2: en minnessiffra. Uppgift 3–6: en eller två. Uppgift 7–8: tre."
+                        : "Uppgift 1–3: en minnessiffra. Uppgift 4–9: en eller två. Uppgift 10–12: tre."
+                      : "Ingen talsort ger någon minnessiffra."}
+                  </p>
+                )}
               </fieldset>
               {!quickRange && (
                 <>
@@ -853,7 +884,7 @@ export function AddSubPage({
                   : tenSubFriends
                     ? `${TEN_SUB_FRIEND_COUNT} uppgifter · 4 kolumner × 20 tal, grupperade om 5.`
                     : "100 uppgifter · 4 kolumner × 25 tal."
-                : `${setupCount} uppgifter · ${clean ? "2 kolumner × 3 rader." : "4 rader × 3 kolumner."}`}
+                : `${setupCount} uppgifter · ${clean ? "2 kolumner × 3 rader." : wideOwnSetup ? "4 rader × 2 kolumner." : "4 rader × 3 kolumner."}`}
             <br />
             PDF:{" "}
             {clean && !speedSheet
@@ -905,6 +936,7 @@ export function AddSubPage({
                       ownSetup={ownSetup}
                       ownGrid={ownGrid}
                       clean
+                      wideOwnSetup={wideOwnSetup}
                       showHeader={page === 0}
                       startIndex={page * cleanPageCount}
                       scoreTotal={tasks.length}
@@ -916,6 +948,7 @@ export function AddSubPage({
                     answers={false}
                     ownSetup={ownSetup}
                     ownGrid={ownGrid}
+                    wideOwnSetup={wideOwnSetup}
                   />
                 ))}
               {showKey(content) &&
@@ -946,7 +979,13 @@ export function AddSubPage({
                     answers
                   />
                 ) : (
-                  <SheetAddSub tasks={tasks} answers ownSetup={ownSetup} ownGrid={ownGrid} />
+                  <SheetAddSub
+                    tasks={tasks}
+                    answers
+                    ownSetup={ownSetup}
+                    ownGrid={ownGrid}
+                    wideOwnSetup={wideOwnSetup}
+                  />
                 ))}
             </>
           )}
