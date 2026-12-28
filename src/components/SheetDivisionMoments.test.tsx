@@ -20,6 +20,37 @@ const render = (
   );
 
 describe("divisionsmomentens blad", () => {
+  it.each([false, true])("placerar 45 uppgifter i tre block (facit: %s)", (answers) => {
+    const tasks: DivisionMomentTask[] = Array.from({ length: 45 }, () => ({
+      dividend: { kind: "decimal", value: 6, decimals: 0 },
+      divisor: { kind: "decimal", value: 2, decimals: 0 },
+    }));
+    const rows = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17].flatMap((row) => [
+      row,
+      row,
+      row,
+    ]);
+    const markup = render(tasks, 3, answers);
+    expect(
+      markup.match(/<section class="fraction-add-task" aria-label="Uppgift \d+"[^>]*>/g),
+    ).toEqual(
+      rows.map(
+        (row, index) =>
+          `<section class="fraction-add-task" aria-label="Uppgift ${index + 1}" style="grid-row:${row}">`,
+      ),
+    );
+
+    const normal = render(tasks.slice(0, 12), 3, answers);
+    expect(
+      normal.match(/<section class="fraction-add-task" aria-label="Uppgift \d+"[^>]*>/g),
+    ).toEqual(
+      Array.from(
+        { length: 12 },
+        (_, index) => `<section class="fraction-add-task" aria-label="Uppgift ${index + 1}">`,
+      ),
+    );
+  });
+
   it("avrundar periodiska svar efter minst tre decimaler", () => {
     const task: DivisionMomentTask = {
       dividend: { kind: "decimal", value: 1, decimals: 0 },

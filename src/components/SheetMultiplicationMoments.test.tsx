@@ -55,9 +55,36 @@ describe("multiplikationens uttrycksblad", () => {
     expect(markup.match(/aria-label="Uppgift \d+"/g)).toHaveLength(45);
     expect(markup).not.toContain("grupper med");
     expect(markup).not.toContain("background:black");
-    expect(markup).toContain('aria-label="Uppgift 16" style="grid-row:7"');
-    expect(markup).toContain('aria-label="Uppgift 31" style="grid-row:13"');
+    const rows = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17].flatMap((row) => [
+      row,
+      row,
+      row,
+    ]);
+    expect(
+      markup.match(/<section class="fraction-add-task" aria-label="Uppgift \d+"[^>]*>/g),
+    ).toEqual(
+      rows.map(
+        (row, index) =>
+          `<section class="fraction-add-task" aria-label="Uppgift ${index + 1}" style="grid-row:${row}">`,
+      ),
+    );
     expect(markup).toContain("av 45");
+
+    const normal = renderToStaticMarkup(
+      <SheetMultiplicationMoments
+        tasks={tasks.slice(0, 12)}
+        answers={answers}
+        showPictures={false}
+      />,
+    );
+    expect(
+      normal.match(/<section class="fraction-add-task" aria-label="Uppgift \d+"[^>]*>/g),
+    ).toEqual(
+      Array.from(
+        { length: 12 },
+        (_, index) => `<section class="fraction-add-task" aria-label="Uppgift ${index + 1}">`,
+      ),
+    );
   });
 
   it("visar bråkstreck för omvandling på elevbladet", () => {

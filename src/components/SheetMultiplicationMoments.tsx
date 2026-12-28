@@ -6,6 +6,7 @@ import {
 } from "@/lib/multiplication-moments";
 import { reduce } from "@/lib/sannolikhet";
 import { formatDecimal } from "@/lib/worksheets";
+import { compactMomentGridRow } from "./compact-moment-layout";
 import { FractionValue } from "./SheetFractionCircles";
 import { SheetHeader } from "./SheetHeader";
 
@@ -184,9 +185,7 @@ export function SheetMultiplicationMoments({
             key={index}
             className="fraction-add-task"
             aria-label={`Uppgift ${index + 1}`}
-            style={
-              compact ? { gridRow: Math.floor(index / 3) + 1 + Math.floor(index / 15) } : undefined
-            }
+            style={compact ? { gridRow: compactMomentGridRow(index) } : undefined}
           >
             <span className="fraction-add-number">{index + 1})</span>
             <div className="fraction-add-expression">
