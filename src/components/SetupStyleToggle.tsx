@@ -35,7 +35,7 @@ export function SetupStyleToggle({
       aria-label="Slumpa"
       title="Slumpa"
       onClick={onRandomize}
-      className={`randomize-button rounded-md border border-input text-sm font-medium hover:bg-accent ${randomizeInHeading ? "p-2" : "px-3 py-1.5"}`}
+      className={`randomize-button inline-flex items-center justify-center rounded-md border border-input text-sm font-medium hover:bg-accent ${randomizeInHeading ? "size-9 shrink-0" : "px-3 py-1.5"}`}
     >
       <RefreshCw aria-hidden="true" className="h-4 w-4" />
     </button>

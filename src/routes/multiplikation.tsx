@@ -248,6 +248,8 @@ function MultiplikationPage() {
                 onChange={setOwnSetup}
                 clean={clean}
                 onCleanChange={setClean}
+                onRandomize={regenerate}
+                randomizeInHeading
               />
               {ownSetup && (
                 <p className="text-sm text-muted-foreground">
@@ -284,14 +286,16 @@ function MultiplikationPage() {
           <PrintContentChoice value={content} onChange={setContent} />
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <div className="space-y-2 pt-2">
-            <button
-              aria-label="Slumpa"
-              title="Slumpa"
-              onClick={regenerate}
-              className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent"
-            >
-              <RefreshCw aria-hidden="true" className="h-4 w-4" />
-            </button>
+            {tab !== "setup" && (
+              <button
+                aria-label="Slumpa"
+                title="Slumpa"
+                onClick={regenerate}
+                className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent"
+              >
+                <RefreshCw aria-hidden="true" className="h-4 w-4" />
+              </button>
+            )}
             <button
               onClick={downloadPdf}
               disabled={exporting}
