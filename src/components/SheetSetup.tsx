@@ -212,8 +212,8 @@ export function Problem({
               ))}
             </Fragment>
           ))}
-          {/* Plus-tecknet står på sista delproduktraden, vänster om additionsdelen */}
-          {multi && (
+          {/* Plus-tecknet står på sista delproduktraden, vänster om additionsdelen. */}
+          {multi && additionLine && (
             <Cell
               v="+"
               col={operationCol(L.sumLeft + 1)}

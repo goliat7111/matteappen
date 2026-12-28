@@ -180,14 +180,18 @@ describe("Räknestöd", () => {
     );
 
   it("draws the addition line when calculation support is on", () => {
-    expect(render(false, true)).toContain("data-addition-line");
+    const markup = render(false, true);
+    expect(markup).toContain("data-addition-line");
+    expect(markup).toContain(">+</div>");
   });
 
   it("leaves out the addition line when calculation support is off", () => {
-    expect(render(false, false)).not.toContain("data-addition-line");
+    const markup = render(false, false);
+    expect(markup).not.toContain("data-addition-line");
+    expect(markup).not.toContain(">+</div>");
   });
 
-  it("keeps the addition line in the answer key", () => {
+  it("keeps the addition line and the plus sign in the answer key", () => {
     const sheet = (answers: boolean) =>
       renderToStaticMarkup(
         <SheetSetup
@@ -199,6 +203,8 @@ describe("Räknestöd", () => {
         />,
       );
     expect(sheet(true)).toContain("data-addition-line");
+    expect(sheet(true)).toContain(">+</div>");
     expect(sheet(false)).not.toContain("data-addition-line");
+    expect(sheet(false)).not.toContain(">+</div>");
   });
 });
