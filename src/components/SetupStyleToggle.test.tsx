@@ -56,6 +56,26 @@ describe("SetupStyleToggle", () => {
     expect(markup).toContain("randomize-button");
   });
 
+  it("can place the randomize action to the right of the heading", () => {
+    const markup = renderToStaticMarkup(
+      <SetupStyleToggle
+        showSetupStyle={false}
+        showClean={false}
+        onRandomize={() => {}}
+        randomizeInHeading
+      />,
+    );
+    const headingIndex = markup.indexOf(">Utformning av elevblad</span>");
+    const buttonIndex = markup.indexOf('aria-label="Slumpa"');
+    const legendEndIndex = markup.indexOf("</legend>");
+
+    expect(headingIndex).toBeGreaterThan(-1);
+    expect(buttonIndex).toBeGreaterThan(headingIndex);
+    expect(buttonIndex).toBeLessThan(legendEndIndex);
+    expect(markup).not.toContain(">Slumpa</button>");
+    expect(markup).toContain('title="Slumpa"');
+  });
+
   it("can show Clean without a setup-style toggle for other twelve-task worksheets", () => {
     const markup = renderToStaticMarkup(<SetupStyleToggle showSetupStyle={false} showClean />);
 

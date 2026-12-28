@@ -166,6 +166,10 @@ export function AdditionMomentsPage({
   const fractionTasks = tasks.flatMap((entry) => (entry.kind === "fraction" ? [entry.task] : []));
   const signedTasks = tasks.flatMap((entry) => (entry.kind === "signed" ? [entry.terms] : []));
   const headMathAvailable = op === "add" && supportsAdditionMentalMath(moment);
+  const randomizeInStyle =
+    (setupTasks.length > 0 && tenFriendsTasks.length === 0) ||
+    (fractionTasks.length > 0 && headMathAvailable);
+  const randomize = () => regenerate(moment, level, clean, headMath);
   const pageSize = 6;
   const cleanProgressionLayout = clean && isThreeTermAdditionMoment(op, moment);
   const sheet = (answers: boolean) => {
@@ -321,6 +325,8 @@ export function AdditionMomentsPage({
                 clean={clean}
                 onCleanChange={changeClean}
                 showClean={!headMath}
+                onRandomize={randomize}
+                randomizeInHeading
                 headMath={headMath}
                 {...(headMathAvailable ? { onHeadMathChange: changeHeadMath } : {})}
               />
@@ -351,6 +357,8 @@ export function AdditionMomentsPage({
             <SetupStyleToggle
               showSetupStyle={false}
               showClean={false}
+              onRandomize={randomize}
+              randomizeInHeading
               headMath={headMath}
               onHeadMathChange={changeHeadMath}
               headMathAlternateLabel="Bråkuppgifter"
@@ -384,13 +392,15 @@ export function AdditionMomentsPage({
             </p>
           )}
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
-          <button
-            type="button"
-            onClick={() => regenerate(moment, level, clean, headMath)}
-            className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
-          >
-            <RefreshCw className="h-4 w-4" /> Slumpa
-          </button>
+          {!randomizeInStyle && (
+            <button
+              type="button"
+              onClick={randomize}
+              className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
+            >
+              <RefreshCw className="h-4 w-4" /> Slumpa
+            </button>
+          )}
           <div className="space-y-2">
             <button
               type="button"

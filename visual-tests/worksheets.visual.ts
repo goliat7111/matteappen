@@ -813,6 +813,7 @@ test("Moment 6 har tre kolumner och tio rader på elevblad och facit", async ({ 
     "true",
   );
   const chooser = page.getByRole("group", { name: "Skapa arbetsblad" });
+  await expect(chooser.getByRole("button", { name: "Progression - samma layout" })).toHaveCount(0);
   const modeButtonY = await Promise.all(
     ["Välj moment", "Momentgrupp"].map((name) =>
       chooser
@@ -878,10 +879,17 @@ test("Huvudräkning erbjuds bara för angivna moment i nivåbaserat läge", asyn
   await headMath.click();
   await expect(page.locator(".mental-math-task")).toHaveCount(30);
   await expect(page.getByRole("button", { name: "Uppställning" })).toBeVisible();
+  const heading = await page.getByText("Utformning av elevblad", { exact: true }).boundingBox();
+  const randomize = await page.getByRole("button", { name: "Slumpa", exact: true }).boundingBox();
+  if (!heading || !randomize) throw new Error("Rubrik eller slumpa-knapp saknas.");
+  expect(randomize.x).toBeGreaterThan(heading.x + heading.width);
+  expect(randomize.y).toBeLessThan(heading.y + heading.height);
+  expect(randomize.y + randomize.height).toBeGreaterThan(heading.y);
 
   await moment.selectOption("3");
   await expect(page.getByRole("button", { name: "Huvudräkning" })).toHaveCount(0);
   await expect(page.locator(".mental-math-page")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Slumpa", exact: true })).toBeVisible();
 });
 
 test("Huvudräkning stöder bråkmoment 34 med elevblad och facit", async ({ page }) => {

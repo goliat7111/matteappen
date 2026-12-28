@@ -9,6 +9,7 @@ export function SetupStyleToggle({
   clean,
   onCleanChange,
   onRandomize,
+  randomizeInHeading = false,
   headMath,
   onHeadMathChange,
   headMathAlternateLabel = "Uppställning",
@@ -20,6 +21,7 @@ export function SetupStyleToggle({
   clean?: boolean;
   onCleanChange?: (clean: boolean) => void;
   onRandomize?: () => void;
+  randomizeInHeading?: boolean;
   headMath?: boolean;
   onHeadMathChange?: (headMath: boolean) => void;
   headMathAlternateLabel?: string;
@@ -27,9 +29,30 @@ export function SetupStyleToggle({
   const [localClean, setLocalClean] = useState(false);
   const isClean = clean ?? localClean;
   const headMathTarget = headMath ? headMathAlternateLabel : "Huvudräkning";
+  const randomizeButton = onRandomize ? (
+    <button
+      type="button"
+      aria-label="Slumpa"
+      title="Slumpa"
+      onClick={onRandomize}
+      className={`randomize-button rounded-md border border-input text-sm font-medium hover:bg-accent ${randomizeInHeading ? "p-2" : "px-3 py-1.5"}`}
+    >
+      <RefreshCw className={randomizeInHeading ? "h-4 w-4" : "mr-1 inline h-4 w-4"} />
+      {!randomizeInHeading && "Slumpa"}
+    </button>
+  ) : null;
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">Utformning av elevblad</legend>
+    <fieldset aria-label="Utformning av elevblad" className="space-y-2">
+      <legend
+        className={
+          randomizeInHeading
+            ? "flex w-full items-center justify-between gap-3 text-sm font-medium"
+            : "text-sm font-medium"
+        }
+      >
+        <span>Utformning av elevblad</span>
+        {randomizeInHeading && randomizeButton}
+      </legend>
       <div className="flex flex-wrap gap-2">
         {showSetupStyle && ownSetup !== undefined && onChange && (
           <button
@@ -63,16 +86,7 @@ export function SetupStyleToggle({
             {headMathTarget}
           </button>
         )}
-        {onRandomize && (
-          <button
-            type="button"
-            onClick={onRandomize}
-            className="randomize-button rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-accent"
-          >
-            <RefreshCw className="mr-1 inline h-4 w-4" />
-            Slumpa
-          </button>
-        )}
+        {!randomizeInHeading && randomizeButton}
       </div>
     </fieldset>
   );
