@@ -1374,7 +1374,7 @@ test("Valt sidantal fördelar uppgifter jämnt och behåller momentordningen", a
   const shuffleBox = await randomizeButton.boundingBox();
   expect(pageCountBox).not.toBeNull();
   expect(shuffleBox).not.toBeNull();
-  expect(pageCountBox!.y).toBeLessThan(shuffleBox!.y);
+  expect(Math.abs(pageCountBox!.y - shuffleBox!.y)).toBeLessThanOrEqual(5);
 
   await pageCount.fill("2");
   const sheets = page.locator(".print-area > .a4-page.addsub-page");
