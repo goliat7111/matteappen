@@ -15,13 +15,13 @@ import {
 export const Route = createFileRoute("/sudoku")({
   head: () => ({
     meta: [
-      { title: "Sudoku – Räknebladet" },
+      { title: "Sudoku – Matteappen" },
       {
         name: "description",
         content:
           "Generera slumpade sudoku-pussel i tre svårighetsgrader och skriv ut dem direkt på A4.",
       },
-      { property: "og:title", content: "Sudoku – Räknebladet" },
+      { property: "og:title", content: "Sudoku – Matteappen" },
       {
         property: "og:description",
         content: "Slumpade sudokubrickor för utskrift och övning i klassrummet.",

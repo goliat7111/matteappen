@@ -14,9 +14,9 @@ import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 export const Route = createFileRoute("/algebrakapplopning")({
   head: () => ({
     meta: [
-      { title: "Algebrakapplöpning – Räknebladet" },
+      { title: "Algebrakapplöpning – Matteappen" },
       { name: "description", content: "Spela Algebrakapplöpning på smartboard eller skriv ut en spelplan med regler. Träna variabler och uttryck med två tärningar och tre hästar." },
-      { property: "og:title", content: "Algebrakapplöpning – Räknebladet" },
+      { property: "og:title", content: "Algebrakapplöpning – Matteappen" },
       { property: "og:description", content: "Räkna ut uttryck och få dina tre hästar i mål – på tavlan eller med en utskrivbar spelplan." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

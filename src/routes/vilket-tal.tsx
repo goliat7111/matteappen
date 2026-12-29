@@ -11,9 +11,9 @@ import { excludedBy, QUESTION_IDEAS, QUESTION_ROWS, SECRET_MAX, SECRET_NUMBERS }
 
 export const Route = createFileRoute("/vilket-tal")({
   head: () => ({ meta: [
-    { title: "Vilket tal tänker jag på? – Räknebladet" },
+    { title: "Vilket tal tänker jag på? – Matteappen" },
     { name: "description", content: "Skriv ut gissningsspelet om delbarhet och logiskt resonemang: hemligt tal 1–100, ja- och nej-frågor, hundraruta och protokoll på A4." },
-    { property: "og:title", content: "Vilket tal tänker jag på? – Räknebladet" },
+    { property: "og:title", content: "Vilket tal tänker jag på? – Matteappen" },
     { property: "og:description", content: "Ställ ja- och nej-frågor och jämför vilka frågor som utesluter flest tal." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

@@ -25,13 +25,13 @@ import { DivisionMomentsPage } from "@/components/DivisionMomentsPage";
 export const Route = createFileRoute("/division")({
   head: () => ({
     meta: [
-      { title: "Division – Räknebladet" },
+      { title: "Division – Matteappen" },
       {
         name: "description",
         content:
           "Skapa divisionsblad med kort division eller 100 huvudräkningsuppgifter på sex minuter.",
       },
-      { property: "og:title", content: "Division – Räknebladet" },
+      { property: "og:title", content: "Division – Matteappen" },
       {
         property: "og:description",
         content:

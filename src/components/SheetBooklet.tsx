@@ -44,7 +44,7 @@ function PageContent({ page, showPairs }: { page: number; showPairs: boolean }):
   if (page === BOOKLET_PAGES)
     return (
       <div className="booklet-back">
-        <p>Räknebladet</p>
+        <p>Matteappen</p>
       </div>
     );
   return (

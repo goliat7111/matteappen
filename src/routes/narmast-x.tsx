@@ -17,13 +17,13 @@ import {
 export const Route = createFileRoute("/narmast-x")({
   head: () => ({
     meta: [
-      { title: "Närmast X – Räknebladet" },
+      { title: "Närmast X – Matteappen" },
       {
         name: "description",
         content:
           "Tärningsspelet Närmast X: välj måltal, antal tärningar och räknesätt och skriv ut regler och protokoll på A4.",
       },
-      { property: "og:title", content: "Närmast X – Räknebladet" },
+      { property: "og:title", content: "Närmast X – Matteappen" },
       {
         property: "og:description",
         content: "Skriv ut regler och elevprotokoll för tärningsspelet Närmast X.",

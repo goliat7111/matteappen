@@ -16,13 +16,13 @@ import {
 export const Route = createFileRoute("/gor-en-hel")({
   head: () => ({
     meta: [
-      { title: "Gör en hel – Räknebladet" },
+      { title: "Gör en hel – Matteappen" },
       {
         name: "description",
         content:
           "Skriv ut bråkspelet Gör en hel med spelplan, korta regler och särskild tärning. Träna att förenkla och addera bråk till en hel.",
       },
-      { property: "og:title", content: "Gör en hel – Räknebladet" },
+      { property: "og:title", content: "Gör en hel – Matteappen" },
       {
         property: "og:description",
         content:

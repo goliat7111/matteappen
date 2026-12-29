@@ -49,12 +49,12 @@ export const Route = createFileRoute("/blandade-mallar")({
   }),
   head: () => ({
     meta: [
-      { title: "Blandade övningar – Räknebladet" },
+      { title: "Blandade övningar – Matteappen" },
       {
         name: "description",
         content: "Skapa blandade räkneövningar, talpyramider och talsystemblad med facit.",
       },
-      { property: "og:title", content: "Blandade övningar – Räknebladet" },
+      { property: "og:title", content: "Blandade övningar – Matteappen" },
       {
         property: "og:description",
         content: "Skapa blandade räkneövningar, talpyramider och talsystemblad med facit.",

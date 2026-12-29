@@ -7,13 +7,13 @@ export const Route = createFileRoute("/subtraktion")({
   }),
   head: () => ({
     meta: [
-      { title: "Subtraktion – Räknebladet" },
+      { title: "Subtraktion – Matteappen" },
       {
         name: "description",
         content:
           "Skapa subtraktionsblad med talkamrater, uppställning eller 100 tal på sex minuter – med facit på A4.",
       },
-      { property: "og:title", content: "Subtraktion – Räknebladet" },
+      { property: "og:title", content: "Subtraktion – Matteappen" },
       {
         property: "og:description",
         content: "Utskriftsklara subtraktionsuppställningar och 100-talstest med facit.",

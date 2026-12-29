@@ -25,13 +25,13 @@ export const Route = createFileRoute("/pling-plong")({
   }),
   head: () => ({
     meta: [
-      { title: "PLING-PLONG – Räknebladet" },
+      { title: "PLING-PLONG – Matteappen" },
       {
         name: "description",
         content:
           "Spel för grupper: välj ruta, svara på frågor och samla poäng i matematik eller andra skolämnen.",
       },
-      { property: "og:title", content: "PLING-PLONG – Räknebladet" },
+      { property: "og:title", content: "PLING-PLONG – Matteappen" },
       { property: "og:description", content: "Vändbara frågerutor för klassrummet." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -19,13 +19,13 @@ import {
 export const Route = createFileRoute("/para-ihop")({
   head: () => ({
     meta: [
-      { title: "Para ihop – bråk, procent och decimaler | Räknebladet" },
+      { title: "Para ihop – bråk, procent och decimaler | Matteappen" },
       {
         name: "description",
         content:
           "Skriv ut matchningskort där varje värde visas som bråkform, decimalform, procentform och bild.",
       },
-      { property: "og:title", content: "Para ihop – Räknebladet" },
+      { property: "og:title", content: "Para ihop – Matteappen" },
       {
         property: "og:description",
         content: "Utskrivbara kort i fyra former med enkla spelregler på A4.",

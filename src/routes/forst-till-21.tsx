@@ -13,9 +13,9 @@ import { TWENTY_ONE_TARGET } from "@/lib/forst-till-21";
 export const Route = createFileRoute("/forst-till-21")({
   head: () => ({
     meta: [
-      { title: "Först till 21 – Räknebladet" },
+      { title: "Först till 21 – Matteappen" },
       { name: "description", content: "Spela Först till 21 på smartboard eller skriv ut spelblad med regler och tre omgångar på A4." },
-      { property: "og:title", content: "Först till 21 – Räknebladet" },
+      { property: "og:title", content: "Först till 21 – Matteappen" },
       { property: "og:description", content: "Ett taktiskt räknespel för två spelare – på tavlan eller som utskrivbart spelblad." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

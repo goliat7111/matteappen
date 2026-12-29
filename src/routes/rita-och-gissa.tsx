@@ -13,13 +13,13 @@ import { cluePoints, FIGURE_RULES } from "@/lib/rita-och-gissa";
 export const Route = createFileRoute("/rita-och-gissa")({
   head: () => ({
     meta: [
-      { title: "Rita och gissa figuren – Räknebladet" },
+      { title: "Rita och gissa figuren – Matteappen" },
       {
         name: "description",
         content:
           "Ett geometrispel med sex ledtrådar, teckningar och poäng. Spela på smartboard eller skriv ut elevblad.",
       },
-      { property: "og:title", content: "Rita och gissa figuren – Räknebladet" },
+      { property: "og:title", content: "Rita och gissa figuren – Matteappen" },
       {
         property: "og:description",
         content:

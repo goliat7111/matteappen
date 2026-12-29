@@ -7,13 +7,13 @@ export const Route = createFileRoute("/addition")({
   }),
   head: () => ({
     meta: [
-      { title: "Addition – Räknebladet" },
+      { title: "Addition – Matteappen" },
       {
         name: "description",
         content:
           "Skapa additionsblad med uppställning eller 100 tal på sex minuter – med facit på A4.",
       },
-      { property: "og:title", content: "Addition – Räknebladet" },
+      { property: "og:title", content: "Addition – Matteappen" },
       {
         property: "og:description",
         content: "Utskriftsklara additionsuppställningar och 100-talstest med facit.",

@@ -20,13 +20,13 @@ import {
 export const Route = createFileRoute("/vinkelduellen")({
   head: () => ({
     meta: [
-      { title: "Vinkelduellen – Räknebladet" },
+      { title: "Vinkelduellen – Matteappen" },
       {
         name: "description",
         content:
           "Uppskatta, rita och mät vinklar i Vinkelduellen på smartboard eller med ett utskrivbart spelblad.",
       },
-      { property: "og:title", content: "Vinkelduellen – Räknebladet" },
+      { property: "og:title", content: "Vinkelduellen – Matteappen" },
       {
         property: "og:description",
         content:

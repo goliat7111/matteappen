@@ -22,7 +22,7 @@ import {
 export const Route = createFileRoute("/brakforstaelse")({
   head: () => ({
     meta: [
-      { title: "Bråkförståelse – Räknebladet" },
+      { title: "Bråkförståelse – Matteappen" },
       {
         name: "description",
         content: "Skapa arbetsblad och facit för grundläggande bråkförståelse.",

@@ -18,13 +18,13 @@ import { MultiplicationMomentsPage } from "@/components/MultiplicationMomentsPag
 export const Route = createFileRoute("/multiplikation")({
   head: () => ({
     meta: [
-      { title: "Multiplikation – Räknebladet" },
+      { title: "Multiplikation – Matteappen" },
       {
         name: "description",
         content:
           "Generera och skriv ut multiplikationsdiagnoser (100 tal) och uppställningar på A4, med facit.",
       },
-      { property: "og:title", content: "Multiplikation – Räknebladet" },
+      { property: "og:title", content: "Multiplikation – Matteappen" },
       {
         property: "og:description",
         content:

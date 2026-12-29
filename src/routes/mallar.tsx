@@ -92,13 +92,13 @@ export const Route = createFileRoute("/mallar")({
   },
   head: () => ({
     meta: [
-      { title: "Utskrivbara mallar – Räknebladet" },
+      { title: "Utskrivbara mallar – Matteappen" },
       {
         name: "description",
         content:
           "Skriv ut matematikmallar på A4: multiplikationsrutor, additionsrutor, talkamrater, bråk-plank och bråkens decimalform.",
       },
-      { property: "og:title", content: "Utskrivbara mallar – Räknebladet" },
+      { property: "og:title", content: "Utskrivbara mallar – Matteappen" },
       {
         property: "og:description",
         content:

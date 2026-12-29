@@ -27,9 +27,9 @@ import {
 
 export const Route = createFileRoute("/funktionsmaskinen")({
   head: () => ({ meta: [
-    { title: "Funktionsmaskinen – Räknebladet" },
+    { title: "Funktionsmaskinen – Matteappen" },
     { name: "description", content: "Kör funktionsmaskinen inför klassen eller skriv ut blad för årskurs 1–3, 4–6 och 7–9: räkna ut vad som kommer ut, vad som gick in eller hitta maskinens regel. Med facit." },
-    { property: "og:title", content: "Funktionsmaskinen – Räknebladet" },
+    { property: "og:title", content: "Funktionsmaskinen – Matteappen" },
     { property: "og:description", content: "Arbetsblad med funktionsmaskiner för låg-, mellan- och högstadiet, med facit på A4." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

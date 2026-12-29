@@ -12,9 +12,9 @@ import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 export const Route = createFileRoute("/multiplikationsspel")({
   head: () => ({
     meta: [
-      { title: "Multiplikationsspel – Faktor- och multipelkedjan – Räknebladet" },
+      { title: "Multiplikationsspel – Faktor- och multipelkedjan – Matteappen" },
       { name: "description", content: "Spela Faktor- och multipelkedjan på smartboard eller skriv ut hundrarutor med regler för fyra spelomgångar." },
-      { property: "og:title", content: "Faktor- och multipelkedjan – Räknebladet" },
+      { property: "og:title", content: "Faktor- och multipelkedjan – Matteappen" },
       { property: "og:description", content: "Träna faktorer, multiplar och delbarhet med en hundraruta – på tavlan eller på papper." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

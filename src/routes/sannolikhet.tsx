@@ -14,9 +14,9 @@ import { makeProbabilitySheet, PROBABILITY_LEVELS, type ProbabilityLevel, type P
 
 export const Route = createFileRoute("/sannolikhet")({
   head: () => ({ meta: [
-    { title: "Sannolikhet – Räknebladet" },
+    { title: "Sannolikhet – Matteappen" },
     { name: "description", content: "Sannolikhetsfrågor och flaskexperiment med kulor. Visa på smartboard eller skriv ut blad med facit på A4." },
-    { property: "og:title", content: "Sannolikhet – Räknebladet" },
+    { property: "og:title", content: "Sannolikhet – Matteappen" },
     { property: "og:description", content: "Träna sannolikhet i bråkform och undersök andelar med ett interaktivt flaskexperiment." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

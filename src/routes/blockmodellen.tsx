@@ -6,7 +6,7 @@ import "../components/block-model/block-model.css";
 export const Route = createFileRoute("/blockmodellen")({
   head: () => ({
     meta: [
-      { title: "Blockmodellen – Räknebladet" },
+      { title: "Blockmodellen – Matteappen" },
       {
         name: "description",
         content: "Bygg matematiska modeller tillsammans på en interaktiv arbetsyta.",

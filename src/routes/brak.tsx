@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 export const Route = createFileRoute("/brak")({
   head: () => ({
     meta: [
-      { title: "Bråk – Räknebladet" },
+      { title: "Bråk – Matteappen" },
       {
         name: "description",
         content: "Övningar, bildstöd, mallar och spel för att arbeta med bråk.",

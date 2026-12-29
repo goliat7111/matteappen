@@ -17,13 +17,13 @@ import {
 export const Route = createFileRoute("/vem-tacker-mest")({
   head: () => ({
     meta: [
-      { title: "Vem täcker mest? – Räknebladet" },
+      { title: "Vem täcker mest? – Matteappen" },
       {
         name: "description",
         content:
           "Skriv ut ett tärningsspel om area och multiplikation med valbart rutnät, tio kast och enkla regler på A4.",
       },
-      { property: "og:title", content: "Vem täcker mest? – Räknebladet" },
+      { property: "og:title", content: "Vem täcker mest? – Matteappen" },
       {
         property: "og:description",
         content: "Rita rektanglar utan överlapp och täck flest rutor efter tio kast.",

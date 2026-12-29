@@ -22,13 +22,13 @@ function playerNumbers(side: PlayerSide) {
 export const Route = createFileRoute("/stang-ladan")({
   head: () => ({
     meta: [
-      { title: "Stäng lådan – Räknebladet" },
+      { title: "Stäng lådan – Matteappen" },
       {
         name: "description",
         content:
           "Skriv ut tärningsspelet Stäng lådan med en egen talrad 1–12 för 2–4 spelare, spelregler och ett räknat exempel på A4.",
       },
-      { property: "og:title", content: "Stäng lådan – Räknebladet" },
+      { property: "og:title", content: "Stäng lådan – Matteappen" },
       {
         property: "og:description",
         content:

@@ -20,7 +20,7 @@ import {
 export const Route = createFileRoute("/bingobrickor")({
   head: () => ({
     meta: [
-      { title: "Bingobrickor – Räknebladet" },
+      { title: "Bingobrickor – Matteappen" },
       { name: "description", content: "Skapa sex utskrivbara bingobrickor av egna ord och begrepp." },
     ],
   }),

@@ -29,12 +29,12 @@ const CALLS_PER_PAGE = 60;
 export const Route = createFileRoute("/mattebingo")({
   head: () => ({
     meta: [
-      { title: "Mattebingo – Räknebladet" },
+      { title: "Mattebingo – Matteappen" },
       {
         name: "description",
         content: "Skapa bingobrickor med matematikuppgifter och lärarens utropslista för utskrift.",
       },
-      { property: "og:title", content: "Mattebingo – Räknebladet" },
+      { property: "og:title", content: "Mattebingo – Matteappen" },
       {
         property: "og:description",
         content: "Utskrivbara bingobrickor och utropslista i matematik.",

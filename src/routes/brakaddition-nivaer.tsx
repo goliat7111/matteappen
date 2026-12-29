@@ -13,7 +13,7 @@ import {
 export const Route = createFileRoute("/brakaddition-nivaer")({
   head: () => ({
     meta: [
-      { title: "Nivåbaserad bråkaddition – Räknebladet" },
+      { title: "Nivåbaserad bråkaddition – Matteappen" },
       {
         name: "description",
         content: "Skapa arbetsblad och facit för nivåbaserad addition av bråk.",

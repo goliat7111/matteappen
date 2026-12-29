@@ -18,12 +18,12 @@ import {
 export const Route = createFileRoute("/ordgomma")({
   head: () => ({
     meta: [
-      { title: "Ordgömma – Räknebladet" },
+      { title: "Ordgömma – Matteappen" },
       {
         name: "description",
         content: "Skapa ordgömmor med eget område och ordlista, klara att skriva ut på A4.",
       },
-      { property: "og:title", content: "Ordgömma – Räknebladet" },
+      { property: "og:title", content: "Ordgömma – Matteappen" },
       { property: "og:description", content: "Skapa och skriv ut ordgömmor med egna ord." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

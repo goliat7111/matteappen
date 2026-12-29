@@ -16,13 +16,13 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Räknebladet – välj område" },
+      { title: "Matteappen – välj område" },
       {
         name: "description",
         content:
           "Generera och skriv ut anpassade arbetsblad och diagnoser i matematik på A4, med facit. Välj område och kom igång.",
       },
-      { property: "og:title", content: "Räknebladet – arbetsblad i matematik" },
+      { property: "og:title", content: "Matteappen – arbetsblad i matematik" },
       {
         property: "og:description",
         content: "Slumpade diagnoser och uppställningar, utskriftsklara på A4 med facit.",
@@ -62,7 +62,7 @@ function StartPage() {
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
         <div className="mx-auto max-w-6xl px-6 py-4">
-          <h1 className="font-display text-2xl font-semibold text-foreground">Räknebladet</h1>
+          <h1 className="font-display text-2xl font-semibold text-foreground">Matteappen</h1>
           <p className="text-sm text-muted-foreground">Arbetsblad & diagnoser i matematik · A4</p>
         </div>
       </header>

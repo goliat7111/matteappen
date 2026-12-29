@@ -5,13 +5,13 @@ import { GamePicker, GameQuickNavigation, type GameFilter } from "@/components/G
 export const Route = createFileRoute("/mattespel")({
   head: () => ({
     meta: [
-      { title: "Mattespel – Räknebladet" },
+      { title: "Mattespel – Matteappen" },
       {
         name: "description",
         content:
           "Hitta spel efter ämnesområde, med korta beskrivningar och märkning för tavelvisning och utskrift på A4.",
       },
-      { property: "og:title", content: "Mattespel – Räknebladet" },
+      { property: "og:title", content: "Mattespel – Matteappen" },
       {
         property: "og:description",
         content: "Matematikspel för tavlan och utskrift, sorterade efter vad eleverna tränar.",
