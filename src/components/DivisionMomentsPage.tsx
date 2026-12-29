@@ -284,7 +284,7 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
                 className="mode-toggle-button rounded-md border px-3 py-1.5 text-sm font-medium"
                 onClick={() => setOwnSetup((current) => !current)}
               >
-                {ownSetup ? "Kort division" : "Egen uppställning"}
+                {ownSetup ? "Kort division" : "Ej uppst."}
               </button>
             </fieldset>
           )}
