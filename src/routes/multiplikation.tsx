@@ -1,6 +1,6 @@
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Printer, RefreshCw, FileDown, ArrowLeft } from "lucide-react";
 import { PrintContentChoice } from "@/components/PrintContentChoice";
 import { keySuffix, pagesLabel, showKey, showSheet, type PrintContent } from "@/lib/print-content";
@@ -186,7 +186,22 @@ function MultiplikationPage() {
           </fieldset>
           {tab === "100" ? (
             <>
-              <RangeInput label="Faktor 1 mellan" value={f1} onChange={setF1} />
+              <RangeInput
+                label="Faktor 1 mellan"
+                value={f1}
+                onChange={setF1}
+                action={
+                  <button
+                    type="button"
+                    aria-label="Slumpa"
+                    title="Slumpa"
+                    onClick={regenerate}
+                    className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input text-sm font-medium hover:bg-accent"
+                  >
+                    <RefreshCw aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                }
+              />
               <RangeInput label="Faktor 2 mellan" value={f2} onChange={setF2} />
               <p className="-mt-3 text-xs text-muted-foreground">
                 4 kolumner med 25 tal i varje – 100 uppgifter på 6 minuter.
@@ -288,7 +303,7 @@ function MultiplikationPage() {
           <PrintContentChoice value={content} onChange={setContent} />
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <div className="space-y-2 pt-2">
-            {tab !== "setup" && (
+            {tab === "snabba" && (
               <button
                 aria-label="Slumpa"
                 title="Slumpa"
@@ -459,12 +474,14 @@ function RangeInput({
   onChange,
   min = 0,
   max = 99,
+  action,
 }: {
   label: string;
   value: [number, number];
   onChange: (v: [number, number]) => void;
   min?: number;
   max?: number;
+  action?: ReactNode;
 }) {
   const set = (i: 0 | 1, s: string) => {
     const n = Math.max(min, Math.min(max, Number(s) || 0));
@@ -476,7 +493,12 @@ function RangeInput({
   };
   return (
     <div>
-      <div className="mb-1.5 text-sm font-medium text-foreground">{label}</div>
+      <div
+        className={`mb-1.5 text-sm font-medium text-foreground${action ? " flex items-center justify-between gap-2" : ""}`}
+      >
+        <span>{label}</span>
+        {action}
+      </div>
       <div className="flex items-center gap-2">
         <input
           type="number"
