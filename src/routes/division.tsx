@@ -359,7 +359,20 @@ function DivisionPage() {
               </>
             )}
             <fieldset className="space-y-2">
-              <legend className="mb-2 text-sm font-medium">Typ av division</legend>
+              <legend className="mb-2 w-full text-sm font-medium">
+                <span className="flex items-center justify-between gap-2">
+                  <span>Typ av division</span>
+                  <button
+                    type="button"
+                    aria-label="Slumpa"
+                    title="Slumpa"
+                    onClick={generate}
+                    className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-input bg-background hover:bg-accent"
+                  >
+                    <RefreshCw aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </span>
+              </legend>
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="radio"
@@ -548,15 +561,6 @@ function DivisionPage() {
           )}
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <div className="space-y-2">
-            <button
-              type="button"
-              aria-label="Slumpa"
-              title="Slumpa"
-              onClick={generate}
-              className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium hover:bg-accent"
-            >
-              <RefreshCw aria-hidden="true" className="h-4 w-4" />
-            </button>
             <button
               disabled={exporting || !tasks.length}
               onClick={downloadPdf}
