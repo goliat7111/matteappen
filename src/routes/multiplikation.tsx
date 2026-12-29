@@ -153,7 +153,7 @@ function MultiplikationPage() {
           <h2 className="font-display text-lg font-semibold text-foreground">Multiplikation</h2>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-foreground">Övning</legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {(
                 [
                   ["100", "100 tal (6 min)"],
@@ -165,7 +165,7 @@ function MultiplikationPage() {
                   key={k}
                   type="button"
                   size="sm"
-                  className="h-7 px-3 text-xs font-semibold"
+                  className="h-7 px-2.5 text-xs font-semibold"
                   variant={tab === k ? "default" : "outline"}
                   aria-pressed={tab === k}
                   onClick={() => setTab(k)}
