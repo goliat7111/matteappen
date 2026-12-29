@@ -144,9 +144,7 @@ function MultiplikationPage() {
             <ArrowLeft className="h-4 w-4" /> Alla räknesätt
           </Link>
           <h1 className="font-display text-2xl font-semibold text-foreground">Multiplikation</h1>
-          <p className="text-sm text-muted-foreground">
-            100 tal · Mult. uppställning · Snabba tal
-          </p>
+          <p className="text-sm text-muted-foreground">100 tal · Mult. uppställning · Snabba tal</p>
         </div>
       </header>
 
@@ -331,13 +329,8 @@ function MultiplikationPage() {
                   ? "2 Clean-sidor"
                   : "1 sida (facit)"
               : pagesLabel(content)}{" "}
-            ·{" "}
-            {tab === "100"
-              ? 100
-              : tab === "snabba"
-                ? "40 (4 övningar à 10 tal)"
-                : 12}{" "}
-            uppgifter · A4 stående.
+            · {tab === "100" ? 100 : tab === "snabba" ? "40 (4 övningar à 10 tal)" : 12} uppgifter ·
+            A4 stående.
           </p>
         </aside>
 
