@@ -201,9 +201,21 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
           >
             Arbetsblad med flera moment
           </button>
-          <label className="block text-sm font-medium">
-            Huvudnivå
+          <div className="text-sm font-medium">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="multiplication-level">Huvudnivå</label>
+              <button
+                type="button"
+                aria-label="Slumpa"
+                title="Slumpa"
+                onClick={() => regenerate(moment, level)}
+                className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input text-sm font-medium hover:bg-accent"
+              >
+                <RefreshCw aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </div>
             <select
+              id="multiplication-level"
               className="mt-1 block w-full rounded-md border border-input bg-background px-2 py-1.5"
               value={level}
               onChange={(event) => {
@@ -219,7 +231,7 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
                 </option>
               ))}
             </select>
-          </label>
+          </div>
           <label className="block text-sm font-medium">
             Moment
             <select
@@ -239,19 +251,8 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
           </p>
           {moment === 1 && (
             <>
-              <div>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium">Multiplikationstabeller</span>
-                  <button
-                    type="button"
-                    aria-label="Slumpa"
-                    title="Slumpa"
-                    onClick={() => regenerate(moment, level)}
-                    className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input text-sm font-medium hover:bg-accent"
-                  >
-                    <RefreshCw aria-hidden="true" className="h-4 w-4" />
-                  </button>
-                </div>
+              <fieldset>
+                <legend className="mb-2 text-sm font-medium">Multiplikationstabeller</legend>
                 <div className="flex flex-wrap gap-2">
                   {([10, 12] as const).map((limit) => (
                     <button
@@ -265,7 +266,7 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
                     </button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
               <div>
                 <button
                   type="button"
@@ -321,17 +322,6 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
             </p>
           )}
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
-          {moment !== 1 && (
-            <button
-              type="button"
-              aria-label="Slumpa"
-              title="Slumpa"
-              onClick={() => regenerate(moment, level)}
-              className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
-            >
-              <RefreshCw aria-hidden="true" className="h-4 w-4" />
-            </button>
-          )}
           <div className="space-y-2">
             <button
               type="button"
