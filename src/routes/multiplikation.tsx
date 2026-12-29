@@ -190,17 +190,7 @@ function MultiplikationPage() {
                 label="Faktor 1 mellan"
                 value={f1}
                 onChange={setF1}
-                action={
-                  <button
-                    type="button"
-                    aria-label="Slumpa"
-                    title="Slumpa"
-                    onClick={regenerate}
-                    className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input text-sm font-medium hover:bg-accent"
-                  >
-                    <RefreshCw aria-hidden="true" className="h-4 w-4" />
-                  </button>
-                }
+                action={<RandomizeSquare onClick={regenerate} />}
               />
               <RangeInput label="Faktor 2 mellan" value={f2} onChange={setF2} />
               <p className="-mt-3 text-xs text-muted-foreground">
@@ -209,7 +199,13 @@ function MultiplikationPage() {
             </>
           ) : tab === "snabba" ? (
             <>
-              <RangeInput label="Faktorer mellan" value={sr} onChange={setSr} min={1} />
+              <RangeInput
+                label="Faktorer mellan"
+                value={sr}
+                onChange={setSr}
+                min={1}
+                action={<RandomizeSquare onClick={regenerate} />}
+              />
               <p className="-mt-3 text-xs text-muted-foreground">
                 Båda faktorerna slumpas ur samma talområde. 4 olika övningar per A4-sida, 10 tal i
                 varje.
@@ -217,7 +213,14 @@ function MultiplikationPage() {
             </>
           ) : (
             <>
-              <RangeInput label="Faktor 1" value={sd} onChange={applySd} min={1} max={3} />
+              <RangeInput
+                label="Faktor 1"
+                value={sd}
+                onChange={applySd}
+                min={1}
+                max={3}
+                action={<RandomizeSquare onClick={regenerate} />}
+              />
               <RangeInput
                 label="Faktor 2"
                 value={sb}
@@ -262,8 +265,6 @@ function MultiplikationPage() {
                 onChange={setOwnSetup}
                 clean={clean}
                 onCleanChange={setClean}
-                onRandomize={regenerate}
-                randomizeInHeading
                 support={support}
                 onSupportChange={setSupport}
                 supportDisabled={ownSetup || clean}
@@ -303,16 +304,6 @@ function MultiplikationPage() {
           <PrintContentChoice value={content} onChange={setContent} />
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <div className="space-y-2 pt-2">
-            {tab === "snabba" && (
-              <button
-                aria-label="Slumpa"
-                title="Slumpa"
-                onClick={regenerate}
-                className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent"
-              >
-                <RefreshCw aria-hidden="true" className="h-4 w-4" />
-              </button>
-            )}
             <button
               onClick={downloadPdf}
               disabled={exporting}
@@ -465,6 +456,20 @@ function MultiplikationPage() {
         </div>
       )}
     </div>
+  );
+}
+
+function RandomizeSquare({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Slumpa"
+      title="Slumpa"
+      onClick={onClick}
+      className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input text-sm font-medium hover:bg-accent"
+    >
+      <RefreshCw aria-hidden="true" className="h-4 w-4" />
+    </button>
   );
 }
 
