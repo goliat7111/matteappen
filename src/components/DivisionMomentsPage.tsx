@@ -279,24 +279,13 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
           {momentNumber >= 13 && momentNumber <= 42 && (
             <fieldset>
               <legend className="mb-2 text-sm font-medium">Uppställning</legend>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className={buttonClass(ownSetup)}
-                  aria-pressed={ownSetup}
-                  onClick={() => setOwnSetup(true)}
-                >
-                  Egen uppställning
-                </button>
-                <button
-                  type="button"
-                  className={buttonClass(!ownSetup)}
-                  aria-pressed={!ownSetup}
-                  onClick={() => setOwnSetup(false)}
-                >
-                  Kort division
-                </button>
-              </div>
+              <button
+                type="button"
+                className="mode-toggle-button rounded-md border px-3 py-1.5 text-sm font-medium"
+                onClick={() => setOwnSetup((current) => !current)}
+              >
+                {ownSetup ? "Kort division" : "Egen uppställning"}
+              </button>
             </fieldset>
           )}
           <PrintContentChoice value={content} onChange={setContent} />
