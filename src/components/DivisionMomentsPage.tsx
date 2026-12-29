@@ -200,9 +200,21 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
           >
             Arbetsblad med flera moment
           </button>
-          <label className="block text-sm font-medium">
-            Huvudnivå
+          <div className="text-sm font-medium">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="division-main-level">Huvudnivå</label>
+              <button
+                type="button"
+                aria-label="Slumpa"
+                title="Slumpa"
+                onClick={() => regenerate(moment, group)}
+                className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-input hover:bg-accent"
+              >
+                <RefreshCw aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </div>
             <select
+              id="division-main-level"
               className="mt-1 block w-full rounded-md border border-input bg-background px-2 py-1.5"
               value={group}
               onChange={(event) => {
@@ -220,7 +232,7 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
                 </option>
               ))}
             </select>
-          </label>
+          </div>
           <label className="block text-sm font-medium">
             Moment
             <select
@@ -294,15 +306,6 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
             </p>
           )}
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
-          <button
-            type="button"
-            aria-label="Slumpa"
-            title="Slumpa"
-            onClick={() => regenerate(moment, group)}
-            className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
-          >
-            <RefreshCw aria-hidden="true" className="h-4 w-4" />
-          </button>
           <div className="space-y-2">
             <button
               type="button"
