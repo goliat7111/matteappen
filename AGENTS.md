@@ -31,6 +31,7 @@
 - Multiplikationsuppställning och division delar en fast 3×4 A4-rutlayout med addition/subtraktion; fasta tolv uppgifter håller elevblad och facit identiska och fyller skrivytan.
 - Multiplikationens valfria rutnät ritas endast i elevbladets tomma uppgiftsrutor; facit behåller sina färdiga uppställningar oavsett elevbladets rutval.
 - Slumpade spelplaner i nya mattespel byggs från ett frö i state (`seededRandom`), med fast startfrö som byts efter montering; då ger serverns och webbläsarens första rendering samma blad.
+- Sudoku-brickan får slumpas direkt när sidan ritas; ägaren har godkänt den därav följande hydreringsvarningen, så den ska inte ändras utan ny beställning.
 - Matching cards share rational values in a browser-safe module; labels and equal-area pictures derive from the same numerator and denominator to prevent mismatched representations.
 - Printable area-game grids use real square cells and a shared round schedule so paper scoring rows match the game duration.
 - Funktionsmaskinens regler och intal väljs per stadium i `src/lib/funktionsmaskinen.ts`; elevblad och facit ritas från samma maskinlista så att tomma rutor och röda svar alltid stämmer överens.
