@@ -228,22 +228,37 @@ export function ProbabilityBottle() {
           : "rounded-lg border bg-card p-4 sm:p-6"
       }
     >
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <header
+        className={
+          full
+            ? "sticky top-0 z-10 -mx-4 mb-6 flex flex-wrap items-center justify-between gap-3 bg-background px-4 py-3 sm:-mx-8 sm:px-8"
+            : "mb-6 flex flex-wrap items-center justify-between gap-3"
+        }
+      >
         <div>
           <h2 className="font-display text-2xl font-semibold">Flaskexperiment</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Skaka flaskan och jämför resultaten med andelarna i flaskan.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          className="mode-toggle-button"
-          onClick={toggleFullscreen}
-        >
-          {full ? <Minimize /> : <Maximize />}
-          {full ? "Stäng helskärm" : "Helskärm för smartboard"}
-        </Button>
+        <div className="flex items-center gap-2">
+          {full && (
+            <RandomizeButton
+              label={isConcealedExperiment ? "Slumpa nytt dolt försök" : "Slumpa dolt innehåll"}
+              disabled={pendingDraws !== null}
+              onClick={startHiddenExperiment}
+            />
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            className="mode-toggle-button"
+            onClick={toggleFullscreen}
+          >
+            {full ? <Minimize /> : <Maximize />}
+            {full ? "Stäng helskärm" : "Helskärm för smartboard"}
+          </Button>
+        </div>
       </header>
 
       <div className="mb-6 grid grid-cols-2 gap-2" role="group" aria-label="Skakläge">
@@ -270,11 +285,13 @@ export function ProbabilityBottle() {
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <RandomizeButton
-          label={isConcealedExperiment ? "Slumpa nytt dolt försök" : "Slumpa dolt innehåll"}
-          disabled={pendingDraws !== null}
-          onClick={startHiddenExperiment}
-        />
+        {!full && (
+          <RandomizeButton
+            label={isConcealedExperiment ? "Slumpa nytt dolt försök" : "Slumpa dolt innehåll"}
+            disabled={pendingDraws !== null}
+            onClick={startHiddenExperiment}
+          />
+        )}
         {experimentMode === "setup" ? (
           <Button
             type="button"
