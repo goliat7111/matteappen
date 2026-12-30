@@ -245,19 +245,19 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
         <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
-<TeacherBadge />
-<div className="min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> Tillbaka till nivåbaserad addition
-          </button>
-          <h1 className="font-display text-2xl font-semibold">Addition – flera moment</h1>
-          <p className="text-sm text-muted-foreground">Arbetsblad med samma layout · A4</p>
-        
-</div></div>
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" /> Tillbaka till nivåbaserad addition
+            </button>
+            <h1 className="font-display text-2xl font-semibold">Addition – flera moment</h1>
+            <p className="text-sm text-muted-foreground">Arbetsblad med samma layout · A4</p>
+          </div>
+        </div>
       </header>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-6 lg:w-72">
@@ -308,10 +308,12 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                     >
                       Nivå {item.level}
                       {String.fromCharCode(
-                        97 + ADDITION_WORKSHEET_GROUPS.slice(0, index).filter(
-                          (previous) => previous.level === item.level,
-                        ).length,
-                      )} – moment{" "}
+                        97 +
+                          ADDITION_WORKSHEET_GROUPS.slice(0, index).filter(
+                            (previous) => previous.level === item.level,
+                          ).length,
+                      )}{" "}
+                      – moment{" "}
                       {(mode === "series" && item.layout === "three-terms"
                         ? item.moments.slice(0, 2)
                         : item.moments

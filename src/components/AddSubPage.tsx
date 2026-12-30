@@ -388,7 +388,10 @@ export function AddSubPage({
       <AdditionMomentsPage
         op={op}
         onSettings={() => setAdditionMoments(false)}
-        onAllExercises={() => { setAdditionMoments(false); setExercise(null); }}
+        onAllExercises={() => {
+          setAdditionMoments(false);
+          setExercise(null);
+        }}
       />
     );
   }
@@ -496,8 +499,14 @@ export function AddSubPage({
             <fieldset>
               <legend className="mb-2 text-sm font-medium">Komplexitet</legend>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={btn(true)}>Egna inställningar</button>
-                <button type="button" className={btn(false)} onClick={() => setAdditionMoments(true)}>
+                <button type="button" className={btn(true)}>
+                  Egna inställningar
+                </button>
+                <button
+                  type="button"
+                  className={btn(false)}
+                  onClick={() => setAdditionMoments(true)}
+                >
                   Nivåbaserat
                 </button>
               </div>

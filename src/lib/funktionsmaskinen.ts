@@ -83,7 +83,9 @@ export function parseCustomRules(
     }
     const k = rule.kind === "add" || rule.kind === "sub" ? 1 : rule.a;
     if (k < 0 && !allowNegativeK) {
-      errors.push(`Rad ${index + 1}: k är negativt. Tillåt negativa k-värden för att använda funktionen.`);
+      errors.push(
+        `Rad ${index + 1}: k är negativt. Tillåt negativa k-värden för att använda funktionen.`,
+      );
       return;
     }
     rules.push(rule);
@@ -120,16 +122,26 @@ export function hasAtMostOneDecimal(value: number): boolean {
 export function applyRule(rule: Rule, x: number): number {
   const { a, b } = rule;
   switch (rule.kind) {
-    case "add": return x + a;
-    case "sub": return x - a;
-    case "reverseSub": return a - x;
-    case "mul": return a * x;
-    case "div": return x / a;
-    case "mulAdd": return a * x + b;
-    case "mulSub": return a * x - b;
-    case "paren": return a * (x + b);
-    case "divAdd": return x / a + b;
-    case "square": return x * x + b;
+    case "add":
+      return x + a;
+    case "sub":
+      return x - a;
+    case "reverseSub":
+      return a - x;
+    case "mul":
+      return a * x;
+    case "div":
+      return x / a;
+    case "mulAdd":
+      return a * x + b;
+    case "mulSub":
+      return a * x - b;
+    case "paren":
+      return a * (x + b);
+    case "divAdd":
+      return x / a + b;
+    case "square":
+      return x * x + b;
   }
 }
 
@@ -153,16 +165,26 @@ const signed = (n: number) => (n < 0 ? `${MINUS} ${Math.abs(n)}` : `+ ${n}`);
 export function ruleSteps(rule: Rule, stage: Stage): string[] {
   const { a, b } = rule;
   switch (rule.kind) {
-    case "add": return [`+ ${a}`];
-    case "sub": return [`${MINUS} ${a}`];
-    case "reverseSub": return [`${a} ${MINUS} intalet`];
-    case "mul": return [stage === "1-3" && a === 2 ? "dubbelt" : `${DOT} ${a}`];
-    case "div": return [stage === "1-3" && a === 2 ? "hälften" : `x/${a}`];
-    case "mulAdd": return [`${a}x+${b}`];
-    case "mulSub": return [`${a}x${MINUS}${b}`];
-    case "paren": return [signed(b), `${DOT} ${a}`];
-    case "divAdd": return [b < 0 ? `x/${a}${MINUS}${Math.abs(b)}` : `x/${a}+${b}`];
-    case "square": return b === 0 ? ["upphöjt till 2"] : ["upphöjt till 2", signed(b)];
+    case "add":
+      return [`+ ${a}`];
+    case "sub":
+      return [`${MINUS} ${a}`];
+    case "reverseSub":
+      return [`${a} ${MINUS} intalet`];
+    case "mul":
+      return [stage === "1-3" && a === 2 ? "dubbelt" : `${DOT} ${a}`];
+    case "div":
+      return [stage === "1-3" && a === 2 ? "hälften" : `x/${a}`];
+    case "mulAdd":
+      return [`${a}x+${b}`];
+    case "mulSub":
+      return [`${a}x${MINUS}${b}`];
+    case "paren":
+      return [signed(b), `${DOT} ${a}`];
+    case "divAdd":
+      return [b < 0 ? `x/${a}${MINUS}${Math.abs(b)}` : `x/${a}+${b}`];
+    case "square":
+      return b === 0 ? ["upphöjt till 2"] : ["upphöjt till 2", signed(b)];
   }
 }
 
@@ -172,16 +194,26 @@ export function ruleFormula(rule: Rule): string {
   const kx = a === 1 ? "x" : a === -1 ? `${MINUS}x` : `${formatNumber(a)}x`;
   const tail = b === 0 ? "" : ` ${signed(b)}`;
   switch (rule.kind) {
-    case "add": return `y = x + ${a}`;
-    case "sub": return `y = x ${MINUS} ${a}`;
-    case "reverseSub": return `y = ${a} ${MINUS} x`;
-    case "mul": return `y = ${kx}`;
-    case "div": return `y = x/${a}`;
-    case "mulAdd": return `y = ${kx}${tail}`;
-    case "mulSub": return `y = ${kx} ${MINUS} ${b}`;
-    case "paren": return `y = ${formatNumber(a)}(x ${signed(b)})`;
-    case "divAdd": return `y = x/${a}${tail}`;
-    case "square": return `y = x²${tail}`;
+    case "add":
+      return `y = x + ${a}`;
+    case "sub":
+      return `y = x ${MINUS} ${a}`;
+    case "reverseSub":
+      return `y = ${a} ${MINUS} x`;
+    case "mul":
+      return `y = ${kx}`;
+    case "div":
+      return `y = x/${a}`;
+    case "mulAdd":
+      return `y = ${kx}${tail}`;
+    case "mulSub":
+      return `y = ${kx} ${MINUS} ${b}`;
+    case "paren":
+      return `y = ${formatNumber(a)}(x ${signed(b)})`;
+    case "divAdd":
+      return `y = x/${a}${tail}`;
+    case "square":
+      return `y = x²${tail}`;
   }
 }
 
@@ -192,7 +224,7 @@ export function ruleLabel(rule: Rule, stage: Stage): string {
 
 type Rand = () => number;
 const int = (r: Rand, lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
-const pick = <T,>(r: Rand, items: readonly T[]): T => items[Math.floor(r() * items.length)] as T;
+const pick = <T>(r: Rand, items: readonly T[]): T => items[Math.floor(r() * items.length)] as T;
 const range = (lo: number, hi: number, step = 1) => {
   const out: number[] = [];
   for (let n = lo; n <= hi; n += step) out.push(n);
@@ -257,7 +289,8 @@ export function generateFunctionSuggestions(
 function sample(r: Rand, pool: number[], count: number): number[] {
   const rest = [...pool];
   const out: number[] = [];
-  while (out.length < count && rest.length > 0) out.push(...rest.splice(Math.floor(r() * rest.length), 1));
+  while (out.length < count && rest.length > 0)
+    out.push(...rest.splice(Math.floor(r() * rest.length), 1));
   return out;
 }
 
@@ -265,8 +298,14 @@ function sample(r: Rand, pool: number[], count: number): number[] {
 function makeRule(stage: Stage, type: TaskType, r: Rand): { rule: Rule; pool: number[] } {
   if (stage === "1-3") {
     const kind = pick(r, ["add", "add", "sub", "sub", "double", "half", "mul"] as const);
-    if (kind === "add") { const a = int(r, 1, 10); return { rule: { kind, a, b: 0 }, pool: range(0, 20) }; }
-    if (kind === "sub") { const a = int(r, 1, 10); return { rule: { kind, a, b: 0 }, pool: range(a, 20) }; }
+    if (kind === "add") {
+      const a = int(r, 1, 10);
+      return { rule: { kind, a, b: 0 }, pool: range(0, 20) };
+    }
+    if (kind === "sub") {
+      const a = int(r, 1, 10);
+      return { rule: { kind, a, b: 0 }, pool: range(a, 20) };
+    }
     if (kind === "double") return { rule: { kind: "mul", a: 2, b: 0 }, pool: range(1, 12) };
     if (kind === "half") return { rule: { kind: "div", a: 2, b: 0 }, pool: range(2, 24, 2) };
     return { rule: { kind: "mul", a: pick(r, [5, 10]), b: 0 }, pool: range(0, 10) };
@@ -280,31 +319,46 @@ function makeRule(stage: Stage, type: TaskType, r: Rand): { rule: Rule; pool: nu
   const kinds = ["mulAdd", "mulAdd", "mulSub", "negative", "paren", "divAdd", "square"] as const;
   // Baklänges genom x² ger två möjliga svar, så den regeln används inte där.
   const kind = pick(r, type === "backward" ? kinds.filter((k) => k !== "square") : kinds);
-  if (kind === "mulAdd") return { rule: { kind, a: int(r, 2, 9), b: int(r, 1, 12) }, pool: range(-5, 10) };
-  if (kind === "mulSub") return { rule: { kind, a: int(r, 2, 9), b: int(r, 1, 12) }, pool: range(-5, 10) };
-  if (kind === "negative") return { rule: { kind: "mulAdd", a: -int(r, 1, 6), b: int(r, 1, 20) }, pool: range(-5, 10) };
-  if (kind === "paren") return { rule: { kind, a: int(r, 2, 6), b: pick(r, [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]) }, pool: range(-5, 10) };
+  if (kind === "mulAdd")
+    return { rule: { kind, a: int(r, 2, 9), b: int(r, 1, 12) }, pool: range(-5, 10) };
+  if (kind === "mulSub")
+    return { rule: { kind, a: int(r, 2, 9), b: int(r, 1, 12) }, pool: range(-5, 10) };
+  if (kind === "negative")
+    return { rule: { kind: "mulAdd", a: -int(r, 1, 6), b: int(r, 1, 20) }, pool: range(-5, 10) };
+  if (kind === "paren")
+    return {
+      rule: { kind, a: int(r, 2, 6), b: pick(r, [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]) },
+      pool: range(-5, 10),
+    };
   if (kind === "divAdd") {
     const a = int(r, 2, 5);
-    return { rule: { kind, a, b: pick(r, [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]) }, pool: range(-4 * a, 10 * a, a) };
+    return {
+      rule: { kind, a, b: pick(r, [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]) },
+      pool: range(-4 * a, 10 * a, a),
+    };
   }
-  return { rule: { kind: "square", a: 1, b: pick(r, [0, 0, 1, 2, 3, 5, -1, -2, -4]) }, pool: range(-6, 10) };
+  return {
+    rule: { kind: "square", a: 1, b: pick(r, [0, 0, 1, 2, 3, 5, -1, -2, -4]) },
+    pool: range(-6, 10),
+  };
 }
 
 function makeMachineFromRule(type: TaskType, rule: Rule, pool: number[], r: Rand): Machine {
-  let inputs = rule.kind === "reverseSub"
-    ? [
-        rule.a - 1,
-        rule.a + 1,
-        ...sample(r, pool.filter((x) => x !== rule.a - 1 && x !== rule.a + 1), ROWS_PER_MACHINE - 2),
-      ]
-    : sample(r, pool, ROWS_PER_MACHINE);
+  let inputs =
+    rule.kind === "reverseSub"
+      ? [
+          rule.a - 1,
+          rule.a + 1,
+          ...sample(
+            r,
+            pool.filter((x) => x !== rule.a - 1 && x !== rule.a + 1),
+            ROWS_PER_MACHINE - 2,
+          ),
+        ]
+      : sample(r, pool, ROWS_PER_MACHINE);
   if (type === "rule") {
     // De färdiga paren står i storleksordning så att mönstret går att upptäcka.
-    inputs = [
-      ...inputs.slice(0, GIVEN_PAIRS).sort((x, y) => x - y),
-      ...inputs.slice(GIVEN_PAIRS),
-    ];
+    inputs = [...inputs.slice(0, GIVEN_PAIRS).sort((x, y) => x - y), ...inputs.slice(GIVEN_PAIRS)];
   }
   return { type, rule, inputs, outputs: inputs.map((x) => applyRule(rule, x)) };
 }
@@ -371,11 +425,20 @@ export function makeSheet(
     }
     let machine = makeMachine(stage, t, r, challenge);
     // Undvik samma regel två gånger på bladet.
-    for (let tries = 0; tries < 20 && machines.some((m) => sameRule(m.rule, machine.rule)); tries++) {
+    for (
+      let tries = 0;
+      tries < 20 && machines.some((m) => sameRule(m.rule, machine.rule));
+      tries++
+    ) {
       machine = makeMachine(stage, t, r, challenge);
     }
-    if (stage === "4-6" && challenge && customRules.length === 0 && machines.length > 1 &&
-        !machines.some((machine) => machine.rule.kind === "reverseSub")) {
+    if (
+      stage === "4-6" &&
+      challenge &&
+      customRules.length === 0 &&
+      machines.length > 1 &&
+      !machines.some((machine) => machine.rule.kind === "reverseSub")
+    ) {
       const last = machines.length - 1;
       machines[last] = makeReverseMachine(types[last]!, r);
     }
@@ -398,7 +461,10 @@ export function makeWorksheet(
 ): { machines: Machine[]; ownCount: number } {
   const ownCount = type === "own" ? MACHINES_PER_SHEET : own ? 1 : 0;
   return {
-    machines: type === "own" ? [] : makeSheet(stage, type, MACHINES_PER_SHEET - ownCount, seed, customRules, challenge),
+    machines:
+      type === "own"
+        ? []
+        : makeSheet(stage, type, MACHINES_PER_SHEET - ownCount, seed, customRules, challenge),
     ownCount,
   };
 }

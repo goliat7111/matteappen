@@ -32,11 +32,15 @@ export function canPlayChainMove(game: MultiplicationChainGame, value: number): 
 }
 
 export function legalChainMoves(game: MultiplicationChainGame): number[] {
-  return Array.from({ length: CHAIN_MAX }, (_, index) => index + 1)
-    .filter((value) => canPlayChainMove(game, value));
+  return Array.from({ length: CHAIN_MAX }, (_, index) => index + 1).filter((value) =>
+    canPlayChainMove(game, value),
+  );
 }
 
-export function playChainMove(game: MultiplicationChainGame, value: number): MultiplicationChainGame {
+export function playChainMove(
+  game: MultiplicationChainGame,
+  value: number,
+): MultiplicationChainGame {
   if (!canPlayChainMove(game, value)) return game;
   const player = game.currentPlayer;
   const played: MultiplicationChainGame = {

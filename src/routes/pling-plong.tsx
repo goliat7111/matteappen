@@ -261,13 +261,13 @@ function PlingPlongGame({ mode }: { mode: "math" | "subjects" }) {
       {!playing && (
         <>
           <header className="border-b bg-card px-6 py-4">
-        <div className="mx-auto flex max-w-[110rem] items-center gap-4">
-          <TeacherBadge />
-          <h1 className="font-display text-2xl font-semibold">
-              {mode === "subjects" ? "PLING-PLONG ämnen" : "PLING-PLONG matematik"}
-            </h1>
-        </div>
-      </header>
+            <div className="mx-auto flex max-w-[110rem] items-center gap-4">
+              <TeacherBadge />
+              <h1 className="font-display text-2xl font-semibold">
+                {mode === "subjects" ? "PLING-PLONG ämnen" : "PLING-PLONG matematik"}
+              </h1>
+            </div>
+          </header>
           <div className="mx-auto max-w-[110rem] px-6 pt-6">
             <Link
               to="/mattespel"

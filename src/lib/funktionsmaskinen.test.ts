@@ -28,10 +28,11 @@ describe("Funktionsmaskinen", () => {
   });
 
   it("låter eleverna skapa alla sex egna maskiner utan förutbestämda facitsvar", () => {
-    for (const stage of STAGES) for (const own of [false, true]) {
-      const sheet = makeWorksheet(stage, "own", 42, own, [{ kind: "add", a: 2, b: 0 }], true);
-      expect(sheet).toEqual({ machines: [], ownCount: 6 });
-    }
+    for (const stage of STAGES)
+      for (const own of [false, true]) {
+        const sheet = makeWorksheet(stage, "own", 42, own, [{ kind: "add", a: 2, b: 0 }], true);
+        expect(sheet).toEqual({ machines: [], ownCount: 6 });
+      }
   });
   it("godkänner korrekta gissningar och nekar felaktiga svar", () => {
     expect(isCorrectLiveGuess(11, 11)).toBe(true);
@@ -87,21 +88,25 @@ describe("Funktionsmaskinen", () => {
   });
 
   it("ger tillåtna resultat, olika intal och facit som stämmer med regeln på alla stadier", () => {
-    for (const stage of STAGES) for (let seed = 1; seed <= 300; seed++) {
-      const sheet = makeSheet(stage, "mixed", 6, seed);
-      expect(sheet.map((m) => m.type).sort()).toEqual([...TASK_TYPES, ...TASK_TYPES].sort());
-      for (const m of sheet) {
-        expect(m.inputs).toHaveLength(ROWS_PER_MACHINE);
-        expect(new Set(m.inputs).size).toBe(ROWS_PER_MACHINE);
-        m.inputs.forEach((x, i) => {
-          expect(hasAtMostOneDecimal(m.outputs[i]!)).toBe(true);
-          expect(m.outputs[i]).toBe(applyRule(m.rule, x));
-          if (stage !== "7-9") { expect(x).toBeGreaterThanOrEqual(0); expect(m.outputs[i]).toBeGreaterThanOrEqual(0); }
-        });
-        if (stage === "1-3") expect(Math.max(...m.inputs, ...m.outputs)).toBeLessThanOrEqual(100);
-        if (m.type === "backward") expect(m.rule.kind).not.toBe("square");
+    for (const stage of STAGES)
+      for (let seed = 1; seed <= 300; seed++) {
+        const sheet = makeSheet(stage, "mixed", 6, seed);
+        expect(sheet.map((m) => m.type).sort()).toEqual([...TASK_TYPES, ...TASK_TYPES].sort());
+        for (const m of sheet) {
+          expect(m.inputs).toHaveLength(ROWS_PER_MACHINE);
+          expect(new Set(m.inputs).size).toBe(ROWS_PER_MACHINE);
+          m.inputs.forEach((x, i) => {
+            expect(hasAtMostOneDecimal(m.outputs[i]!)).toBe(true);
+            expect(m.outputs[i]).toBe(applyRule(m.rule, x));
+            if (stage !== "7-9") {
+              expect(x).toBeGreaterThanOrEqual(0);
+              expect(m.outputs[i]).toBeGreaterThanOrEqual(0);
+            }
+          });
+          if (stage === "1-3") expect(Math.max(...m.inputs, ...m.outputs)).toBeLessThanOrEqual(100);
+          if (m.type === "backward") expect(m.rule.kind).not.toBe("square");
+        }
       }
-    }
   });
 
   it("håller decimalresultat sällsynta och högst ett per blad på alla stadier", () => {
@@ -112,7 +117,9 @@ describe("Funktionsmaskinen", () => {
           const sheet = makeSheet(stage, type, 6, seed);
           const results = sheet.flatMap((machine) => machine.outputs);
           expect(results.every(hasAtMostOneDecimal)).toBe(true);
-          const decimals = results.filter((result) => !Number.isInteger(Math.round(result * 10) / 10));
+          const decimals = results.filter(
+            (result) => !Number.isInteger(Math.round(result * 10) / 10),
+          );
           expect(decimals.length).toBeLessThanOrEqual(1);
           if (decimals.length > 0) sheetsWithDecimal++;
         }
@@ -176,12 +183,14 @@ describe("Funktionsmaskinen", () => {
 
   it("låter utmaningen vara avgränsad till årskurs 4–6 och bevarar egna regler", () => {
     for (const stage of ["1-3", "7-9"] as const) {
-      expect(makeSheet(stage, "mixed", 6, 123, [], true))
-        .toEqual(makeSheet(stage, "mixed", 6, 123));
+      expect(makeSheet(stage, "mixed", 6, 123, [], true)).toEqual(
+        makeSheet(stage, "mixed", 6, 123),
+      );
     }
     const custom = [{ kind: "add" as const, a: 2, b: 0 }];
-    expect(makeSheet("4-6", "rule", 3, 42, custom, true))
-      .toEqual(makeSheet("4-6", "rule", 3, 42, custom));
+    expect(makeSheet("4-6", "rule", 3, 42, custom, true)).toEqual(
+      makeSheet("4-6", "rule", 3, 42, custom),
+    );
   });
 
   it("lämnar rätt rutor tomma för varje uppgiftstyp", () => {

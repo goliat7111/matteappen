@@ -99,21 +99,21 @@ function SudokuPage() {
       <div className="min-h-screen bg-background text-foreground sudoku-print-shell">
         <header className="no-print border-b border-border bg-card">
           <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
-<TeacherBadge />
-<div className="min-w-0 flex-1">
-            <Link
-              to="/mattespel"
-              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Tillbaka till spelval
-            </Link>
-            <h1 className="mt-2 font-display text-2xl font-semibold">Sudoku-generator</h1>
-            <p className="text-sm text-muted-foreground">
-              Slumpade sudoku-brickor med utskriftsvänlig layout
-            </p>
-          
-</div></div>
+            <TeacherBadge />
+            <div className="min-w-0 flex-1">
+              <Link
+                to="/mattespel"
+                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Tillbaka till spelval
+              </Link>
+              <h1 className="mt-2 font-display text-2xl font-semibold">Sudoku-generator</h1>
+              <p className="text-sm text-muted-foreground">
+                Slumpade sudoku-brickor med utskriftsvänlig layout
+              </p>
+            </div>
+          </div>
         </header>
 
         <main className="mx-auto max-w-5xl px-6 py-8">
@@ -191,7 +191,12 @@ function SudokuPage() {
                   <RotateCcw className="mr-2 h-4 w-4" />
                   Ny ruta
                 </Button>
-                <Button type="button" variant="outline" className="mode-toggle-button" onClick={toggleFullscreen}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mode-toggle-button"
+                  onClick={toggleFullscreen}
+                >
                   <Maximize className="mr-2 h-4 w-4" />
                   Helskärm
                 </Button>
@@ -226,7 +231,12 @@ function SudokuPage() {
                 <Button type="button" size="sm" variant="outline" onClick={() => zoomStep(1)}>
                   +
                 </Button>
-                <Button type="button" size="sm" className="mode-toggle-button" onClick={toggleFullscreen}>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="mode-toggle-button"
+                  onClick={toggleFullscreen}
+                >
                   <Minimize className="mr-2 h-4 w-4" />
                   Avsluta helskärm
                 </Button>

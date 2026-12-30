@@ -5,8 +5,13 @@ type Polynomial = [number, number, number];
 type CheckResult = "correct" | "incorrect" | "invalid";
 
 function parsePolynomial(text: string): Polynomial {
-  const source = text.toLowerCase().replace(/\s/g, "").replace(/[−–]/g, "-")
-    .replace(/[·×]/g, "*").replace(/,/g, ".").replace(/²/g, "^2")
+  const source = text
+    .toLowerCase()
+    .replace(/\s/g, "")
+    .replace(/[−–]/g, "-")
+    .replace(/[·×]/g, "*")
+    .replace(/,/g, ".")
+    .replace(/²/g, "^2")
     .replace(/^(?:y|f\(x\))=/, "");
   if (!source || source.length > 200) throw new Error("Invalid expression");
   const tokens = source.match(/(?:\d+(?:\.\d*)?|\.\d+)|[x+\-*/()^]/g) ?? [];
@@ -16,9 +21,10 @@ function parsePolynomial(text: string): Polynomial {
   const take = () => tokens[position++];
   function multiply(a: Polynomial, b: Polynomial): Polynomial {
     const coefficients = [0, 0, 0, 0, 0];
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
-      coefficients[i + j] = (coefficients[i + j] ?? 0) + (a[i] ?? 0) * (b[j] ?? 0);
-    }
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++) {
+        coefficients[i + j] = (coefficients[i + j] ?? 0) + (a[i] ?? 0) * (b[j] ?? 0);
+      }
     if (coefficients[3] !== 0 || coefficients[4] !== 0) throw new Error("Degree above two");
     return [coefficients[0] ?? 0, coefficients[1] ?? 0, coefficients[2] ?? 0];
   }
@@ -40,7 +46,10 @@ function parsePolynomial(text: string): Polynomial {
     return value;
   }
   function unary(): Polynomial {
-    if (peek() === "+") { take(); return unary(); }
+    if (peek() === "+") {
+      take();
+      return unary();
+    }
     if (peek() === "-") {
       take();
       const value = unary();
@@ -70,7 +79,8 @@ function parsePolynomial(text: string): Polynomial {
     return value;
   }
   const result = sum();
-  if (position !== tokens.length || !result.every(Number.isFinite)) throw new Error("Invalid expression");
+  if (position !== tokens.length || !result.every(Number.isFinite))
+    throw new Error("Invalid expression");
   return result;
 }
 
@@ -81,11 +91,17 @@ export function checkFunctionGuess(text: string, rule: Rule): CheckResult {
     const constant = applyRule(rule, 0);
     const positive = applyRule(rule, 1);
     const negative = applyRule(rule, -1);
-    const expected: Polynomial = [constant, (positive - negative) / 2, (positive + negative) / 2 - constant];
+    const expected: Polynomial = [
+      constant,
+      (positive - negative) / 2,
+      (positive + negative) / 2 - constant,
+    ];
     return proposal.every((value, index) => {
       const target = expected[index] ?? 0;
       return Math.abs(value - target) <= 1e-10 * Math.max(1, Math.abs(target));
-    }) ? "correct" : "incorrect";
+    })
+      ? "correct"
+      : "incorrect";
   } catch {
     return "invalid";
   }

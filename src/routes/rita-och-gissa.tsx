@@ -54,9 +54,7 @@ function FigureGuessPage() {
       <header className="no-print border-b bg-card px-6 py-4">
         <div className="mx-auto flex max-w-7xl items-center gap-4">
           <TeacherBadge />
-          <h1 className="font-display text-2xl font-semibold">
-          Rita och gissa figuren
-        </h1>
+          <h1 className="font-display text-2xl font-semibold">Rita och gissa figuren</h1>
         </div>
       </header>
       <div className="no-print mx-auto max-w-7xl px-4 pt-6 sm:px-6">

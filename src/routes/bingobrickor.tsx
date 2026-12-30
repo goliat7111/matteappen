@@ -22,7 +22,10 @@ export const Route = createFileRoute("/bingobrickor")({
   head: () => ({
     meta: [
       { title: "Bingobrickor – Matteappen" },
-      { name: "description", content: "Skapa sex utskrivbara bingobrickor av egna ord och begrepp." },
+      {
+        name: "description",
+        content: "Skapa sex utskrivbara bingobrickor av egna ord och begrepp.",
+      },
     ],
   }),
   component: BingoBrickorPage,
@@ -45,7 +48,9 @@ const EXAMPLE_WORDS = [
 
 function BingoBrickorPage() {
   const [bingoType, setBingoType] = useState<"3x3" | "traditional">("3x3");
-  const [pageLayout, setPageLayout] = useState<"portrait" | "landscape" | "landscape-four">("landscape");
+  const [pageLayout, setPageLayout] = useState<"portrait" | "landscape" | "landscape-four">(
+    "landscape",
+  );
   const [traditionalRange, setTraditionalRange] = useState<25 | 50 | 75>(75);
   const [bingoHeader, setBingoHeader] = useState("BINGO");
   const [topField, setTopField] = useState("");
@@ -74,11 +79,13 @@ function BingoBrickorPage() {
       setError("");
       setPreview(null);
       const count = pageLayout === "landscape" ? 3 : 4;
-      setCards(traditionalRange === 25
-        ? generateTraditional25BingoCards(count)
-        : traditionalRange === 50
-          ? generateTraditional50BingoCards(count)
-          : generateTraditionalBingoCards(wordInput, count));
+      setCards(
+        traditionalRange === 25
+          ? generateTraditional25BingoCards(count)
+          : traditionalRange === 50
+            ? generateTraditional50BingoCards(count)
+            : generateTraditionalBingoCards(wordInput, count),
+      );
       return;
     }
     const validationError = validateBingoWords(wordInput);
@@ -134,11 +141,7 @@ function BingoBrickorPage() {
     }
   }
 
-  const cardsPerPage = bingoType === "traditional"
-    ? pageLayout === "landscape"
-      ? 3
-      : 4
-    : 6;
+  const cardsPerPage = bingoType === "traditional" ? (pageLayout === "landscape" ? 3 : 4) : 6;
   const cardPages = Array.from({ length: Math.ceil(cards.length / cardsPerPage) }, (_, index) =>
     cards.slice(index * cardsPerPage, (index + 1) * cardsPerPage),
   );
@@ -239,7 +242,8 @@ function BingoBrickorPage() {
                   className={field}
                   value={pageLayout}
                   onChange={(event) => {
-                    const nextLayout = event.target.value as "portrait" | "landscape" | "landscape-four";
+                    const nextLayout = event.target.value as
+                      "portrait" | "landscape" | "landscape-four";
                     setPageLayout(nextLayout);
                     generateTraditional(traditionalRange, nextLayout);
                   }}
@@ -250,7 +254,9 @@ function BingoBrickorPage() {
                 </select>
               </label>
               <p className="text-sm text-muted-foreground">
-                  En bricka använder siffrorna 1–{traditionalRange} i {traditionalRange === 25 ? "ett" : traditionalRange === 50 ? "två" : "tre"} 5 × 5-rutnät.
+                En bricka använder siffrorna 1–{traditionalRange} i{" "}
+                {traditionalRange === 25 ? "ett" : traditionalRange === 50 ? "två" : "tre"} 5 ×
+                5-rutnät.
               </p>
             </>
           ) : (
@@ -277,7 +283,10 @@ function BingoBrickorPage() {
             </>
           )}
           {error && (
-            <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+            <p
+              className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              role="alert"
+            >
               {error}
             </p>
           )}
@@ -295,15 +304,28 @@ function BingoBrickorPage() {
             Rensa bingobrickor
           </button>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
-          <button type="button" className={button} disabled={cards.length === 0 || busy} onClick={() => window.print()}>
+          <button
+            type="button"
+            className={button}
+            disabled={cards.length === 0 || busy}
+            onClick={() => window.print()}
+          >
             Skriv ut
           </button>
-          <button type="button" className={button} disabled={cards.length === 0 || busy} onClick={createPdf}>
+          <button
+            type="button"
+            className={button}
+            disabled={cards.length === 0 || busy}
+            onClick={createPdf}
+          >
             {busy ? "Skapar PDF…" : "Spara som PDF"}
           </button>
         </aside>
-        <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto">
-          {cardPages.map((pageCards, pageIndex) => (
+        <main
+          {...mainProps}
+          className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto"
+        >
+          {cardPages.map((pageCards, pageIndex) =>
             bingoType === "traditional" ? (
               <div
                 key={pageIndex}
@@ -315,24 +337,34 @@ function BingoBrickorPage() {
                       key={cardIndex}
                       className={`traditional-bingo-card ${traditionalRange === 25 ? "traditional-bingo-card--25" : ""}`}
                     >
-                      <div className="traditional-bingo-top-field">
-                        {topField.trim()}
+                      <div className="traditional-bingo-top-field">{topField.trim()}</div>
+                      <div
+                        className="traditional-bingo-header"
+                        aria-label={normalizeBingoHeader(bingoHeader) ?? "BINGO"}
+                      >
+                        {Array.from(normalizeBingoHeader(bingoHeader) ?? "BINGO").map(
+                          (letter, index) => (
+                            <span key={index}>{letter}</span>
+                          ),
+                        )}
                       </div>
-                      <div className="traditional-bingo-header" aria-label={normalizeBingoHeader(bingoHeader) ?? "BINGO"}>
-                        {Array.from(normalizeBingoHeader(bingoHeader) ?? "BINGO").map((letter, index) => (
-                          <span key={index}>{letter}</span>
-                        ))}
-                      </div>
-                      <div className={`traditional-bingo-panels ${traditionalRange === 25 ? "traditional-bingo-panels--25" : traditionalRange === 50 ? "traditional-bingo-panels--50" : ""}`}>
-                        {Array.from({ length: traditionalRange === 25 ? 1 : traditionalRange === 50 ? 2 : 3 }, (_, panel) => (
-                          <div className="traditional-bingo-panel" key={panel}>
-                            {card.slice(panel * 25, panel * 25 + 25).map((number, numberIndex) => (
-                              <div className="traditional-bingo-number" key={numberIndex}>
-                                {number}
-                              </div>
-                            ))}
-                          </div>
-                        ))}
+                      <div
+                        className={`traditional-bingo-panels ${traditionalRange === 25 ? "traditional-bingo-panels--25" : traditionalRange === 50 ? "traditional-bingo-panels--50" : ""}`}
+                      >
+                        {Array.from(
+                          { length: traditionalRange === 25 ? 1 : traditionalRange === 50 ? 2 : 3 },
+                          (_, panel) => (
+                            <div className="traditional-bingo-panel" key={panel}>
+                              {card
+                                .slice(panel * 25, panel * 25 + 25)
+                                .map((number, numberIndex) => (
+                                  <div className="traditional-bingo-number" key={numberIndex}>
+                                    {number}
+                                  </div>
+                                ))}
+                            </div>
+                          ),
+                        )}
                       </div>
                     </section>
                   ))}
@@ -364,19 +396,30 @@ function BingoBrickorPage() {
                   ))}
                 </div>
               </div>
-            )
-          ))}
+            ),
+          )}
         </main>
       </div>
       {preview && (
-        <div role="dialog" aria-modal="true" aria-label="Förhandsgranskning av PDF" className="no-print fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Förhandsgranskning av PDF"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4"
+        >
           <div className="flex max-h-[95vh] w-full max-w-4xl flex-col gap-3 rounded-xl bg-background p-4">
             <div className="flex justify-between">
               <h2>Förhandsgranskning av PDF</h2>
-              <button type="button" onClick={() => setPreview(null)}>Stäng</button>
+              <button type="button" onClick={() => setPreview(null)}>
+                Stäng
+              </button>
             </div>
             <PdfPagesPreview images={preview.images} />
-            <button type="button" className={button} onClick={() => saveBlob(preview.blob, "bingobrickor")}>
+            <button
+              type="button"
+              className={button}
+              onClick={() => saveBlob(preview.blob, "bingobrickor")}
+            >
               Ladda ner PDF
             </button>
           </div>

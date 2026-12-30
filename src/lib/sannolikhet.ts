@@ -33,7 +33,7 @@ export function twoDiceCount(test: (a: number, b: number) => boolean): number {
 type Rand = () => number;
 type Base = { text: string; favourable: number; total: number };
 const int = (r: Rand, lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
-const pick = <T,>(r: Rand, items: readonly T[]): T => items[Math.floor(r() * items.length)] as T;
+const pick = <T>(r: Rand, items: readonly T[]): T => items[Math.floor(r() * items.length)] as T;
 function shuffle<T>(r: Rand, items: readonly T[]): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
@@ -46,18 +46,44 @@ function shuffle<T>(r: Rand, items: readonly T[]): T[] {
 }
 
 const ASK = "Hur stor är sannolikheten att";
-const die = (what: string, favourable: number): Base => ({ text: `Du slår en vanlig tärning. ${ASK} få ${what}?`, favourable, total: 6 });
-const card = (what: string, favourable: number): Base => ({ text: `Du drar ett kort ur en kortlek med 52 kort. ${ASK} få ${what}?`, favourable, total: 52 });
-const slip = (what: string, favourable: number): Base => ({ text: `Lappar med talen 1–20 ligger i en burk. Du drar en lapp. ${ASK} talet är ${what}?`, favourable, total: 20 });
-const coins = (what: string, favourable: number): Base => ({ text: `Du singlar två mynt. ${ASK} ${what}?`, favourable, total: 4 });
-const dice = (what: string, test: (a: number, b: number) => boolean): Base => ({ text: `Du slår två tärningar. ${ASK} ${what}?`, favourable: twoDiceCount(test), total: 36 });
+const die = (what: string, favourable: number): Base => ({
+  text: `Du slår en vanlig tärning. ${ASK} få ${what}?`,
+  favourable,
+  total: 6,
+});
+const card = (what: string, favourable: number): Base => ({
+  text: `Du drar ett kort ur en kortlek med 52 kort. ${ASK} få ${what}?`,
+  favourable,
+  total: 52,
+});
+const slip = (what: string, favourable: number): Base => ({
+  text: `Lappar med talen 1–20 ligger i en burk. Du drar en lapp. ${ASK} talet är ${what}?`,
+  favourable,
+  total: 20,
+});
+const coins = (what: string, favourable: number): Base => ({
+  text: `Du singlar två mynt. ${ASK} ${what}?`,
+  favourable,
+  total: 4,
+});
+const dice = (what: string, test: (a: number, b: number) => boolean): Base => ({
+  text: `Du slår två tärningar. ${ASK} ${what}?`,
+  favourable: twoDiceCount(test),
+  total: 36,
+});
 
 function marbles(r: Rand, hard: boolean): Base {
-  const red = int(r, 1, 6), blue = int(r, 1, 6), yellow = int(r, 1, 6);
+  const red = int(r, 1, 6),
+    blue = int(r, 1, 6),
+    yellow = int(r, 1, 6);
   const total = red + blue + yellow;
   const bag = `I en påse ligger ${red} röda, ${blue} blå och ${yellow} gula kulor. Du tar en kula utan att titta. ${ASK} kulan är`;
   if (!hard) {
-    const [name, count] = pick(r, [["röd", red], ["blå", blue], ["gul", yellow]] as const);
+    const [name, count] = pick(r, [
+      ["röd", red],
+      ["blå", blue],
+      ["gul", yellow],
+    ] as const);
     return { text: `${bag} ${name}?`, favourable: count, total };
   }
   return pick(r, [
@@ -70,7 +96,11 @@ function marbles(r: Rand, hard: boolean): Base {
 function wheel(r: Rand): Base {
   const total = pick(r, [5, 8, 10, 12]);
   const win = int(r, 1, total - 2);
-  return { text: `Ett lyckohjul har ${total} lika stora fält. ${win} av dem ger vinst. ${ASK} du vinner?`, favourable: win, total };
+  return {
+    text: `Ett lyckohjul har ${total} lika stora fält. ${win} av dem ger vinst. ${ASK} du vinner?`,
+    favourable: win,
+    total,
+  };
 }
 
 const EASY: ((r: Rand) => Base)[] = [
@@ -117,7 +147,14 @@ const HARD: ((r: Rand) => Base)[] = [
 function makeOptions(base: Base, answer: Fraction, r: Rand): Fraction[] {
   const { favourable: f, total: t } = base;
   const candidates: [number, number][] = shuffle(r, [
-    [t - f, t], [f, t - f], [1, t], [1, f], [f + 1, t], [f - 1, t], [f, t + f], [2 * f, t],
+    [t - f, t],
+    [f, t - f],
+    [1, t],
+    [1, f],
+    [f + 1, t],
+    [f - 1, t],
+    [f, t + f],
+    [2 * f, t],
   ]);
   candidates.push([1, 3], [1, 4], [2, 3], [3, 4], [1, 6], [1, 5]);
   const wrong: Fraction[] = [];

@@ -26,20 +26,47 @@ export const EXPRESSIONS = [
 ] as const;
 export const RACE_GOAL = EXPRESSIONS.length + 1;
 export type Dice = readonly [number, number];
-export interface RaceGame { players: number; turn: number; horses: number[][]; winner: number | null }
-export function newRace(players = 2): RaceGame {
-  return { players, turn: 0, horses: Array.from({ length: players }, () => [0, 0, 0]), winner: null };
+export interface RaceGame {
+  players: number;
+  turn: number;
+  horses: number[][];
+  winner: number | null;
 }
-export function expressionAt(position: number) { return EXPRESSIONS[Math.max(0, position - 1)] ?? EXPRESSIONS[0]; }
-export function raceSteps(position: number, dice: Dice) { return Math.round(expressionAt(position).value(...dice)); }
+export function newRace(players = 2): RaceGame {
+  return {
+    players,
+    turn: 0,
+    horses: Array.from({ length: players }, () => [0, 0, 0]),
+    winner: null,
+  };
+}
+export function expressionAt(position: number) {
+  return EXPRESSIONS[Math.max(0, position - 1)] ?? EXPRESSIONS[0];
+}
+export function raceSteps(position: number, dice: Dice) {
+  return Math.round(expressionAt(position).value(...dice));
+}
 export function moveHorse(game: RaceGame, horse: number, dice: Dice): RaceGame {
   const position = game.horses[game.turn]?.[horse];
-  if (game.winner !== null || position === undefined || position >= RACE_GOAL || dice.some(d => !Number.isInteger(d) || d < 1 || d > 6)) return game;
+  if (
+    game.winner !== null ||
+    position === undefined ||
+    position >= RACE_GOAL ||
+    dice.some((d) => !Number.isInteger(d) || d < 1 || d > 6)
+  )
+    return game;
   const steps = raceSteps(position, dice);
   const next = steps === 0 ? 0 : Math.min(RACE_GOAL, Math.max(0, position + steps));
-  const horses = game.horses.map((row, player) => row.map((p, index) => player === game.turn && index === horse ? next : p));
-  const winner = horses[game.turn]?.every(p => p === RACE_GOAL) ? game.turn : null;
-  return { ...game, horses, winner, turn: winner === null ? (game.turn + 1) % game.players : game.turn };
+  const horses = game.horses.map((row, player) =>
+    row.map((p, index) => (player === game.turn && index === horse ? next : p)),
+  );
+  const winner = horses[game.turn]?.every((p) => p === RACE_GOAL) ? game.turn : null;
+  return {
+    ...game,
+    horses,
+    winner,
+    turn: winner === null ? (game.turn + 1) % game.players : game.turn,
+  };
 }
 export const RACE_RULES = [
   "Spela 2–3 spelare eller lag. Varje spelare har tre hästar i startområdet.",

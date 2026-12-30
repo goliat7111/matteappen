@@ -32,23 +32,18 @@ export function fisherYatesShuffle<T>(values: readonly T[], random = Math.random
   return shuffled;
 }
 
-export function generateBingoCard(
-  words: readonly string[],
-  random = Math.random,
-): BingoCard {
+export function generateBingoCard(words: readonly string[], random = Math.random): BingoCard {
   const selected = fisherYatesShuffle(words, random).slice(0, 9);
   if (selected.length !== 9) throw new Error("Det krävs minst nio olika ord.");
   return [selected.slice(0, 3), selected.slice(3, 6), selected.slice(6, 9)];
 }
 
-export function generateBingoCards(
-  input: string,
-  count = 6,
-  random = Math.random,
-): BingoCard[] {
-  if (!Number.isInteger(count) || count < 1) throw new Error("Antalet brickor måste vara minst ett.");
+export function generateBingoCards(input: string, count = 6, random = Math.random): BingoCard[] {
+  if (!Number.isInteger(count) || count < 1)
+    throw new Error("Antalet brickor måste vara minst ett.");
   const words = normalizeBingoWords(input);
-  if (words.length < 9) throw new Error("Ordlistan måste innehålla minst nio olika ord eller begrepp.");
+  if (words.length < 9)
+    throw new Error("Ordlistan måste innehålla minst nio olika ord eller begrepp.");
 
   const cards: BingoCard[] = [];
   const seen = new Set<string>();
@@ -132,7 +127,8 @@ export function generateTraditional50BingoCards(
       cards.push(card);
     }
   }
-  if (cards.length !== count) throw new Error("Det gick inte att skapa tillräckligt många olika brickor.");
+  if (cards.length !== count)
+    throw new Error("Det gick inte att skapa tillräckligt många olika brickor.");
   return cards;
 }
 
@@ -166,7 +162,8 @@ export function generateTraditional25BingoCards(
       cards.push(card);
     }
   }
-  if (cards.length !== count) throw new Error("Det gick inte att skapa tillräckligt många olika brickor.");
+  if (cards.length !== count)
+    throw new Error("Det gick inte att skapa tillräckligt många olika brickor.");
   return cards;
 }
 
@@ -191,6 +188,7 @@ export function generateTraditionalBingoCards(
       cards.push(card);
     }
   }
-  if (cards.length !== count) throw new Error("Det gick inte att skapa tillräckligt många olika brickor.");
+  if (cards.length !== count)
+    throw new Error("Det gick inte att skapa tillräckligt många olika brickor.");
   return cards;
 }

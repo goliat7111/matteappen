@@ -25,7 +25,9 @@ describe("bingogeneratorns ordlista", () => {
     expect(validateBingoWords("ett\ntvå\ntre")).toBe(
       "Ordlistan måste innehålla minst nio olika ord eller begrepp.",
     );
-    expect(validateBingoWords(Array.from({ length: 9 }, (_, i) => `ord ${i + 1}`).join("\n"))).toBeNull();
+    expect(
+      validateBingoWords(Array.from({ length: 9 }, (_, i) => `ord ${i + 1}`).join("\n")),
+    ).toBeNull();
   });
 
   it("hanterar svenska tecken och blandar en kopia med Fisher-Yates", () => {
@@ -91,10 +93,10 @@ describe("traditionellt 75-rutsbingo", () => {
         expect(new Set(card).size).toBe(75);
         for (let panel = 0; panel < 3; panel++) {
           for (let column = 0; column < 5; column++) {
-            const values = [0, 1, 2, 3, 4].map(
-              (row) => card[panel * 25 + row * 5 + column]!,
-            );
-            expect(values.every((value) => value >= column * 15 + 1 && value <= (column + 1) * 15)).toBe(true);
+            const values = [0, 1, 2, 3, 4].map((row) => card[panel * 25 + row * 5 + column]!);
+            expect(
+              values.every((value) => value >= column * 15 + 1 && value <= (column + 1) * 15),
+            ).toBe(true);
           }
         }
       }
@@ -112,12 +114,10 @@ describe("traditionellt 50-rutsbingo", () => {
       expect(new Set(card).size).toBe(50);
       for (let panel = 0; panel < 2; panel++) {
         for (let column = 0; column < 5; column++) {
-          const values = [0, 1, 2, 3, 4].map(
-            (row) => card[panel * 25 + row * 5 + column]!,
-          );
-          expect(values.every((value) =>
-            value >= column * 10 + 1 && value <= (column + 1) * 10
-          )).toBe(true);
+          const values = [0, 1, 2, 3, 4].map((row) => card[panel * 25 + row * 5 + column]!);
+          expect(
+            values.every((value) => value >= column * 10 + 1 && value <= (column + 1) * 10),
+          ).toBe(true);
         }
       }
     }
@@ -133,12 +133,10 @@ describe("traditionellt 25-rutsbingo", () => {
       expect(card).toHaveLength(25);
       expect(new Set(card).size).toBe(25);
       for (let column = 0; column < 5; column++) {
-        const values = [0, 1, 2, 3, 4].map(
-          (row) => card[row * 5 + column]!,
+        const values = [0, 1, 2, 3, 4].map((row) => card[row * 5 + column]!);
+        expect(values.every((value) => value >= column * 5 + 1 && value <= (column + 1) * 5)).toBe(
+          true,
         );
-        expect(values.every((value) =>
-          value >= column * 5 + 1 && value <= (column + 1) * 5
-        )).toBe(true);
       }
     }
   });

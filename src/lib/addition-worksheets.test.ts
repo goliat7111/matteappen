@@ -130,9 +130,10 @@ describe("additionsblad med flera moment", () => {
     expect(tasks.filter((task) => task.unknownFirst)).toHaveLength(15);
     const counts = new Map<number, number>();
     for (const task of tasks) counts.set(task.known, (counts.get(task.known) ?? 0) + 1);
-    expect(
-      [...counts.values()].sort((a, b) => a - b),
-    ).toEqual([...Array(8).fill(1), ...Array(11).fill(2)]);
+    expect([...counts.values()].sort((a, b) => a - b)).toEqual([
+      ...Array(8).fill(1),
+      ...Array(11).fill(2),
+    ]);
   });
 
   it("använder åtta uppgifter på blad med tre eller fler termer", () => {
