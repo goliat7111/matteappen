@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AddSubPage } from "@/components/AddSubPage";
+import { TeacherBadge } from "@/components/TeacherBadge";
 
 export const Route = createFileRoute("/subtraktion")({
   validateSearch: (search: Record<string, unknown>): { exercise?: "fractions" | undefined } => ({
@@ -35,6 +36,7 @@ function SubtractionPage() {
       clearInitialExercise={() => {
         if (exercise) void navigate({ to: "/subtraktion", search: {}, replace: true });
       }}
+      headerBadge={<TeacherBadge />}
     />
   );
 }

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { Download, Printer, Shuffle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
@@ -83,15 +84,18 @@ export function FractionProgressPage({ config }: { config: FractionProgressConfi
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b bg-card px-6 py-4">
-        <div className="mx-auto max-w-7xl">
-          <Link to="/brak" className="text-sm text-muted-foreground hover:text-foreground">
-            ← Tillbaka till Bråk
-          </Link>
-          <h1 className="font-display text-2xl font-semibold">{config.title}</h1>
-          <p className="text-sm text-muted-foreground">
-            Arbetsblad med moment {config.prefix}01–{config.prefix}
-            {config.lastMoment}
-          </p>
+        <div className="mx-auto max-w-7xl flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <Link to="/brak" className="text-sm text-muted-foreground hover:text-foreground">
+              ← Tillbaka till Bråk
+            </Link>
+            <h1 className="font-display text-2xl font-semibold">{config.title}</h1>
+            <p className="text-sm text-muted-foreground">
+              Arbetsblad med moment {config.prefix}01–{config.prefix}
+              {config.lastMoment}
+            </p>
+          </div>
         </div>
       </header>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:items-start">

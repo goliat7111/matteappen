@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/brak")({
@@ -35,15 +36,18 @@ function FractionPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> Till startsidan
-          </Link>
-          <h1 className="font-display text-2xl font-semibold">Bråk</h1>
-          <p className="text-sm text-muted-foreground">Övningar, bildstöd, mallar och spel</p>
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" /> Till startsidan
+            </Link>
+            <h1 className="font-display text-2xl font-semibold">Bråk</h1>
+            <p className="text-sm text-muted-foreground">Övningar, bildstöd, mallar och spel</p>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-8 px-6 py-8">

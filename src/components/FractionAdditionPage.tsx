@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
 import {
@@ -139,15 +140,18 @@ export function FractionAdditionPage<T extends string>({
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> Alla räknesätt
-          </Link>
-          <h1 className="font-display text-2xl font-semibold">{title}</h1>
-          <p className="text-sm text-muted-foreground">{verb} bråk · A4</p>
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" /> Alla räknesätt
+            </Link>
+            <h1 className="font-display text-2xl font-semibold">{title}</h1>
+            <p className="text-sm text-muted-foreground">{verb} bråk · A4</p>
+          </div>
         </div>
       </header>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">

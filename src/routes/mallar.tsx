@@ -1,4 +1,5 @@
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, FileDown, Printer } from "lucide-react";
@@ -280,23 +281,26 @@ function MallarPage({
     <div className="min-h-screen bg-background">
       {landscape && <style media="print">{"@page { size: A4 landscape; margin: 0; }"}</style>}
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> Till startsidan
-          </Link>
-          <h1 className="font-display text-2xl font-semibold text-foreground">
-            Utskrivbara mallar
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {template === null
-              ? fractionShapes
-                ? "Välj en form för att visa bråk."
-                : "Välj en mall för att komma igång."
-              : TEMPLATES.find((item) => item.id === template)?.description}
-          </p>
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" /> Till startsidan
+            </Link>
+            <h1 className="font-display text-2xl font-semibold text-foreground">
+              Utskrivbara mallar
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {template === null
+                ? fractionShapes
+                  ? "Välj en form för att visa bråk."
+                  : "Välj en mall för att komma igång."
+                : TEMPLATES.find((item) => item.id === template)?.description}
+            </p>
+          </div>
         </div>
       </header>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">

@@ -1,6 +1,7 @@
 // ============= Full file contents =============
 
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import {
   ArrowRight,
   Plus,
@@ -61,9 +62,12 @@ function StartPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <h1 className="font-display text-2xl font-semibold text-foreground">Matteappen</h1>
-          <p className="text-sm text-muted-foreground">Arbetsblad & diagnoser i matematik · A4</p>
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-2xl font-semibold text-foreground">Matteappen</h1>
+            <p className="text-sm text-muted-foreground">Arbetsblad & diagnoser i matematik · A4</p>
+          </div>
         </div>
       </header>
 

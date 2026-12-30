@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { useEffect, useState } from "react";
 import { Download, Printer, RefreshCw } from "lucide-react";
 import { AngleDuelLive } from "@/components/AngleDuelLive";
@@ -69,7 +70,10 @@ function AngleDuelPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b bg-card px-6 py-4">
-        <h1 className="mx-auto max-w-7xl font-display text-2xl font-semibold">Vinkelduellen</h1>
+        <div className="mx-auto flex max-w-7xl items-center gap-4">
+          <TeacherBadge />
+          <h1 className="font-display text-2xl font-semibold">Vinkelduellen</h1>
+        </div>
       </header>
       <div className="no-print mx-auto max-w-7xl px-4 pt-6 sm:px-6">
         <Button asChild variant="outline">

@@ -1,4 +1,5 @@
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Printer, RefreshCw, FileDown, ArrowLeft } from "lucide-react";
@@ -136,15 +137,20 @@ function MultiplikationPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> Alla räknesätt
-          </Link>
-          <h1 className="font-display text-2xl font-semibold text-foreground">Multiplikation</h1>
-          <p className="text-sm text-muted-foreground">100 tal · Mult. uppställning · Snabba tal</p>
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" /> Alla räknesätt
+            </Link>
+            <h1 className="font-display text-2xl font-semibold text-foreground">Multiplikation</h1>
+            <p className="text-sm text-muted-foreground">
+              100 tal · Mult. uppställning · Snabba tal
+            </p>
+          </div>
         </div>
       </header>
 

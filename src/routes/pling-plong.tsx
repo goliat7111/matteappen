@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -260,10 +261,13 @@ function PlingPlongGame({ mode }: { mode: "math" | "subjects" }) {
       {!playing && (
         <>
           <header className="border-b bg-card px-6 py-4">
-            <h1 className="mx-auto max-w-[110rem] font-display text-2xl font-semibold">
+        <div className="mx-auto flex max-w-[110rem] items-center gap-4">
+          <TeacherBadge />
+          <h1 className="font-display text-2xl font-semibold">
               {mode === "subjects" ? "PLING-PLONG ämnen" : "PLING-PLONG matematik"}
             </h1>
-          </header>
+        </div>
+      </header>
           <div className="mx-auto max-w-[110rem] px-6 pt-6">
             <Link
               to="/mattespel"

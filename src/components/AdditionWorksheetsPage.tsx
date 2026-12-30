@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
 import { ADDITION_GROUPS, ADDITION_MOMENTS } from "@/lib/addition-moments";
 import {
@@ -243,7 +244,9 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+<TeacherBadge />
+<div className="min-w-0 flex-1">
           <button
             type="button"
             onClick={onBack}
@@ -253,7 +256,8 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
           </button>
           <h1 className="font-display text-2xl font-semibold">Addition – flera moment</h1>
           <p className="text-sm text-muted-foreground">Arbetsblad med samma layout · A4</p>
-        </div>
+        
+</div></div>
       </header>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-6 lg:w-72">

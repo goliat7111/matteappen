@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
 import { SUBTRACTION_GROUPS, SUBTRACTION_MOMENTS } from "@/lib/subtraction-moments";
 import { MULTIPLICATION_GROUPS, MULTIPLICATION_MOMENTS } from "@/lib/multiplication-moments";
@@ -318,16 +319,19 @@ export function MomentWorksheetsPage({
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> Tillbaka till nivåbaserad {title.toLowerCase()}
-          </button>
-          <h1 className="font-display text-2xl font-semibold">{title} – flera moment</h1>
-          <p className="text-sm text-muted-foreground">Arbetsblad med samma layout · A4</p>
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" /> Tillbaka till nivåbaserad {title.toLowerCase()}
+            </button>
+            <h1 className="font-display text-2xl font-semibold">{title} – flera moment</h1>
+            <p className="text-sm text-muted-foreground">Arbetsblad med samma layout · A4</p>
+          </div>
         </div>
       </header>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">

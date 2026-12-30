@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, FileDown, Printer, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -168,33 +169,36 @@ function BlandadeMallarPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <Link
-            to="/blandade-mallar"
-            search={{ worksheet: undefined, protocol: "bottles" }}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Till Blandade övningar
-          </Link>
-          <h1 className="font-display text-2xl font-semibold text-foreground">
-            {worksheet === "daily"
-              ? "Dagens tal"
-              : worksheet === "pyramids"
-                ? "Talpyramider"
-                : worksheet === "number-systems"
-                  ? "Talsorter i olika talsystem"
-                  : "Sannolikhet och statistik"}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {worksheet === "daily"
-              ? "Fyra räknesätt · A4"
-              : worksheet === "pyramids"
-                ? "Talpyramider · A4"
-                : worksheet === "number-systems"
-                  ? "Omvandla tal · A4"
-                  : "Protokoll · A4 liggande"}
-          </p>
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <Link
+              to="/blandade-mallar"
+              search={{ worksheet: undefined, protocol: "bottles" }}
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Till Blandade övningar
+            </Link>
+            <h1 className="font-display text-2xl font-semibold text-foreground">
+              {worksheet === "daily"
+                ? "Dagens tal"
+                : worksheet === "pyramids"
+                  ? "Talpyramider"
+                  : worksheet === "number-systems"
+                    ? "Talsorter i olika talsystem"
+                    : "Sannolikhet och statistik"}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {worksheet === "daily"
+                ? "Fyra räknesätt · A4"
+                : worksheet === "pyramids"
+                  ? "Talpyramider · A4"
+                  : worksheet === "number-systems"
+                    ? "Omvandla tal · A4"
+                    : "Protokoll · A4 liggande"}
+            </p>
+          </div>
         </div>
       </header>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
@@ -540,18 +544,23 @@ function MixedWorksheetChooser() {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Alla räknesätt
-          </Link>
-          <h1 className="font-display text-2xl font-semibold text-foreground">Blandade övningar</h1>
-          <p className="text-sm text-muted-foreground">
-            Välj ett arbetsblad eller protokoll att skriva ut.
-          </p>
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Alla räknesätt
+            </Link>
+            <h1 className="font-display text-2xl font-semibold text-foreground">
+              Blandade övningar
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Välj ett arbetsblad eller protokoll att skriva ut.
+            </p>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-10 px-6 py-10">

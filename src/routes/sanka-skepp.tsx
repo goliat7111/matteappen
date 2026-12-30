@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { useState } from "react";
 import { Dice5, Eraser, FileDown, Printer } from "lucide-react";
 import { SheetBattleship } from "@/components/SheetBattleship";
@@ -49,9 +50,12 @@ function MathGamesPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <h1 className="font-display text-2xl font-semibold">Mattespel</h1>
-          <p className="text-sm text-muted-foreground">Utskrivbara matematikspel · A4</p>
+        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-2xl font-semibold">Mattespel</h1>
+            <p className="text-sm text-muted-foreground">Utskrivbara matematikspel · A4</p>
+          </div>
         </div>
       </header>
       <div className="no-print mx-auto max-w-7xl px-6 pt-6">

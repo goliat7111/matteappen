@@ -1,6 +1,6 @@
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import { PrintContentChoice } from "@/components/PrintContentChoice";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -59,10 +59,12 @@ export function AddSubPage({
   op,
   initialExercise,
   clearInitialExercise,
+  headerBadge,
 }: {
   op: AddSubOp;
   initialExercise: "fractions" | undefined;
   clearInitialExercise: () => void;
+  headerBadge?: ReactNode;
 }) {
   const title = op === "add" ? "Addition" : "Subtraktion";
   const [exercise, setExercise] = useState<"friends" | "setup" | "speed" | "fractions" | null>(
@@ -265,17 +267,21 @@ export function AddSubPage({
     return (
       <div className="min-h-screen bg-background">
         <header className="no-print border-b border-border bg-card">
-          <div className="mx-auto max-w-6xl px-6 py-4">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-4 w-4" /> Alla räknesätt
-            </Link>
-            <h1 className="font-display text-2xl font-semibold">{title}</h1>
-            <p className="text-sm text-muted-foreground">
-              Välj en {op === "add" ? "additionsövning" : "subtraktionsövning"} för att komma igång.
-            </p>
+          <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-4">
+            {headerBadge}
+            <div className="min-w-0 flex-1">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" /> Alla räknesätt
+              </Link>
+              <h1 className="font-display text-2xl font-semibold">{title}</h1>
+              <p className="text-sm text-muted-foreground">
+                Välj en {op === "add" ? "additionsövning" : "subtraktionsövning"} för att komma
+                igång.
+              </p>
+            </div>
           </div>
         </header>
         <section
@@ -390,22 +396,25 @@ export function AddSubPage({
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Alla räknesätt
-          </Link>
-          <h1 className="font-display text-2xl font-semibold">{title}</h1>
-          <p className="text-sm text-muted-foreground">
-            {addFriends
-              ? `Talkamrater · ${friendCount} tal`
-              : speedSheet
-                ? "100 tal · 6 minuter"
-                : "Uppställning · A4"}
-          </p>
+        <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-4">
+          {headerBadge}
+          <div className="min-w-0 flex-1">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Alla räknesätt
+            </Link>
+            <h1 className="font-display text-2xl font-semibold">{title}</h1>
+            <p className="text-sm text-muted-foreground">
+              {addFriends
+                ? `Talkamrater · ${friendCount} tal`
+                : speedSheet
+                  ? "100 tal · 6 minuter"
+                  : "Uppställning · A4"}
+            </p>
+          </div>
         </div>
       </header>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { useState } from "react";
 import { GamePicker, GameQuickNavigation, type GameFilter } from "@/components/GamePicker";
 
@@ -28,7 +29,8 @@ function GamesHome() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
-        <div className="mx-auto grid max-w-6xl gap-5 px-6 py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="mx-auto grid max-w-6xl gap-5 px-6 py-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center">
+          <TeacherBadge />
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-semibold">Mattespel</h1>
             <p className="text-sm text-muted-foreground">

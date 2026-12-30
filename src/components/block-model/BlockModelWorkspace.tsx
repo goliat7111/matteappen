@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { ArrowLeft, Boxes } from "lucide-react";
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
@@ -479,6 +480,7 @@ export function BlockModelWorkspace() {
   return (
     <main className="bm-page">
       <header className="bm-header no-print">
+        <TeacherBadge />
         <Link to="/" className="bm-back-link">
           <ArrowLeft aria-hidden="true" /> Till startsidan
         </Link>

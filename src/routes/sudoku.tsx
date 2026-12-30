@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { ArrowLeft, Eye, EyeOff, Maximize, Minimize, Printer, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ZoomControls } from "@/components/ZoomControls";
@@ -97,7 +98,9 @@ function SudokuPage() {
     <>
       <div className="min-h-screen bg-background text-foreground sudoku-print-shell">
         <header className="no-print border-b border-border bg-card">
-          <div className="mx-auto max-w-6xl px-6 py-4">
+          <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-4">
+<TeacherBadge />
+<div className="min-w-0 flex-1">
             <Link
               to="/mattespel"
               className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
@@ -109,7 +112,8 @@ function SudokuPage() {
             <p className="text-sm text-muted-foreground">
               Slumpade sudoku-brickor med utskriftsvänlig layout
             </p>
-          </div>
+          
+</div></div>
         </header>
 
         <main className="mx-auto max-w-5xl px-6 py-8">

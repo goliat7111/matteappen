@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { TeacherBadge } from "@/components/TeacherBadge";
 import { useEffect, useMemo, useState } from "react";
 import { ZoomControls } from "@/components/ZoomControls";
 import { SheetHeader } from "@/components/SheetHeader";
@@ -106,8 +107,11 @@ function Produktjakten() {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print border-b bg-card px-6 py-4">
-        <div className="mx-auto max-w-7xl">
-          <h1 className="font-display text-2xl font-semibold">Mattespel</h1>
+        <div className="mx-auto max-w-7xl flex items-center gap-4">
+          <TeacherBadge />
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-2xl font-semibold">Mattespel</h1>
+          </div>
         </div>
       </header>
       <div className="no-print mx-auto max-w-7xl px-6 pt-6">
