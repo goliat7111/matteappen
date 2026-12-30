@@ -1,3 +1,4 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { useMemo, useState } from "react";
@@ -290,13 +291,21 @@ function BingoBrickorPage() {
               {error}
             </p>
           )}
-          <button
-            type="button"
-            className="randomize-button w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground"
-            onClick={createCards}
-          >
-            {cards.length > 0 ? "Slumpa om" : "Skapa bingobrickor"}
-          </button>
+          {cards.length > 0 ? (
+            <RandomizeButton
+              label="Slumpa om brickorna"
+              className="ml-auto"
+              onClick={createCards}
+            />
+          ) : (
+            <button
+              type="button"
+              className="randomize-button w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground"
+              onClick={createCards}
+            >
+              Skapa bingobrickor
+            </button>
+          )}
           <button type="button" className={button} onClick={() => setWordInput("")}>
             Rensa ordlista
           </button>

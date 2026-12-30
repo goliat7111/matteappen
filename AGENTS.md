@@ -42,6 +42,7 @@
 - GamePicker keeps each game in one subject category with its description and verified board/print capabilities together, so the catalogue does not drift from the available play modes.
 - GamePicker quick navigation derives categories and game destinations from the same catalogue; game-sort orders numeric names first, then Swedish A–Ö, to keep menus consistent with cards.
 - Angle duel shares seeded targets and whole-degree scoring between board and paper; measurements stay hidden until both players lock their drawings.
+- Every randomize action renders the shared `RandomizeButton` (square, icon only, accessible `label`), so its look and symbol stay identical across the app.
 - The teacher's personal mark is rendered by the shared `TeacherBadge` component in `src/components/TeacherBadge.tsx`; every page header uses that component instead of duplicating the image, and the mark carries `no-print` so it never reaches printouts or PDF.
 
 Matteappens utvecklingsstandard

@@ -1,8 +1,9 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import { PrintContentChoice } from "@/components/PrintContentChoice";
 import { keySuffix, showKey, showSheet, type PrintContent } from "@/lib/print-content";
 import { genDivision, genExtendDivision, type DivisionTask } from "@/lib/division";
@@ -366,15 +367,7 @@ function DivisionPage() {
               <legend className="mb-2 w-full text-sm font-medium">
                 <span className="flex items-center justify-between gap-2">
                   <span>Typ av division</span>
-                  <button
-                    type="button"
-                    aria-label="Slumpa"
-                    title="Slumpa"
-                    onClick={generate}
-                    className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-input bg-background hover:bg-accent"
-                  >
-                    <RefreshCw aria-hidden="true" className="h-4 w-4" />
-                  </button>
+                  <RandomizeButton onClick={generate} />
                 </span>
               </legend>
               <label className="flex items-center gap-2 text-sm">

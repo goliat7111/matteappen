@@ -30,7 +30,7 @@ export function AlgebraRaceBoard({ game, paper = false }: { game?: RaceGame; pap
             <div
               key={position}
               data-race-cell={position}
-              className={`relative flex flex-col border-b border-r ${paper ? "h-[27mm] border-sheet-ink p-[2mm]" : "min-h-24 bg-card p-2 sm:min-h-28"}`}
+              className={`relative flex flex-col border-b border-r ${paper ? "h-[23.5mm] border-sheet-ink p-[2mm]" : "min-h-24 bg-card p-2 sm:min-h-28"}`}
             >
               <div
                 className={`flex items-center justify-between ${paper ? "text-[10px]" : "text-xs text-muted-foreground"}`}

@@ -1,7 +1,8 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { useEffect, useRef, useState } from "react";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import {
   generateMultiplicationMoment,
   MULTIPLICATION_GRADES,
@@ -208,15 +209,7 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
           <div className="text-sm font-medium">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="multiplication-level">Huvudnivå</label>
-              <button
-                type="button"
-                aria-label="Slumpa"
-                title="Slumpa"
-                onClick={() => regenerate(moment, level)}
-                className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input text-sm font-medium hover:bg-accent"
-              >
-                <RefreshCw aria-hidden="true" className="h-4 w-4" />
-              </button>
+              <RandomizeButton onClick={() => regenerate(moment, level)} />
             </div>
             <select
               id="multiplication-level"

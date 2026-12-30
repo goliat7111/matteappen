@@ -1,7 +1,8 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { useEffect, useState } from "react";
-import { Download, Printer, RefreshCw } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { AngleDuelLive } from "@/components/AngleDuelLive";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { SheetHeader } from "@/components/SheetHeader";
@@ -131,14 +132,11 @@ function AngleDuelPage() {
               <p className="text-sm text-muted-foreground">
                 Fyra omgångar på ett A4. Mät elevernas vinklar först när båda har ritat klart.
               </p>
-              <Button
-                variant="outline"
-                className="randomize-button w-full"
+              <RandomizeButton
+                label="Slumpa målvinklar"
+                className="ml-auto"
                 onClick={() => setSeed(Date.now() >>> 0)}
-              >
-                <RefreshCw />
-                Nya målvinklar
-              </Button>
+              />
               <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
               <Button
                 variant="outline"

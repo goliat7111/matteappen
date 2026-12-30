@@ -1,7 +1,8 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { useMemo, useState } from "react";
-import { Download, Printer, Shuffle } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SheetHeader } from "@/components/SheetHeader";
 import { ZoomControls } from "@/components/ZoomControls";
@@ -140,14 +141,11 @@ function ParaIhop() {
           </p>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <div className="space-y-2">
-            <Button
-              variant="outline"
-              className="randomize-button w-full"
+            <RandomizeButton
+              label="Slumpa värden"
+              className="ml-auto"
               onClick={() => setSeed((s) => s + 1)}
-            >
-              <Shuffle />
-              Slumpa nya värden
-            </Button>
+            />
             <Button
               variant="outline"
               className="h-auto w-full whitespace-normal"

@@ -1,7 +1,8 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, FileDown, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileDown, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { PrintContentChoice } from "@/components/PrintContentChoice";
@@ -415,11 +416,8 @@ function BlandadeMallarPage() {
           )}
           <div className="space-y-2">
             {worksheet !== "probability" && (
-              <Button
-                variant="outline"
-                aria-label="Slumpa"
-                title="Slumpa"
-                className="randomize-button w-full"
+              <RandomizeButton
+                className="ml-auto"
                 onClick={() =>
                   worksheet === "daily"
                     ? setTasks(genMixed(level, randomDec))
@@ -427,9 +425,7 @@ function BlandadeMallarPage() {
                       ? setPyramids(createPyramids(pyramidRows, pyramidMode))
                       : setNumberTasks(createNumberTasks())
                 }
-              >
-                <RefreshCw aria-hidden="true" className="h-4 w-4" />
-              </Button>
+              />
             )}
             <Button
               variant="outline"

@@ -1,6 +1,7 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TeacherBadge } from "@/components/TeacherBadge";
-import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import { SUBTRACTION_GROUPS, SUBTRACTION_MOMENTS } from "@/lib/subtraction-moments";
 import { MULTIPLICATION_GROUPS, MULTIPLICATION_MOMENTS } from "@/lib/multiplication-moments";
 import { DIVISION_GROUPS, DIVISION_MOMENTS, DIVISION_SPLIT_MOMENTS } from "@/lib/division-moments";
@@ -454,15 +455,7 @@ export function MomentWorksheetsPage({
                 onChange={(event) => setPageCount(event.target.value)}
               />
             </label>
-            <button
-              type="button"
-              aria-label="Slumpa"
-              title="Slumpa"
-              onClick={create}
-              className="randomize-button flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border"
-            >
-              <RefreshCw aria-hidden="true" className="h-4 w-4" />
-            </button>
+            <RandomizeButton onClick={create} />
           </div>
           {layout?.endsWith("-setup") && (
             <fieldset>

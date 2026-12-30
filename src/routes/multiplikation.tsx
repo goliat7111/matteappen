@@ -1,8 +1,9 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Printer, RefreshCw, FileDown, ArrowLeft } from "lucide-react";
+import { Printer, FileDown, ArrowLeft } from "lucide-react";
 import { PrintContentChoice } from "@/components/PrintContentChoice";
 import { keySuffix, pagesLabel, showKey, showSheet, type PrintContent } from "@/lib/print-content";
 import { gen102, genSetup, genSnabba, type MulTask, type SetupTask } from "@/lib/worksheets";
@@ -196,7 +197,7 @@ function MultiplikationPage() {
                 label="Faktor 1 mellan"
                 value={f1}
                 onChange={setF1}
-                action={<RandomizeSquare onClick={regenerate} />}
+                action={<RandomizeButton onClick={regenerate} />}
               />
               <RangeInput label="Faktor 2 mellan" value={f2} onChange={setF2} />
               <p className="-mt-3 text-xs text-muted-foreground">
@@ -210,7 +211,7 @@ function MultiplikationPage() {
                 value={sr}
                 onChange={setSr}
                 min={1}
-                action={<RandomizeSquare onClick={regenerate} />}
+                action={<RandomizeButton onClick={regenerate} />}
               />
               <p className="-mt-3 text-xs text-muted-foreground">
                 Båda faktorerna slumpas ur samma talområde. 4 olika övningar per A4-sida, 10 tal i
@@ -225,7 +226,7 @@ function MultiplikationPage() {
                 onChange={applySd}
                 min={1}
                 max={3}
-                action={<RandomizeSquare onClick={regenerate} />}
+                action={<RandomizeButton onClick={regenerate} />}
               />
               <RangeInput
                 label="Faktor 2"
@@ -462,20 +463,6 @@ function MultiplikationPage() {
         </div>
       )}
     </div>
-  );
-}
-
-function RandomizeSquare({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label="Slumpa"
-      title="Slumpa"
-      onClick={onClick}
-      className="randomize-button inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input text-sm font-medium hover:bg-accent"
-    >
-      <RefreshCw aria-hidden="true" className="h-4 w-4" />
-    </button>
   );
 }
 

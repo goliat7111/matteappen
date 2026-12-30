@@ -1,3 +1,4 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -654,16 +655,11 @@ function MallarPage({
                       {fractionVisibleColumns ? "Visa alla" : "Provläge"}
                     </Button>
                     {fractionVisibleColumns && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="h-7 px-3 text-xs font-semibold"
-                        variant="outline"
-                        aria-label="Slumpa vilka värden som visas per rad"
+                      <RandomizeButton
+                        label="Slumpa vilka värden som visas per rad"
+                        className="size-7"
                         onClick={randomizeFractionVisibleColumns}
-                      >
-                        Slumpa på nytt
-                      </Button>
+                      />
                     )}
                   </div>
                 </fieldset>

@@ -1,6 +1,7 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
-import { Download, Printer, Shuffle } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { PrintContentChoice, type PrintContent } from "@/components/PrintContentChoice";
@@ -204,15 +205,7 @@ function FractionUnderstandingPage() {
               Högst tolv uppgifter per sida; mer omfattande uppgifter får sex. Valda moment fördelas
               så jämnt som möjligt.
             </p>
-            <Button
-              type="button"
-              aria-label="Slumpa"
-              title="Slumpa"
-              className="randomize-button w-full"
-              onClick={createTasks}
-            >
-              <Shuffle aria-hidden="true" />
-            </Button>
+            <RandomizeButton className="ml-auto" onClick={createTasks} />
           </fieldset>
           {changed && (
             <p className="text-sm text-muted-foreground">

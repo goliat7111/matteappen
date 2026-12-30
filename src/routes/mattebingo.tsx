@@ -1,3 +1,4 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { useEffect, useState } from "react";
@@ -139,7 +140,14 @@ function BingoPage() {
       </div>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-4 rounded-xl border bg-card p-5 lg:sticky lg:top-6 lg:w-80">
-          <h2 className="font-display text-xl font-semibold">{gameTitle}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-semibold">{gameTitle}</h2>
+            <RandomizeButton
+              label="Slumpa spel"
+              disabled={busy}
+              onClick={() => setGame(makeExerciseGame(exercise, mode, count, free))}
+            />
+          </div>
           <label className="block text-sm font-medium">
             Övning
             <select
@@ -212,40 +220,28 @@ function BingoPage() {
               Återställ
             </button>
           </div>
-          <label className="block text-sm font-medium">
-            Bokstäver på brickorna
-            <input
-              className={field}
-              value={wordInput}
-              onChange={(e) => setWordInput(e.target.value)}
-              aria-invalid={!bingoWord}
+          <div className="flex items-end gap-2">
+            <label className="block min-w-0 flex-1 text-sm font-medium">
+              Bokstäver på brickorna
+              <input
+                className={field}
+                value={wordInput}
+                onChange={(e) => setWordInput(e.target.value)}
+                aria-invalid={!bingoWord}
+              />
+            </label>
+            <RandomizeButton
+              label="Slumpa ord"
+              className="mb-px"
+              onClick={() => setWordInput(randomBingoWord(bingoWord ?? undefined))}
             />
-          </label>
+          </div>
           {!bingoWord && (
             <p className="text-sm text-destructive" role="alert">
               Skriv ett ord med exakt fem olika bokstäver (A–Z, Å, Ä eller Ö).
             </p>
           )}
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              className={`${button} randomize-button whitespace-normal leading-tight`}
-              type="button"
-              onClick={() => setWordInput(randomBingoWord(bingoWord ?? undefined))}
-            >
-              Slumpa
-              <br />
-              ord
-            </button>
-            <button
-              className={`${button} randomize-button whitespace-normal leading-tight`}
-              disabled={busy}
-              onClick={() => setGame(makeExerciseGame(exercise, mode, count, free))}
-            >
-              Slumpa
-              <br />
-              spel
-            </button>
-          </div>
+
           <label className="block text-sm font-medium">
             Visa och skriv ut
             <select className={field} value={content} onChange={(e) => setContent(e.target.value)}>
@@ -304,7 +300,7 @@ function BingoPage() {
               </p>
               <p className="text-sm">
                 Utropslistan hör ihop med de aktuella brickorna. Byter du spelinställningar eller
-                väljer ”Slumpa spel” skapas nya brickor och en ny utropslista.
+                trycker på slumpknappen vid rubriken skapas nya brickor och en ny utropslista.
               </p>
             </DialogContent>
           </Dialog>

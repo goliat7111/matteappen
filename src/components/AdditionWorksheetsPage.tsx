@@ -1,6 +1,7 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { TeacherBadge } from "@/components/TeacherBadge";
-import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import { ADDITION_GROUPS, ADDITION_MOMENTS } from "@/lib/addition-moments";
 import {
   ADDITION_WORKSHEET_GROUPS,
@@ -449,15 +450,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                 onChange={(event) => setPageCount(event.target.value)}
               />
             </label>
-            <button
-              type="button"
-              aria-label="Slumpa"
-              title="Slumpa"
-              onClick={create}
-              className="randomize-button flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border"
-            >
-              <RefreshCw aria-hidden="true" className="h-4 w-4" />
-            </button>
+            <RandomizeButton onClick={create} />
           </div>
           {pages.length > 0 &&
             (pages[0]!.layout === "setup" || pages[0]!.layout === "three-terms") && (

@@ -1,3 +1,4 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Maximize, Minimize, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -269,15 +270,11 @@ export function ProbabilityBottle() {
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          className="randomize-button"
+        <RandomizeButton
+          label={isConcealedExperiment ? "Slumpa nytt dolt försök" : "Slumpa dolt innehåll"}
           disabled={pendingDraws !== null}
           onClick={startHiddenExperiment}
-        >
-          {isConcealedExperiment ? "Nytt dolt försök" : "Slumpa dolt innehåll"}
-        </Button>
+        />
         {experimentMode === "setup" ? (
           <Button
             type="button"

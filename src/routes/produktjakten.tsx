@@ -1,3 +1,4 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { useEffect, useMemo, useState } from "react";
@@ -193,9 +194,7 @@ function Produktjakten() {
           </fieldset>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           {!blank && (
-            <button className={`${actionClass} randomize-button`} onClick={newSeed}>
-              {boardCount === 1 ? "Ny slumpad spelplan" : "Nya slumpade spelplaner"}
-            </button>
+            <RandomizeButton label="Slumpa spelplan" className="ml-auto" onClick={newSeed} />
           )}
           <button className={actionClass} disabled={busy} onClick={exportPdf}>
             {busy ? "Skapar PDF…" : "Förhandsgranska & ladda ner PDF"}

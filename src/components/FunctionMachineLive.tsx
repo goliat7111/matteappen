@@ -1,5 +1,6 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { Delete, Eye, EyeOff, Maximize, Minimize, Shuffle } from "lucide-react";
+import { Delete, Eye, EyeOff, Maximize, Minimize } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { FunctionFormula } from "@/components/FunctionFormula";
@@ -248,15 +249,7 @@ export function FunctionMachineLive({
             {challenge ? "Vanlig subtraktion" : "Utmaning: baklänges-subtraktion"}
           </Button>
         )}
-        <Button
-          className="randomize-button"
-          variant="secondary"
-          disabled={!rule}
-          onClick={newMachine}
-        >
-          <Shuffle />
-          Ny maskin
-        </Button>
+        <RandomizeButton label="Slumpa ny maskin" disabled={!rule} onClick={newMachine} />
         <Button
           className="mode-toggle-button"
           variant="outline"

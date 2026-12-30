@@ -1,7 +1,8 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import {
   ADDITION_GROUPS,
   ADDITION_GRADES,
@@ -406,17 +407,7 @@ export function AdditionMomentsPage({
             </p>
           )}
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
-          {!randomizeInStyle && (
-            <button
-              type="button"
-              aria-label="Slumpa"
-              title="Slumpa"
-              onClick={randomize}
-              className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg border border-input px-4 py-2.5 text-sm font-medium hover:bg-accent"
-            >
-              <RefreshCw aria-hidden="true" className="h-4 w-4" />
-            </button>
-          )}
+          {!randomizeInStyle && <RandomizeButton className="ml-auto" onClick={randomize} />}
           <div className="space-y-2">
             <button
               type="button"

@@ -1,7 +1,8 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, FileDown, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import {
   MAX_FRACTION_TASKS,
   FRACTION_TASKS_PER_PAGE,
@@ -240,18 +241,11 @@ export function FractionAdditionPage<T extends string>({
                 ))}
               </select>
             </label>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              aria-label="Slumpa"
-              title="Slumpa"
-              className="randomize-button"
-              onClick={randomize}
+            <RandomizeButton
+              className="ml-auto"
               disabled={challenges.length === 0 || challenges.length > count}
-            >
-              <RefreshCw aria-hidden="true" />
-            </Button>
+              onClick={randomize}
+            />
             {challenges.length === 0 && (
               <p className="text-xs text-destructive">Välj minst en utmaning.</p>
             )}

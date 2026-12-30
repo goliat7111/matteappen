@@ -1,7 +1,8 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { useEffect, useMemo, useState } from "react";
-import { Download, Printer, Shuffle } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SheetHeader } from "@/components/SheetHeader";
 import { ZoomControls } from "@/components/ZoomControls";
@@ -153,10 +154,7 @@ function Sannolikhet() {
                 </div>
                 <p className="text-sm text-muted-foreground">{LEVEL_INFO[level].info}</p>
               </fieldset>
-              <Button variant="secondary" className="randomize-button w-full" onClick={newSeed}>
-                <Shuffle />
-                Nya slumpade frågor
-              </Button>
+              <RandomizeButton label="Slumpa frågor" className="ml-auto" onClick={newSeed} />
               <p className="text-sm text-muted-foreground">
                 Visa en fråga i taget på smartboarden. Tryck på ett alternativ eller på ”Visa
                 svaret”.
@@ -181,16 +179,12 @@ function Sannolikhet() {
           )}
           {view === "sheet" && (
             <>
-              <Button
-                type="button"
-                variant="secondary"
-                className="randomize-button w-full"
+              <RandomizeButton
+                label="Slumpa frågor"
+                className="ml-auto"
                 disabled={busy}
                 onClick={newSeed}
-              >
-                <Shuffle />
-                Nya slumpade frågor
-              </Button>
+              />
               <label className="block space-y-1 text-sm font-medium">
                 <span>Utskrift</span>
                 <select

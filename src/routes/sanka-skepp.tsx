@@ -1,7 +1,8 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { useState } from "react";
-import { Dice5, Eraser, FileDown, Printer } from "lucide-react";
+import { Eraser, FileDown, Printer } from "lucide-react";
 import { SheetBattleship } from "@/components/SheetBattleship";
 import { randomFleet, type Ship } from "@/lib/battleship";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
@@ -96,21 +97,15 @@ function MathGamesPage() {
             <input type="checkbox" checked={rules} onChange={(e) => setRules(e.target.checked)} />
             Skriv ut enkla regler
           </label>
-          <div className="space-y-2">
-            <button
-              onClick={randomize}
-              className="randomize-button flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              <Dice5 className="h-4 w-4" />
-              Slumpa ut skepp
-            </button>
+          <div className="flex items-center gap-2">
             <button
               onClick={clear}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium hover:bg-accent"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium hover:bg-accent"
             >
               <Eraser className="h-4 w-4" />
               Rensa skepp
             </button>
+            <RandomizeButton label="Slumpa ut skepp" className="size-10" onClick={randomize} />
           </div>
           <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
             Varje spelarkort innehåller ”Mina skepp”, ”Fiendens skepp”, namnrad och flottlista.

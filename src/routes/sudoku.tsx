@@ -1,6 +1,7 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
-import { ArrowLeft, Eye, EyeOff, Maximize, Minimize, Printer, RotateCcw } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Maximize, Minimize, Printer } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ZoomControls } from "@/components/ZoomControls";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
@@ -182,15 +183,7 @@ function SudokuPage() {
                   )}
                   {showSolution ? "Dölj lösning" : "Visa lösning"}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="randomize-button"
-                  onClick={() => generateNewPuzzle()}
-                >
-                  <RotateCcw className="mr-2 h-4 w-4" />
-                  Ny ruta
-                </Button>
+                <RandomizeButton label="Slumpa ny ruta" onClick={() => generateNewPuzzle()} />
                 <Button
                   type="button"
                   variant="outline"

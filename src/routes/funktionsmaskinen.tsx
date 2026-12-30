@@ -1,7 +1,8 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Download, Printer, Shuffle } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SheetHeader } from "@/components/SheetHeader";
 import { ZoomControls } from "@/components/ZoomControls";
@@ -395,16 +396,11 @@ function Funktionsmaskinen() {
                   ))}
                 </select>
               </label>
-              <Button
-                variant="secondary"
-                aria-label="Slumpa"
-                title="Slumpa"
-                className="randomize-button w-full"
+              <RandomizeButton
+                className="ml-auto"
                 disabled={Boolean(customFunctionError)}
                 onClick={newSeed}
-              >
-                <Shuffle aria-hidden="true" />
-              </Button>
+              />
               <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
               <div className="space-y-2">
                 <Button

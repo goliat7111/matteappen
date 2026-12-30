@@ -1,5 +1,5 @@
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { useState } from "react";
-import { RefreshCw } from "lucide-react";
 
 export function SetupStyleToggle({
   ownSetup,
@@ -35,17 +35,7 @@ export function SetupStyleToggle({
   const [localClean, setLocalClean] = useState(false);
   const isClean = clean ?? localClean;
   const headMathTarget = headMath ? headMathAlternateLabel : "Huvudräkning";
-  const randomizeButton = onRandomize ? (
-    <button
-      type="button"
-      aria-label="Slumpa"
-      title="Slumpa"
-      onClick={onRandomize}
-      className={`randomize-button inline-flex items-center justify-center rounded-md border border-input text-sm font-medium hover:bg-accent ${randomizeInHeading ? "size-9 shrink-0" : "px-3 py-1.5"}`}
-    >
-      <RefreshCw aria-hidden="true" className="h-4 w-4" />
-    </button>
-  ) : null;
+  const randomizeButton = onRandomize ? <RandomizeButton onClick={onRandomize} /> : null;
   return (
     <fieldset aria-label="Utformning av elevblad" className="space-y-2">
       <legend
