@@ -37,4 +37,45 @@ describe("arbetsbladens momentlayouter", () => {
       }
     }
   });
+
+  const divisionSheet = (moments: WorksheetMoment[], answers: boolean) => {
+    const [page] = createMomentWorksheets(
+      "div",
+      moments.map((moment) => ({ moment, count: 1 })),
+      1,
+    );
+    return renderToStaticMarkup(
+      <MomentWorksheetSheet page={page!} answers={answers} ownSetup ownGrid />,
+    );
+  };
+
+  it("anger svarsformen när rest och decimalsvar blandas", () => {
+    const mixed = divisionSheet([13, 17, 41], false);
+    expect(mixed.match(/Med rest/g)).toHaveLength(1);
+    expect(mixed.match(/Med decimaler/g)).toHaveLength(1);
+    expect(divisionSheet([13, 17], false)).toContain(
+      "Ange resten när divisionen inte går jämnt ut.",
+    );
+    expect(divisionSheet([13], false)).not.toContain("Med rest");
+  });
+
+  it("visar varje moments egen metod och avrundning när uttryck blandas", () => {
+    const key = divisionSheet([43, 45, "48a", 48, "50a", 52, 53], true);
+    for (const text of [
+      "Avrunda till 2 decimaler.",
+      "Förläng båda talen",
+      "Dela täljaren:",
+      "Vänd andra talet",
+      "Samma nämnare: dividera täljarna.",
+      "Olika tecken ger",
+      "Samma tecken ger",
+    ])
+      expect(key.split(text), text).toHaveLength(2);
+  });
+
+  it("skiljer delnings- och innehållsdivision åt vid varje uppgift", () => {
+    const sheet = divisionSheet([1, 2], false);
+    expect(sheet.match(/Fördela \d+ föremål i \d+ grupper\./g)).toHaveLength(1);
+    expect(sheet.match(/Dela \d+ föremål i grupper om \d+\./g)).toHaveLength(1);
+  });
 });

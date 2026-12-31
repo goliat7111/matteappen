@@ -3,7 +3,7 @@
 Skapa en lärarapp där läraren kan generera och skriva ut anpassade arbetsblad och diagnoser i matematik på A4 (även med facit).
 Utgå från de bifogade Excel-filerna och börja med två flikar/övningstyper från del 2:
 
-I nivåbaserad addition, subtraktion, multiplikation och division kan läraren välja flera moment till arbetsblad, ange antal sidor och justera antalet uppgifter per moment. Moment med olika bladlayouter eller lösningsinstruktioner väljs separat. Elevblad och facit använder samma uppgifter.
+I nivåbaserad addition, subtraktion, multiplikation och division kan läraren välja flera moment till arbetsblad, ange antal sidor och justera antalet uppgifter per moment. Moment med olika bladlayouter väljs separat; i subtraktion och multiplikation gäller det även olika lösningsinstruktioner. I division kan moment 1–2, 3–12, 13–42 och 43–54 blandas inom respektive grupp, och instruktioner och facitmetod följer varje uppgift. Elevblad och facit använder samma uppgifter.
 
 I nivåbaserad subtraktion erbjuder moment 1–9, 14, 20 och 36–37 även huvudräkning med 30 uppgifter och facit.
 

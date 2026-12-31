@@ -4,7 +4,12 @@ import { TeacherBadge } from "@/components/TeacherBadge";
 import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import { SUBTRACTION_GROUPS, SUBTRACTION_MOMENTS } from "@/lib/subtraction-moments";
 import { MULTIPLICATION_GROUPS, MULTIPLICATION_MOMENTS } from "@/lib/multiplication-moments";
-import { DIVISION_GROUPS, DIVISION_MOMENTS, DIVISION_SPLIT_MOMENTS } from "@/lib/division-moments";
+import {
+  DIVISION_GROUPS,
+  DIVISION_MOMENTS,
+  DIVISION_SPLIT_MOMENTS,
+  divisionMomentNumber,
+} from "@/lib/division-moments";
 import {
   createMomentWorksheets,
   distributeMomentSelections,
@@ -144,6 +149,7 @@ export function MomentWorksheetSheet({
     if (entry.operation !== "div") throw new Error("Uppgiften är inte en division.");
     return entry.task;
   });
+  const moments = page.tasks.flatMap((entry) => (entry.operation === "div" ? [entry.moment] : []));
   if (page.layout.endsWith("-setup")) {
     const setups = tasks.map((task) => {
       if (!task.setup) throw new Error("Divisionsuppställningen saknas.");
@@ -154,25 +160,19 @@ export function MomentWorksheetSheet({
         tasks={setups}
         answers={answers}
         ownSetup={ownSetup}
+        mixedMoments={new Set(moments).size > 1}
         subtitleOverride={subtitle}
       />
     );
   }
-  const number =
-    typeof first.moment === "number" ? first.moment : Number.parseInt(first.moment, 10);
+  const number = divisionMomentNumber(first.moment);
   return (
     <SheetDivisionMoments
       tasks={tasks}
       moment={number}
+      taskMoments={moments}
       label={DIVISION_MOMENTS[number - 1]!}
       subtitleOverride={subtitle}
-      fractionWorking={
-        page.layout === "div-direct"
-          ? "direct-numerator"
-          : page.layout === "div-common"
-            ? "common-denominator"
-            : "invert"
-      }
       compact={page.layout === "div-compact"}
       answers={answers}
       showPictures
@@ -360,8 +360,10 @@ export function MomentWorksheetsPage({
               </button>
             </legend>
             <p className="mb-2 text-xs text-muted-foreground">
-              Moment med en annan bladlayout eller andra instruktioner är gråmarkerade. Avmarkera
-              alla för att välja andra moment.
+              {operation === "div"
+                ? "Moment med en annan bladlayout är gråmarkerade."
+                : "Moment med en annan bladlayout eller andra instruktioner är gråmarkerade."}{" "}
+              Avmarkera alla för att välja andra moment.
             </p>
             <div className="max-h-80 space-y-3 overflow-y-auto rounded-md border border-input p-2">
               {options.map((group) => (

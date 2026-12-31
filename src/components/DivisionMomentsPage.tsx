@@ -6,11 +6,10 @@ import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import {
   DIVISION_GRADES,
   DIVISION_GROUPS,
-  DIVISION_MOMENT_48A,
-  DIVISION_MOMENT_50A,
-  DIVISION_MOMENT_50B,
   DIVISION_MOMENTS,
   DIVISION_SPLIT_MOMENTS,
+  divisionFractionWorking,
+  divisionMomentNumber,
   generateDivisionMoment,
   type DivisionMomentId,
   type DivisionMomentTask,
@@ -27,15 +26,8 @@ import { MomentWorksheetsPage } from "./MomentWorksheetsPage";
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
 
-function momentNumberFor(moment: DivisionMomentId): number {
-  if (typeof moment === "number") return moment;
-  const split = DIVISION_SPLIT_MOMENTS.find((item) => item.id === moment);
-  if (!split) throw new Error("Okänt divisionsmoment.");
-  return split.number;
-}
-
 function momentDetails(moment: DivisionMomentId) {
-  const number = momentNumberFor(moment);
+  const number = divisionMomentNumber(moment);
   const variants = DIVISION_SPLIT_MOMENTS.filter((item) => item.number === number);
   const index = variants.findIndex((item) => item.id === moment);
   const suffix = variants.length
@@ -83,7 +75,7 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
 
   const regenerate = (nextMoment: DivisionMomentId, nextGroup: number, nextPictures = pictures) => {
     try {
-      const number = momentNumberFor(nextMoment);
+      const number = divisionMomentNumber(nextMoment);
       const count = number <= 12 && (number > 2 || !nextPictures) ? 45 : 12;
       const next = generateDivisionMoment(nextMoment, count);
       setTasks(next);
@@ -151,13 +143,7 @@ export function DivisionMomentsPage({ onBack }: { onBack: () => void }) {
         moment={momentNumber}
         label={label}
         subtitleOverride={`${momentDisplay}. ${label}`}
-        fractionWorking={
-          moment === DIVISION_MOMENT_48A
-            ? "direct-numerator"
-            : moment === DIVISION_MOMENT_50A || moment === DIVISION_MOMENT_50B
-              ? "common-denominator"
-              : "invert"
-        }
+        fractionWorking={divisionFractionWorking(moment)}
         answers={answers}
         showPictures={pictures}
       />

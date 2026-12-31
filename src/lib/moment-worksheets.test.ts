@@ -35,6 +35,11 @@ describe("arbetsblad med flera moment", () => {
     ["div", 34, "34a"],
     ["div", 41, 42],
     ["div", "50a", "50b"],
+    ["div", 1, 2],
+    ["div", 13, 34],
+    ["div", 34, 41],
+    ["div", "48a", 48],
+    ["div", 44, 53],
   ] as const)("skapar rätt uppgifter för %s-moment %s och %s", (operation, first, second) => {
     const pages = createMomentWorksheets(
       operation,
@@ -53,9 +58,8 @@ describe("arbetsblad med flera moment", () => {
     ["sub", 1, 36],
     ["mul", 2, 19],
     ["div", 3, 13],
-    ["div", 13, 34],
-    ["div", 34, 41],
-    ["div", "48a", 48],
+    ["div", 2, 3],
+    ["div", 42, 43],
   ] as const)("avvisar oförenliga bladlayouter i %s", (operation, first, second) => {
     expect(() =>
       createMomentWorksheets(
@@ -67,6 +71,14 @@ describe("arbetsblad med flera moment", () => {
         1,
       ),
     ).toThrow("olika bladlayouter");
+  });
+
+  it("delar bara divisionsmomenten efter bladets fyra former", () => {
+    const layouts = Array.from({ length: 54 }, (_, i) => momentWorksheetLayout("div", i + 1));
+    expect([1, 3, 13, 43].map((first) => layouts.indexOf(layouts[first - 1]!) + 1)).toEqual([
+      1, 3, 13, 43,
+    ]);
+    expect(new Set(layouts).size).toBe(4);
   });
 
   it("avvisar ogiltiga antal, sidantal och moment", () => {

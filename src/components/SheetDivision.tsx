@@ -12,6 +12,7 @@ export function SheetDivision({
   showHeader = true,
   scoreTotal = tasks.length,
   subtitleOverride,
+  mixedMoments = false,
 }: {
   tasks: DivisionTask[];
   answers: boolean;
@@ -22,6 +23,7 @@ export function SheetDivision({
   showHeader?: boolean;
   scoreTotal?: number;
   subtitleOverride?: string;
+  mixedMoments?: boolean;
 }) {
   const withRemainder = tasks.some((task) => task.remainder > 0);
   const challenges = tasks.some((t) => t.note);
@@ -48,15 +50,26 @@ export function SheetDivision({
           : !decimal
             ? "Utan rest"
             : `Decimaltal · ${extraText}`;
-  const task = challenges
-    ? ""
-    : extend
+  // Utan märkning går det inte att veta om 7 / 2 ska bli "3 rest 1" eller "3,5".
+  const showAnswerForm = mixedMoments && withRemainder && extra > 0;
+  const mixedTask = showAnswerForm
+    ? " Vid uppgifterna står det om du ska svara med rest eller decimaler."
+    : withRemainder
+      ? " Ange resten när divisionen inte går jämnt ut."
+      : extra
+        ? " Lägg till nollor när det behövs och räkna tills det går jämnt ut."
+        : "";
+  const task = mixedMoments
+    ? mixedTask
+    : challenges
       ? ""
-      : withRemainder
-        ? " Ange svaret och resten."
-        : extra
-          ? " Lägg till nollor och räkna tills det går jämnt ut."
-          : "";
+      : extend
+        ? ""
+        : withRemainder
+          ? " Ange svaret och resten."
+          : extra
+            ? " Lägg till nollor och räkna tills det går jämnt ut."
+            : "";
   const renderedTasks = tasks.map((t, i) => {
     const dividendText = formatDecimal(
       t.shownDecimals?.raw ?? t.dividend,
@@ -76,6 +89,11 @@ export function SheetDivision({
             <>
               {dividendText} / {divisorText}
             </>
+          )}
+          {showAnswerForm && (t.remainder > 0 || extras[i]! > 0) && (
+            <span className="division-answer-form">
+              {t.remainder > 0 ? "Med rest" : "Med decimaler"}
+            </span>
           )}
           {answers && t.note && (
             <span className="division-note">

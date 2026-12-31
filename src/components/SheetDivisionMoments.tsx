@@ -1,6 +1,9 @@
 import {
+  divisionFractionWorking,
+  divisionMomentNumber,
   divisionMomentResult,
   rationalValue,
+  type DivisionMomentId,
   type DivisionMomentTask,
 } from "@/lib/division-moments";
 import type { MultiplicationFactor } from "@/lib/multiplication-moments";
@@ -235,9 +238,24 @@ function Groups({
   );
 }
 
+function divisionInstructions(moment: number) {
+  if (moment === 1)
+    return "Fördela det första talet lika i så många grupper som det andra talet anger. Hur många får varje grupp?";
+  if (moment === 2)
+    return "Dela det första talet i grupper med så många i varje som det andra talet anger. Hur många grupper blir det?";
+  if (moment === 43) return "Beräkna minst tre decimaler. Avrunda svaret till två decimaler.";
+  if (moment === 44) return "Avrunda varje svar till det antal decimaler som anges.";
+  return isFractionMoment(moment)
+    ? "Beräkna kvoten. Visa hur du tänker."
+    : "Beräkna kvoten och skriv svaret.";
+}
+
+const isFractionMoment = (moment: number) => (moment >= 48 && moment <= 51) || moment === 54;
+
 export function SheetDivisionMoments({
   tasks,
   moment,
+  taskMoments,
   label,
   subtitleOverride,
   fractionWorking = "invert",
@@ -247,6 +265,8 @@ export function SheetDivisionMoments({
 }: {
   tasks: readonly DivisionMomentTask[];
   moment: number;
+  /** Uppgifternas egna moment när bladet blandar flera. */
+  taskMoments?: readonly DivisionMomentId[];
   label: string;
   subtitleOverride?: string;
   fractionWorking?: "direct-numerator" | "common-denominator" | "invert";
@@ -254,18 +274,17 @@ export function SheetDivisionMoments({
   showPictures: boolean;
   compact?: boolean;
 }) {
-  const instructions =
-    moment === 1
-      ? "Fördela det första talet lika i så många grupper som det andra talet anger. Hur många får varje grupp?"
-      : moment === 2
-        ? "Dela det första talet i grupper med så många i varje som det andra talet anger. Hur många grupper blir det?"
-        : moment === 43
-          ? "Beräkna minst tre decimaler. Avrunda svaret till två decimaler."
-          : moment === 44
-            ? "Avrunda varje svar till det antal decimaler som anges."
-            : (moment >= 48 && moment <= 51) || moment === 54
-              ? "Beräkna kvoten. Visa hur du tänker."
-              : "Beräkna kvoten och skriv svaret.";
+  const momentIds = tasks.map((_, index) => taskMoments?.[index] ?? moment);
+  const numbers = momentIds.map(divisionMomentNumber);
+  const uniqueInstructions = [
+    ...new Set((numbers.length ? numbers : [moment]).map(divisionInstructions)),
+  ];
+  const mixed = uniqueInstructions.length > 1;
+  const instructions = !mixed
+    ? uniqueInstructions[0]!
+    : numbers.every((number) => number <= 2)
+      ? "Läs texten vid varje uppgift. Ska föremålen fördelas i ett visst antal grupper eller delas i grupper med lika många i varje?"
+      : `Beräkna kvoten. Visa hur du tänker.${tasks.some((task) => task.precision !== undefined) ? " Avrunda svaret där det står." : ""}`;
   return (
     <div className="a4-page fraction-add-page">
       <SheetHeader
@@ -279,7 +298,11 @@ export function SheetDivisionMoments({
       <div className={`fraction-add-grid${compact ? " multiplication-moments-grid--compact" : ""}`}>
         {tasks.map((task, index) => {
           const result = divisionMomentResult(task);
-          const fractional = (moment >= 48 && moment <= 51) || moment === 54;
+          const number = numbers[index]!;
+          const working = taskMoments
+            ? divisionFractionWorking(momentIds[index]!)
+            : fractionWorking;
+          const fractional = isFractionMoment(number);
           return (
             <section
               key={index}
@@ -305,7 +328,7 @@ export function SheetDivisionMoments({
                   <span className="fraction-add-answer-line" aria-label="Skriv svar" />
                 )}
               </div>
-              {moment === 44 && (
+              {(number === 44 || (mixed && number === 43)) && (
                 <p className="fraction-working-explanation">
                   Avrunda till {task.precision} {task.precision === 1 ? "decimal" : "decimaler"}.
                 </p>
@@ -316,7 +339,7 @@ export function SheetDivisionMoments({
                   {rounded(result.n, result.d, task.precision)}
                 </p>
               )}
-              {answers && moment >= 45 && moment <= 47 && (
+              {answers && number >= 45 && number <= 47 && (
                 <>
                   <p className="fraction-working-explanation">
                     Förläng båda talen så att nämnaren blir ett heltal.
@@ -324,24 +347,24 @@ export function SheetDivisionMoments({
                   <div className="multiplication-conversion">{decimalConversion(task)}</div>
                 </>
               )}
-              {answers && (moment === 52 || moment === 53) && (
+              {answers && (number === 52 || number === 53) && (
                 <p className="fraction-working-explanation">
-                  {moment === 52
+                  {number === 52
                     ? "Olika tecken ger en negativ kvot."
                     : "Samma tecken ger en positiv kvot."}
                 </p>
               )}
               {answers &&
                 fractional &&
-                (fractionWorking === "common-denominator" ? (
+                (working === "common-denominator" ? (
                   <SameDenominatorWorking task={task} />
-                ) : fractionWorking === "direct-numerator" ? (
+                ) : working === "direct-numerator" ? (
                   <DirectNumeratorWorking task={task} />
                 ) : (
                   <FractionWorking task={task} />
                 ))}
-              {moment <= 2 && showPictures && (
-                <Groups task={task} moment={moment} answers={answers} />
+              {number <= 2 && showPictures && (
+                <Groups task={task} moment={number} answers={answers} />
               )}
             </section>
           );

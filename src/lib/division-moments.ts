@@ -143,6 +143,20 @@ export const DIVISION_SPLIT_MOMENTS = [
 ] as const;
 export type DivisionMomentId = number | (typeof DIVISION_SPLIT_MOMENTS)[number]["id"];
 
+export function divisionMomentNumber(moment: DivisionMomentId): number {
+  if (typeof moment === "number") return moment;
+  const split = DIVISION_SPLIT_MOMENTS.find((item) => item.id === moment);
+  if (!split) throw new Error("Okänt divisionsmoment.");
+  return split.number;
+}
+
+/** Lösningsmetoden som facit visar för en bråkdivision. */
+export function divisionFractionWorking(moment: DivisionMomentId) {
+  if (moment === DIVISION_MOMENT_48A) return "direct-numerator";
+  if (moment === DIVISION_MOMENT_50A || moment === DIVISION_MOMENT_50B) return "common-denominator";
+  return "invert";
+}
+
 export type DivisionMomentTask = {
   dividend: MultiplicationFactor;
   divisor: MultiplicationFactor;

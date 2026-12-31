@@ -4,13 +4,9 @@ import {
   type MultiplicationMomentTask,
 } from "./multiplication-moments";
 import {
-  DIVISION_MOMENT_34A,
-  DIVISION_MOMENT_48A,
-  DIVISION_MOMENT_50A,
-  DIVISION_MOMENT_50B,
-  DIVISION_MOMENT_50C,
   DIVISION_MOMENTS,
   DIVISION_SPLIT_MOMENTS,
+  divisionMomentNumber,
   generateDivisionMoment,
   type DivisionMomentId,
   type DivisionMomentTask,
@@ -42,26 +38,18 @@ export function momentWorksheetLayout(operation: WorksheetOperation, moment: Wor
     if ((moment >= 42 && moment <= 44) || moment === 49) return "mul-fraction";
     return "mul-expression";
   }
-  if (typeof moment === "string") {
-    if (!DIVISION_SPLIT_MOMENTS.some((item) => item.id === moment))
-      throw new RangeError("Okänt divisionsmoment.");
-    if (moment === DIVISION_MOMENT_34A) return "div-setup";
-    if (moment === DIVISION_MOMENT_48A) return "div-direct";
-    if (moment === DIVISION_MOMENT_50A || moment === DIVISION_MOMENT_50B) return "div-common";
-    if (moment === DIVISION_MOMENT_50C) return "div-fraction";
+  if (
+    typeof moment === "string"
+      ? !DIVISION_SPLIT_MOMENTS.some((item) => item.id === moment)
+      : !Number.isInteger(moment) || moment < 1 || moment > DIVISION_MOMENTS.length
+  )
     throw new RangeError("Okänt divisionsmoment.");
-  }
-  if (!Number.isInteger(moment) || moment < 1 || moment > DIVISION_MOMENTS.length)
-    throw new RangeError("Okänt divisionsmoment.");
-  if (moment <= 2) return `div-groups-${moment}`;
-  if (moment <= 12) return "div-compact";
-  if ([13, 20, 33, 37].includes(moment)) return "div-rest-setup";
-  if ([38, 41, 42].includes(moment)) return "div-extra-setup";
-  if (moment <= 42) return "div-setup";
-  if (moment === 43 || moment === 44) return `div-${moment}`;
-  if (moment <= 47) return "div-decimal";
-  if (moment <= 51 || moment === 54) return "div-fraction";
-  return `div-${moment}`;
+  // Bara bladets form skiljer grupperna åt; instruktioner och facitmetod väljs per uppgift.
+  const number = divisionMomentNumber(moment);
+  if (number <= 2) return "div-groups";
+  if (number <= 12) return "div-compact";
+  if (number <= 42) return "div-setup";
+  return "div-expression";
 }
 
 export function momentWorksheetPageSize(layout: string) {
