@@ -320,6 +320,7 @@ export function generateDivisionMoment(
     decimals: number,
     b: number,
     resultDecimals: number,
+    decimalShiftPlaces?: 1 | 2 | 3,
   ): DivisionMomentTask => {
     const quotient = (a * 10 ** (resultDecimals - decimals)) / b;
     if (!Number.isInteger(quotient)) throw new Error("Decimaluppgiften saknar ett exakt resultat.");
@@ -333,6 +334,7 @@ export function generateDivisionMoment(
         remainder: 0,
         dividendDecimals: decimals,
         quotientDecimals: resultDecimals,
+        ...(decimalShiftPlaces === undefined ? {} : { decimalShiftPlaces }),
       },
     };
   };
@@ -425,7 +427,8 @@ export function generateDivisionMoment(
     }
     if (moment === 38) {
       const b = pick([10, 100, 1000]);
-      return decimalSetup(rand(101, 999), 0, b, Math.log10(b));
+      const places = b === 10 ? 1 : b === 100 ? 2 : 3;
+      return decimalSetup(rand(101, 999), 0, b, places, places);
     }
     if (moment === 39 || moment === 40) {
       const candidates = range(11, 99).flatMap((a) =>

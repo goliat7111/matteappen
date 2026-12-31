@@ -73,6 +73,18 @@ describe("arbetsbladens momentlayouter", () => {
       expect(key.split(text), text).toHaveLength(2);
   });
 
+  it("använder positionsflytt för moment 38 även när moment blandas", () => {
+    const key = divisionSheet([38, 13], true);
+    expect(key).toContain("decimal-shift-working");
+    expect(key).toContain("Decimalkommat flyttas");
+    expect(key).toContain("short-division");
+
+    const sheet = divisionSheet([38, 13], false);
+    expect(sheet).toContain("decimal-shift-working");
+    expect(sheet).toContain("Skriv svar");
+    expect(sheet).toContain("Vid division med 10, 100 och 1 000");
+  });
+
   it("skiljer delnings- och innehållsdivision åt vid varje uppgift", () => {
     const sheet = divisionSheet([1, 2], false);
     expect(sheet.match(/Fördela \d+ föremål i \d+ grupper\./g)).toHaveLength(1);

@@ -50,6 +50,33 @@ describe("Progressionsserie på arbetsblad", () => {
     expect(markup.match(/class="worksheet-comma"/g)).toHaveLength(1);
   });
 
+  it("visar positionsflytt med pilar i stället för kort division", () => {
+    const tasks = [10, 100, 1000].map((divisor) => ({
+      dividend: 456,
+      divisor,
+      quotient: 456,
+      remainder: 0,
+      quotientDecimals: Math.log10(divisor),
+      decimalShiftPlaces: Math.log10(divisor) as 1 | 2 | 3,
+    }));
+    const key = renderToStaticMarkup(<SheetDivision tasks={tasks} answers ownSetup={false} />);
+    expect(key).not.toContain("short-division");
+    expect(key.match(/Decimalkommat flyttas/g)).toHaveLength(3);
+    expect(key).toContain("↓");
+    expect(key).toContain("←");
+    expect(key).toContain("45,6");
+    expect(key).toContain("4,56");
+    expect(key).toContain("0,456");
+
+    const sheet = renderToStaticMarkup(
+      <SheetDivision tasks={tasks} answers={false} ownSetup={false} />,
+    );
+    expect(sheet).not.toContain("short-division");
+    expect(sheet).not.toContain("Räkna med kort division");
+    expect(sheet.match(/aria-label="Skriv svar"/g)).toHaveLength(3);
+    expect(sheet).toContain("Decimalkommat flyttas 1 steg åt vänster");
+  });
+
   it("behåller ordning och numrering över två sidor i båda uppställningarna", () => {
     const tasks = genDivisionProgression(() => 0);
     for (const ownSetup of [true, false])

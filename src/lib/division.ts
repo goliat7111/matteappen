@@ -11,6 +11,8 @@ export type DivisionTask = {
   quotientDecimals?: number;
   /** Visningsdecimaler när uttrycket skrivs annorlunda än uträkningen (förlänga/förkorta). */
   shownDecimals?: { dividend: number; divisor: number; raw?: number };
+  /** Positionsflytt vid division med 10, 100 eller 1 000. */
+  decimalShiftPlaces?: 1 | 2 | 3;
   /** Namn på utmaningen uppgiften tränar (visas i facit). */
   note?: string;
 };

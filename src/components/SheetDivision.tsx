@@ -2,6 +2,42 @@ import { divisionSteps, type DivisionTask } from "@/lib/division";
 import { formatDecimal } from "@/lib/worksheets";
 import { SheetHeader } from "./SheetHeader";
 
+function DecimalShiftWorking({
+  places,
+  dividendText,
+  divisorText,
+  quotientText,
+  answers,
+}: {
+  places: 1 | 2 | 3;
+  dividendText: string;
+  divisorText: string;
+  quotientText: string;
+  answers: boolean;
+}) {
+  return (
+    <div className="decimal-shift-working" aria-label={`${dividendText} delat med ${divisorText}`}>
+      <div className="decimal-shift-visual">
+        <span>{dividendText}</span>
+        <span className="decimal-shift-down" aria-hidden="true">
+          ↓
+        </span>
+        {answers ? (
+          <span className="decimal-shift-result">{quotientText}</span>
+        ) : (
+          <span className="division-answer" aria-label="Skriv svar" />
+        )}
+      </div>
+      <p className="decimal-shift-explanation">
+        <span className="decimal-shift-left" aria-hidden="true">
+          ←
+        </span>
+        Decimalkommat flyttas {places} steg åt vänster.
+      </p>
+    </div>
+  );
+}
+
 export function SheetDivision({
   tasks,
   answers,
@@ -70,6 +106,30 @@ export function SheetDivision({
           : extra
             ? " Lägg till nollor och räkna tills det går jämnt ut."
             : "";
+  const hasDecimalShift = tasks.some((t) => t.decimalShiftPlaces !== undefined);
+  const onlyDecimalShift =
+    tasks.length > 0 && tasks.every((t) => t.decimalShiftPlaces !== undefined);
+  const instruction = answers
+    ? onlyDecimalShift
+      ? "Facit. Vid division med 10, 100 och 1 000 flyttas decimalkommat 1, 2 eller 3 steg åt vänster. Pilarna visar positionsflytten."
+      : hasDecimalShift
+        ? "Facit. Vid division med 10, 100 och 1 000 flyttas decimalkommat åt vänster. Övriga uppgifter visas med kort division."
+        : challenges
+          ? "Facit med kort division. Texten vid varje uppgift visar vilken utmaning den tränar."
+          : extend
+            ? "Facit. Uppställningen visar talet efter att du förlängt eller förkortat."
+            : `Facit med kort division. Små siffror visar överförda rester.${extra ? " Tillagda nollor i rött." : ""}`
+    : onlyDecimalShift
+      ? "Dividera med 10, 100 eller 1 000 genom att flytta decimalkommat 1, 2 eller 3 steg åt vänster. Skriv svaret på linjen."
+      : hasDecimalShift
+        ? `Vid division med 10, 100 och 1 000 flyttas decimalkommat åt vänster.${ownSetup ? " Skriv din egen uppställning för övriga uppgifter." : " Räkna övriga uppgifter med kort division."}`
+        : extend
+          ? "Förläng eller förkorta så att nämnaren blir ett heltal, och räkna sedan i huvudet. Visa gärna hur du tänker."
+          : clean
+            ? "Räkna ut uppgifterna i ditt räknehäfte."
+            : ownSetup
+              ? `Skriv din egen uppställning i rutan.${task || " Räkna ut svaret."}`
+              : `Räkna med kort division.${task || " Visa dina uträkningar."}`;
   const renderedTasks = tasks.map((t, i) => {
     const dividendText = formatDecimal(
       t.shownDecimals?.raw ?? t.dividend,
@@ -104,52 +164,61 @@ export function SheetDivision({
         </div>
         {!(clean && !answers) && (
           <div
-            className={`exercise-twelve-box division-box${ownSetup && !answers ? " division-box--grid" : ""}`}
+            className={`exercise-twelve-box division-box${ownSetup && !answers && !t.decimalShiftPlaces ? " division-box--grid" : ""}`}
           >
-            {(answers || !ownSetup) && (
-              <div
-                className="short-division"
-                aria-label={`${dividendText} delat med ${divisorText}${answers ? ` är ${quotientText}${t.remainder > 0 ? ` rest ${t.remainder}` : ""}` : ""}`}
-              >
-                <div className="division-fraction">
-                  <div className="division-numerator">
-                    {extend && !answers ? (
-                      <span className="division-digit">{dividendText}</span>
-                    ) : (
-                      divisionSteps(t).map(
-                        (step, n) =>
-                          (!step.added || answers) && (
-                            <span
-                              className={`division-digit${step.added ? " is-added" : ""}`}
-                              key={n}
-                            >
-                              {answers && step.incoming > 0 && <sup>{step.incoming}</sup>}
-                              {step.digit}
-                              {step.comma && (answers || (t.dividendDecimals ?? 0) > 0) && (
-                                <span className="worksheet-comma">,</span>
-                              )}
-                            </span>
-                          ),
-                      )
+            {(answers || !ownSetup || t.decimalShiftPlaces) &&
+              (t.decimalShiftPlaces ? (
+                <DecimalShiftWorking
+                  places={t.decimalShiftPlaces}
+                  dividendText={dividendText}
+                  divisorText={divisorText}
+                  quotientText={quotientText}
+                  answers={answers}
+                />
+              ) : (
+                <div
+                  className="short-division"
+                  aria-label={`${dividendText} delat med ${divisorText}${answers ? ` är ${quotientText}${t.remainder > 0 ? ` rest ${t.remainder}` : ""}` : ""}`}
+                >
+                  <div className="division-fraction">
+                    <div className="division-numerator">
+                      {extend && !answers ? (
+                        <span className="division-digit">{dividendText}</span>
+                      ) : (
+                        divisionSteps(t).map(
+                          (step, n) =>
+                            (!step.added || answers) && (
+                              <span
+                                className={`division-digit${step.added ? " is-added" : ""}`}
+                                key={n}
+                              >
+                                {answers && step.incoming > 0 && <sup>{step.incoming}</sup>}
+                                {step.digit}
+                                {step.comma && (answers || (t.dividendDecimals ?? 0) > 0) && (
+                                  <span className="worksheet-comma">,</span>
+                                )}
+                              </span>
+                            ),
+                        )
+                      )}
+                    </div>
+                    <div className="division-denominator">
+                      {extend && !answers ? divisorText : t.divisor}
+                    </div>
+                  </div>
+                  <span>=</span>
+                  <div className="division-result">
+                    <span className={`division-answer${answers ? " is-answer" : ""}`}>
+                      {answers ? quotientText : ""}
+                    </span>
+                    {t.remainder > 0 && (
+                      <span className="division-remainder">
+                        rest {answers ? t.remainder : "____"}
+                      </span>
                     )}
                   </div>
-                  <div className="division-denominator">
-                    {extend && !answers ? divisorText : t.divisor}
-                  </div>
                 </div>
-                <span>=</span>
-                <div className="division-result">
-                  <span className={`division-answer${answers ? " is-answer" : ""}`}>
-                    {answers ? quotientText : ""}
-                  </span>
-                  {t.remainder > 0 && (
-                    <span className="division-remainder">
-                      rest {answers ? t.remainder : "____"}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
+              ))}
           </div>
         )}
       </section>
@@ -172,21 +241,7 @@ export function SheetDivision({
           Uppgifterna följer en progression. Ange rest där divisionen inte går jämnt ut.
         </p>
       )}
-      <p className="own-setup-instruction">
-        {answers
-          ? challenges
-            ? "Facit med kort division. Texten vid varje uppgift visar vilken utmaning den tränar."
-            : extend
-              ? "Facit. Uppställningen visar talet efter att du förlängt eller förkortat."
-              : `Facit med kort division. Små siffror visar överförda rester.${extra ? " Tillagda nollor i rött." : ""}`
-          : extend
-            ? "Förläng eller förkorta så att nämnaren blir ett heltal, och räkna sedan i huvudet. Visa gärna hur du tänker."
-            : clean
-              ? "Räkna ut uppgifterna i ditt räknehäfte."
-              : ownSetup
-                ? `Skriv din egen uppställning i rutan.${task || " Räkna ut svaret."}`
-                : `Räkna med kort division.${task || " Visa dina uträkningar."}`}
-      </p>
+      <p className="own-setup-instruction">{instruction}</p>
       <div className="exercise-twelve-grid">{renderedTasks}</div>
     </div>
   );

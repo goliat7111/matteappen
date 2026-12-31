@@ -220,7 +220,10 @@ describe("nivåbaserad division", () => {
           expect(a.n).toBeGreaterThanOrEqual(moment >= 36 ? 1000 : 100);
           expect(task.remainder !== undefined).toBe(moment === 37);
         }
-        if (moment === 38) expect([10, 100, 1000]).toContain(b.n);
+        if (moment === 38) {
+          expect([10, 100, 1000]).toContain(b.n);
+          expect(task.setup?.decimalShiftPlaces).toBe(Math.log10(b.n));
+        }
         if (moment === 39 || moment === 40) expect(a.d).toBe(10);
         if (moment === 40) expect(Math.floor(a.n / a.d) % b.n).not.toBe(0);
         if (moment === 41) expect(result.d).toBe(2);
