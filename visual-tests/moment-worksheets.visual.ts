@@ -21,6 +21,13 @@ test("divisionsmoment 3–12 har normalstil på elevblad och facit", async ({ pa
         "font-weight",
         number < 3 ? "600" : "400",
       );
+      if (number >= 3) {
+        await expect(expressions.first()).toHaveCSS("font-family", "Arial, sans-serif");
+        await expect(sheets.last().locator(".fraction-add-expression").first()).toHaveCSS(
+          "font-family",
+          "Arial, sans-serif",
+        );
+      }
     }
   }
   const pdf = await page.pdf({ preferCSSPageSize: true });

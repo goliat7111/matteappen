@@ -147,13 +147,22 @@ test("Divisionstalet har samma storlek som uppgiftsnumret", async ({ page }) => 
         return {
           expression: parseFloat(getComputedStyle(element).fontSize),
           number: parseFloat(getComputedStyle(number).fontSize),
+          expressionWeight: getComputedStyle(element).fontWeight,
+          numberWeight: getComputedStyle(number).fontWeight,
+          fontFamily: getComputedStyle(element).fontFamily,
           clipped: element.scrollWidth > element.clientWidth,
         };
       }),
     );
     for (const size of sizes) {
       expect(size.expression).toBe(size.number);
+      expect(size.expressionWeight).toBe("400");
+      expect(size.numberWeight).toBe("400");
+      expect(size.fontFamily).toBe("Arial, sans-serif");
       expect(size.clipped).toBe(false);
+    }
+    for (const setup of await sheets.locator(".short-division").all()) {
+      await expect(setup).toHaveCSS("font-family", "Arial, sans-serif");
     }
   }
 });

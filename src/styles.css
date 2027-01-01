@@ -843,6 +843,7 @@ body {
   line-height: 1;
 }
 .fraction-add-expression.division-moment-expression--regular {
+  font-family: Arial, sans-serif;
   font-weight: 400;
 }
 .fraction-add-expression .fraction-wall-value {
@@ -1325,10 +1326,14 @@ body {
   margin-top: 3mm;
 }
 .division-twelve-page .own-setup-expression {
+  font-family: Arial, sans-serif;
   font-size: 15px;
   min-height: 6mm;
   white-space: nowrap;
   overflow: hidden;
+}
+.division-twelve-page .own-setup-number {
+  font-weight: 400;
 }
 .division-twelve-page .division-note {
   font-size: 9px;
@@ -1351,6 +1356,7 @@ body {
   font-family: var(--font-sans);
 }
 .division-twelve-page .short-division {
+  font-family: Arial, sans-serif;
   font-size: 16px;
   gap: 1mm;
 }
@@ -1566,6 +1572,8 @@ body {
 .division-box--grid .division-numerator {
   grid-row: 3;
   height: 100%;
+  /* Balans mot bråkstreckets 2 px så siffrorna centreras i rutan. */
+  padding-top: 2px;
 }
 .division-box--grid .division-denominator {
   grid-row: 4;
