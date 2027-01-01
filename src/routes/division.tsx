@@ -6,7 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, FileDown, Printer } from "lucide-react";
 import { PrintContentChoice } from "@/components/PrintContentChoice";
 import { keySuffix, showKey, showSheet, type PrintContent } from "@/lib/print-content";
-import { genDivision, genExtendDivision, type DivisionTask } from "@/lib/division";
+import {
+  genDivision,
+  genExtendDivision,
+  maxDivisionDecimals,
+  MAX_DIVISION_DIVIDEND,
+  type DivisionTask,
+} from "@/lib/division";
 import { formatDecimal } from "@/lib/worksheets";
 import { divisionProgression, genDivisionProgression } from "@/lib/division-complexity";
 import { genChallengeDivision, randomizeSheetDecimals } from "@/lib/mixed-division";
@@ -61,6 +67,13 @@ function DivisionPage() {
   const [level, setLevel] = useState<MixedLevel>(3);
   const withRemainder = mode === "rest";
   const [dec, setDec] = useState(0);
+  const dividendMaximum = Number(divMax);
+  const allowedDecimals =
+    Number.isInteger(dividendMaximum) &&
+    dividendMaximum >= 2 &&
+    dividendMaximum <= MAX_DIVISION_DIVIDEND
+      ? maxDivisionDecimals(dividendMaximum)
+      : 0;
   const [extra, setExtra] = useState(1);
   const [ownSetup, setOwnSetup] = useState(true);
   const [showComplexityMatrix, setShowComplexityMatrix] = useState(false);
@@ -283,7 +296,7 @@ function DivisionPage() {
                         className="mt-1 block w-20 rounded-md border border-input bg-background px-2 py-1.5 text-center"
                         type="number"
                         min={2}
-                        max={9999}
+                        max={MAX_DIVISION_DIVIDEND}
                         step={1}
                         required
                         value={divMin}
@@ -298,14 +311,31 @@ function DivisionPage() {
                         className="mt-1 block w-20 rounded-md border border-input bg-background px-2 py-1.5 text-center"
                         type="number"
                         min={2}
-                        max={9999}
+                        max={MAX_DIVISION_DIVIDEND}
                         step={1}
                         required
                         value={divMax}
-                        onChange={(e) => setDivMax(e.target.value)}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setDivMax(value);
+                          const maximum = Number(value);
+                          if (
+                            Number.isInteger(maximum) &&
+                            maximum >= 2 &&
+                            maximum <= MAX_DIVISION_DIVIDEND
+                          ) {
+                            const limit = maxDivisionDecimals(maximum);
+                            setDec((current) =>
+                              current === -1 ? (limit ? -1 : 0) : Math.min(current, limit),
+                            );
+                          }
+                        }}
                       />
                     </label>
                   </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Täljaren får ha högst fem siffror, även med decimaler.
+                  </p>
                 </fieldset>
                 <fieldset>
                   <legend className="mb-2 text-sm font-medium">Nämnare mellan</legend>
@@ -345,6 +375,8 @@ function DivisionPage() {
                   <label className="block text-sm font-medium">
                     Decimaler i täljaren
                     <select
+                      aria-label="Decimaler i täljaren"
+                      aria-describedby="division-decimal-hint"
                       className="mt-2 block w-auto rounded-md border border-input bg-background px-2 py-2"
                       value={dec}
                       onChange={(e) => {
@@ -354,11 +386,26 @@ function DivisionPage() {
                       }}
                     >
                       <option value={0}>Heltal</option>
-                      <option value={1}>1 decimal</option>
-                      <option value={2}>2 decimaler</option>
-                      <option value={3}>3 decimaler</option>
-                      <option value={-1}>Slumpa (0–3)</option>
+                      <option value={1} disabled={allowedDecimals < 1}>
+                        1 decimal
+                      </option>
+                      <option value={2} disabled={allowedDecimals < 2}>
+                        2 decimaler
+                      </option>
+                      <option value={3} disabled={allowedDecimals < 3}>
+                        3 decimaler
+                      </option>
+                      <option value={-1} disabled={allowedDecimals === 0}>
+                        Slumpa (0–{allowedDecimals})
+                      </option>
                     </select>
+                    <span
+                      id="division-decimal-hint"
+                      className="mt-1 block text-xs text-muted-foreground"
+                    >
+                      Högst {allowedDecimals} {allowedDecimals === 1 ? "decimal" : "decimaler"} i
+                      det valda talområdet.
+                    </span>
                   </label>
                 )}
               </>
@@ -503,7 +550,7 @@ function DivisionPage() {
                       : mode === "extend"
                         ? "Nämnaren är ett decimaltal (t.ex. 0,6 eller 0,06). Eleven förlänger eller förkortar så att nämnaren blir ett heltal och räknar sedan i huvudet. Talområdena ovan används inte i det här läget."
                         : dec === -1
-                          ? "Varje uppgift får ett slumpat antal decimaler (0–3) i täljaren. Alla uppgifter går jämnt ut."
+                          ? `Varje uppgift får ett slumpat antal decimaler (0–${allowedDecimals}) i täljaren. Alla uppgifter går jämnt ut.`
                           : mode === "rest"
                             ? "Alla uppgifter får en rest."
                             : mode === "extra"

@@ -141,6 +141,14 @@ export function SheetDivision({
     );
     const divisorText = formatDecimal(t.divisor, t.shownDecimals?.divisor ?? 0);
     const quotientText = formatDecimal(t.quotient, t.quotientDecimals);
+    const gridded = ownSetup && !answers && !t.decimalShiftPlaces;
+    const steps = divisionSteps(t);
+    const numeratorDigits = extend
+      ? dividendText.replace(",", "").length
+      : steps.filter((s) => !s.added).length;
+    const denominatorText = extend ? divisorText : String(t.divisor);
+    const denominatorDigits = denominatorText.replace(",", "").length;
+    const gridColumns = Math.max(numeratorDigits, denominatorDigits);
     return (
       <section key={i} className="own-setup-task" aria-label={`Uppgift ${startIndex + i + 1}`}>
         <div className="own-setup-expression addsub-expression">
@@ -168,7 +176,12 @@ export function SheetDivision({
         </div>
         {!(clean && !answers) && (
           <div
-            className={`exercise-twelve-box division-box${ownSetup && !answers && !t.decimalShiftPlaces ? " division-box--grid" : ""}${ownSetup && !answers && t.decimalShiftPlaces ? " division-box--setup-top" : ""}`}
+            className={`exercise-twelve-box division-box${gridded ? " division-box--grid" : ""}${ownSetup && !answers && t.decimalShiftPlaces ? " division-box--setup-top" : ""}`}
+            style={
+              gridded && gridColumns >= 5
+                ? ({ "--division-grid-columns": 11 } as React.CSSProperties)
+                : undefined
+            }
           >
             {(answers || ownSetup) &&
               (t.decimalShiftPlaces && answers ? (
@@ -181,15 +194,36 @@ export function SheetDivision({
                 />
               ) : (
                 <div
-                  className="short-division"
+                  className={`short-division${!answers ? " short-division--student" : ""}`}
+                  style={
+                    gridded
+                      ? ({
+                          "--division-columns": gridColumns,
+                          "--numerator-start": Math.floor((gridColumns - numeratorDigits) / 2) + 1,
+                          "--denominator-start":
+                            Math.floor((gridColumns - denominatorDigits) / 2) + 1,
+                        } as React.CSSProperties)
+                      : undefined
+                  }
                   aria-label={`${dividendText} delat med ${divisorText}${answers ? ` är ${quotientText}${t.remainder > 0 ? ` rest ${t.remainder}` : ""}` : ""}`}
                 >
                   <div className="division-fraction">
                     <div className="division-numerator">
                       {extend && !answers ? (
-                        <span className="division-digit">{dividendText}</span>
+                        gridded ? (
+                          [...dividendText.replace(",", "")].map((digit, index) => (
+                            <span className="division-digit" key={index}>
+                              {digit}
+                              {dividendText.indexOf(",") === index + 1 && (
+                                <span className="worksheet-comma">,</span>
+                              )}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="division-digit">{dividendText}</span>
+                        )
                       ) : (
-                        divisionSteps(t).map(
+                        steps.map(
                           (step, n) =>
                             (!step.added || answers) && (
                               <span
@@ -207,7 +241,18 @@ export function SheetDivision({
                       )}
                     </div>
                     <div className="division-denominator">
-                      {extend && !answers ? divisorText : t.divisor}
+                      {gridded
+                        ? [...denominatorText.replace(",", "")].map((digit, index) => (
+                            <span className="division-denominator-digit" key={index}>
+                              {digit}
+                              {denominatorText.indexOf(",") === index + 1 && (
+                                <span className="worksheet-comma">,</span>
+                              )}
+                            </span>
+                          ))
+                        : extend && !answers
+                          ? divisorText
+                          : t.divisor}
                     </div>
                   </div>
                   <span>=</span>

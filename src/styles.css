@@ -1322,7 +1322,7 @@ body {
   margin-top: 3mm;
 }
 .division-twelve-page .own-setup-expression {
-  font-size: 13px;
+  font-size: 15px;
   min-height: 6mm;
   white-space: nowrap;
   overflow: hidden;
@@ -1384,15 +1384,6 @@ body {
 .moment-large-task-font .fraction-add-expression .fraction-wall-value {
   font-size: calc(11pt + 2pt);
 }
-.moment-large-task-font .fraction-add-expression {
-  align-items: flex-end;
-  padding-bottom: 1mm;
-}
-.moment-large-task-font .division-quotient-answer-line {
-  height: 1.6mm;
-  margin-bottom: -0.2mm;
-  border-bottom: 0.3mm solid #222;
-}
 .moment-large-task-font .grid-sheet .relative {
   font-size: calc(20px + 2pt) !important;
 }
@@ -1439,7 +1430,7 @@ body {
     linear-gradient(to right, var(--sheet-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--sheet-grid) 1px, transparent 1px);
   background-position: 0 0;
-  background-size: calc(100% / 9) 6.5mm;
+  background-size: calc(100% / var(--division-grid-columns, 9)) 6.5mm;
 }
 .short-division {
   display: flex;
@@ -1477,6 +1468,18 @@ body {
   z-index: 10;
   line-height: 1;
 }
+/* Kommatecknets glyf sitter under textradens mitt och justeras mot rutkorset. */
+.division-box--grid .worksheet-comma,
+.addsub-cell > .worksheet-comma,
+.multiplication-answer-grid .worksheet-comma,
+.mixed-division-setup .worksheet-comma {
+  font-size: calc(1em + 5pt);
+}
+.multiplication-answer-grid .worksheet-comma {
+  right: 0;
+  bottom: 0;
+  transform: translate(50%, calc(50% - 0.35em));
+}
 .division-digit.is-added {
   color: var(--sheet-answer);
   font-weight: bold;
@@ -1502,6 +1505,110 @@ body {
 .division-remainder {
   font-size: 14px;
   white-space: nowrap;
+}
+.short-division--student {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  grid-template-rows: auto auto;
+  row-gap: 0;
+}
+.short-division--student .division-fraction,
+.short-division--student .division-result {
+  display: contents;
+}
+.short-division--student .division-numerator {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+}
+.short-division--student .division-denominator {
+  grid-column: 1;
+  grid-row: 2;
+  text-align: center;
+}
+.short-division--student > span {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.short-division--student .division-answer {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: end;
+}
+.short-division--student .division-remainder {
+  grid-column: 3;
+  grid-row: 2;
+}
+.division-twelve-page .division-box--grid {
+  padding: 0;
+}
+.division-box--grid .short-division--student {
+  width: 100%;
+  height: 100%;
+  grid-template-columns: repeat(var(--division-grid-columns, 9), minmax(0, 1fr));
+  grid-template-rows: repeat(4, 6.5mm);
+  align-content: start;
+  gap: 0;
+}
+.division-box--grid .division-numerator,
+.division-box--grid .division-denominator {
+  display: grid;
+  grid-column: 2 / span var(--division-columns);
+  grid-template-columns: repeat(var(--division-columns), minmax(0, 1fr));
+  align-items: center;
+  padding: 0;
+  line-height: 1;
+}
+.division-box--grid .division-numerator {
+  grid-row: 3;
+  height: 100%;
+}
+.division-box--grid .division-denominator {
+  grid-row: 4;
+}
+.division-box--grid .division-digit,
+.division-box--grid .division-denominator-digit {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.division-box--grid .division-digit:first-child {
+  grid-column-start: var(--numerator-start);
+}
+.division-box--grid .division-denominator-digit {
+  position: relative;
+}
+.division-box--grid .division-denominator-digit:first-child {
+  grid-column-start: var(--denominator-start);
+}
+.division-box--grid .worksheet-comma {
+  right: 0;
+  bottom: 0;
+  transform: translate(50%, calc(50% - 0.35em));
+}
+.division-box--grid .division-numerator .worksheet-comma {
+  bottom: -2px;
+}
+.division-box--grid .short-division--student > span {
+  grid-column: calc(var(--division-columns) + 2);
+  grid-row: 3 / 5;
+  text-align: center;
+}
+.division-box--grid .division-answer {
+  grid-column: calc(var(--division-columns) + 3) / calc(var(--division-grid-columns, 9) + 1);
+  grid-row: 3;
+  justify-self: start;
+  width: 20mm;
+  max-width: calc(100% + 1mm);
+  margin-left: -1mm;
+  min-width: 0;
+  height: 100%;
+}
+.division-box--grid .division-remainder {
+  grid-column: calc(var(--division-columns) + 3) / calc(var(--division-grid-columns, 9) + 1);
+  grid-row: 4;
 }
 .decimal-shift-working {
   display: flex;
@@ -1828,6 +1935,11 @@ body {
   justify-content: center;
   border: 1px solid var(--sheet-grid);
 }
+.addsub-cell > .worksheet-comma {
+  right: -1px;
+  bottom: -1px;
+  transform: translate(50%, calc(50% - 0.35em));
+}
 .addsub-cell.addsub-small {
   border: 0;
 }
@@ -1980,7 +2092,10 @@ body {
   bottom: auto;
   left: 100%;
   top: 100%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, calc(-50% - 0.35em));
+}
+.mixed-division-digit .mixed-division-comma {
+  top: calc(100% + 2px);
 }
 .mixed-division-answer {
   position: relative;
@@ -2493,6 +2608,25 @@ body {
 .hundred-tasks-page--division-quick .hundred-task-equals {
   flex: 0 0 3mm;
   transform: translateX(calc((1ch - 8mm) / 2));
+}
+.hundred-tasks-page--division-quick[data-division-wide="true"] .hundred-task {
+  padding-left: 0;
+  font-size: 14px;
+}
+.hundred-tasks-page--division-quick[data-division-wide="true"] .hundred-tasks-column {
+  padding-right: 4mm;
+}
+.hundred-tasks-page--division-quick[data-division-wide="true"] .hundred-task-left {
+  flex: 0 0 12mm;
+}
+.hundred-tasks-page--division-quick[data-division-wide="true"] .hundred-task-operator {
+  flex: 0 0 4mm;
+}
+.hundred-tasks-page--division-quick[data-division-wide="true"] .hundred-task-right {
+  flex-basis: 6mm;
+}
+.hundred-tasks-page--division-quick[data-division-wide="true"] .hundred-task-equals {
+  transform: translateX(calc((1ch - 6mm) / 2));
 }
 .hundred-tasks-page--align-operands .hundred-task-equals {
   margin-left: 2mm;

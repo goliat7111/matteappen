@@ -1,5 +1,15 @@
 import { rand } from "./worksheets";
 
+export const MAX_DIVISION_DIVIDEND = 99999;
+
+export function maxDivisionDecimals(maxDividend: number) {
+  let decimals = 0;
+  while (decimals < 3 && maxDividend * 10 ** (decimals + 1) <= MAX_DIVISION_DIVIDEND) {
+    decimals++;
+  }
+  return decimals;
+}
+
 /** dividend och quotient är skalade heltal: täljaren = dividend / 10^dividendDecimals,
  *  kvoten = quotient / 10^quotientDecimals. Utan decimaler är de vanliga heltal. */
 export type DivisionTask = {
@@ -32,7 +42,7 @@ export const extraCapacity = (d: number) => {
   return Math.max(two, five);
 };
 
-/** dividendDecimals = -1 betyder "Slumpa": varje uppgift får 0–3 decimaler i täljaren.
+/** dividendDecimals = -1 betyder "Slumpa": varje uppgift får 0–3 decimaler inom fem siffror.
  *  extraDecimals = -1 betyder "Slumpa": varje uppgift får 1–3 extra decimaler i svaret. */
 export function genDivision(
   dividendMin: number,
@@ -55,7 +65,7 @@ export function genDivision(
       extraDecimals,
     ].every(Number.isInteger) ||
     dividendMin < 2 ||
-    dividendMax > 9999 ||
+    dividendMax > MAX_DIVISION_DIVIDEND ||
     dividendMin > dividendMax ||
     divisorMin < 2 ||
     divisorMax > 9 ||
@@ -67,10 +77,16 @@ export function genDivision(
     extraDecimals < -1 ||
     extraDecimals > 3
   ) {
-    throw new Error("Välj täljare mellan 2 och 9999 och nämnare mellan 2 och 9.");
+    throw new Error("Välj täljare mellan 2 och 99999 och nämnare mellan 2 och 9.");
   }
   if (withRemainder && (dividendDecimals !== 0 || extraDecimals !== 0)) {
     throw new Error("Rest kan bara väljas för heltal utan extra decimaler.");
+  }
+  const maxDecimals = maxDivisionDecimals(dividendMax);
+  if (dividendDecimals > maxDecimals) {
+    throw new Error(
+      "Täljaren får ha högst fem siffror. Välj ett lägre talområde eller färre decimaler.",
+    );
   }
   if (dividendDecimals === 0 && extraDecimals === 0) {
     return Array.from({ length: count }, () => {
@@ -108,7 +124,7 @@ export function genDivision(
   }
   return Array.from({ length: count }, () => {
     for (let tries = 0; tries < 20000; tries++) {
-      const dd = dividendDecimals === -1 ? rand(0, 3) : dividendDecimals;
+      const dd = dividendDecimals === -1 ? rand(0, maxDecimals) : dividendDecimals;
       const extraN = extraDecimals === -1 ? avail[rand(0, avail.length - 1)]![0] : extraDecimals;
       const pool = pools.get(extraN)!;
       const divisor = pool[rand(0, pool.length - 1)]!;

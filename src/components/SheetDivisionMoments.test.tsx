@@ -31,7 +31,7 @@ describe("divisionsmomentens blad", () => {
     const markup = render(tasks, 1, false);
 
     expect(markup).toContain("moment-large-task-font");
-    expect(markup).toContain('class="fraction-add-answer-line division-quotient-answer-line"');
+    expect(markup).toContain('class="fraction-add-answer-line"');
   });
 
   it.each([false, true])("placerar 45 uppgifter i tre block (facit: %s)", (answers) => {

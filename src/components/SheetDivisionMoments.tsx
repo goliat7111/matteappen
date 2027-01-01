@@ -327,10 +327,7 @@ export function SheetDivisionMoments({
                     exactDecimal(result.n, result.d)
                   )
                 ) : (
-                  <span
-                    className={`fraction-add-answer-line${number >= 1 && number <= 12 ? " division-quotient-answer-line" : ""}`}
-                    aria-label="Skriv svar"
-                  />
+                  <span className="fraction-add-answer-line" aria-label="Skriv svar" />
                 )}
               </div>
               {(number === 44 || (mixed && number === 43)) && (

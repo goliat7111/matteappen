@@ -864,6 +864,49 @@ async function expectEqualGridRows(sheet: Locator) {
   expect(rows[1]).toBeCloseTo(rows[2]!, 1);
 }
 
+test("Divisionens kvotstreck ligger i höjd med bråkstrecket", async ({ page }) => {
+  await page.goto("/division");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  const sheets = page.locator(".print-area > .a4-page.division-twelve-page");
+  await expect(sheets).toHaveCount(2);
+  const sheet = sheets.first();
+  const key = sheets.last();
+  await expect(sheet.locator(".short-division")).toHaveCount(12);
+  await expect(key.locator(".division-answer.is-answer")).toHaveCount(12);
+
+  for (const media of ["screen", "print"] as const) {
+    await page.emulateMedia({ media });
+    const offsets = await sheet.locator(".short-division").evaluateAll((problems) =>
+      problems.map((problem) => {
+        const fraction = problem.querySelector(".division-numerator")!;
+        const answer = problem.querySelector(".division-answer")!;
+        return answer.getBoundingClientRect().bottom - fraction.getBoundingClientRect().bottom;
+      }),
+    );
+    for (const offset of offsets) expect(Math.abs(offset)).toBeLessThan(1);
+  }
+  const pdf = await page.pdf({ printBackground: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  await page.emulateMedia({ media: "screen" });
+  await page.getByRole("button", { name: "Förhandsgranska & ladda ner PDF" }).click();
+  const preview = page.getByRole("dialog", { name: "Förhandsgranskning av PDF" });
+  await expect(preview.getByText("Förhandsgranskning av PDF · 2 sidor")).toBeVisible({
+    timeout: 30_000,
+  });
+  await preview.getByRole("button", { name: "Stäng" }).click();
+  await page.getByRole("radio", { name: "Med rest (bara heltal)" }).check();
+  await expect(sheet.locator(".division-remainder").first()).toBeVisible();
+  const remainderOffsets = await sheet.locator(".short-division").evaluateAll((problems) =>
+    problems.map((problem) => {
+      const fraction = problem.querySelector(".division-numerator")!;
+      const answer = problem.querySelector(".division-answer")!;
+      return answer.getBoundingClientRect().bottom - fraction.getBoundingClientRect().bottom;
+    }),
+  );
+  for (const offset of remainderOffsets) expect(Math.abs(offset)).toBeLessThan(1);
+});
+
 test("Layoutskydd: division med uppställning och facit", async ({ page }) => {
   await page.goto("/division");
   await page.waitForLoadState("networkidle");

@@ -64,6 +64,9 @@ export function SheetHundred({
       data-friends-columns={friendsLayout ? columnCount : undefined}
       data-friends-three-terms={threeTermFriends ? "true" : undefined}
       data-friends-subtraction={friendsLayout && operation === "Subtraktion" ? "true" : undefined}
+      data-division-wide={
+        divisionQuick && tasks.some((task) => task.left.length > 4) ? "true" : undefined
+      }
     >
       <SheetHeader
         title={answers ? `${sheetTitle} – Facit` : sheetTitle}

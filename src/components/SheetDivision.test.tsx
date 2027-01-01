@@ -82,7 +82,7 @@ describe("Progressionsserie på arbetsblad", () => {
     const setupSheet = renderToStaticMarkup(
       <SheetDivision tasks={tasks} answers={false} ownSetup />,
     );
-    expect(setupSheet.match(/class="short-division"/g)).toHaveLength(3);
+    expect(setupSheet.match(/class="short-division short-division--student"/g)).toHaveLength(3);
     expect(setupSheet).not.toContain("decimal-shift-working");
     expect(setupSheet).not.toContain("Decimalkommat flyttas");
     expect(setupSheet).toContain("division-box--setup-top");

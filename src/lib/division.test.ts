@@ -65,7 +65,7 @@ describe("Divisionsblad", () => {
       [0, 99, 2, 9],
       [99, 10, 2, 9],
       [2.5, 99, 2, 9],
-      [2, 10000, 2, 9],
+      [2, 100000, 2, 9],
       [10, 99, 1, 9],
       [10, 99, 2, 10],
       [10, 99, 9, 2],
@@ -77,10 +77,52 @@ describe("Divisionsblad", () => {
     expect(() => genDivision(2, 2, 2, 9, 8, true)).toThrow();
     expect(() => genDivision(8, 8, 8, 8, 8, true)).toThrow();
   });
+  it("tillåter femsiffriga täljare men inte fler siffror", () => {
+    const tasks = genDivision(10000, 99999, 2, 9, 40);
+    for (const task of tasks) {
+      expect(task.dividend).toBeGreaterThanOrEqual(10000);
+      expect(task.dividend).toBeLessThanOrEqual(99999);
+      expect(task.divisor * task.quotient).toBe(task.dividend);
+    }
+  });
 });
 
 describe("Division med decimaltal", () => {
   const value = (n: number, d = 0) => n / 10 ** d;
+  it("begränsar täljarens alla siffror till fem även med decimaler", () => {
+    for (const [decimals, maximum] of [
+      [1, 9999],
+      [2, 999],
+      [3, 99],
+      [-1, 9999],
+    ] as const) {
+      const tasks = genDivision(2, maximum, 2, 9, 40, false, decimals);
+      for (const task of tasks) {
+        expect(String(task.dividend).length).toBeLessThanOrEqual(5);
+        expect(task.divisor * task.quotient).toBe(task.dividend);
+        expect(value(task.dividend, task.dividendDecimals)).toBeGreaterThanOrEqual(2);
+        expect(value(task.dividend, task.dividendDecimals)).toBeLessThanOrEqual(maximum);
+      }
+    }
+  });
+  it("förklarar när valt talområde inte ryms inom fem siffror", () => {
+    expect(() => genDivision(2, 9999, 2, 9, 8, false, 2)).toThrow(/fem siffror/);
+  });
+  it("slumpar bara decimalantal som ryms i hela talområdet", () => {
+    for (const [maximum, maxDecimals] of [
+      [99, 3],
+      [999, 2],
+      [9999, 1],
+      [99999, 0],
+    ] as const) {
+      const tasks = genDivision(2, maximum, 2, 9, 40, false, -1);
+      for (const task of tasks) {
+        expect(task.dividendDecimals ?? 0).toBeLessThanOrEqual(maxDecimals);
+        expect(String(task.dividend).length).toBeLessThanOrEqual(5);
+        expect(value(task.dividend, task.dividendDecimals)).toBeLessThanOrEqual(maximum);
+      }
+    }
+  });
   it("går jämnt ut med valt antal decimaler i täljaren", () => {
     for (const dd of [1, 2, 3])
       for (const t of genDivision(2, 99, 2, 9, 40, false, dd, 0)) {
