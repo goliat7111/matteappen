@@ -254,7 +254,7 @@ export function genAddSubInRange(
   min: number,
   max: number,
   count: number,
-  regroup: boolean,
+  regroup: boolean | "alla",
   op: AddSubOp = "add",
 ): AddSubTask[] {
   const candidates: AddSubTask[] = [];
@@ -264,7 +264,12 @@ export function genAddSubInRange(
         const task: AddSubTask = { op, terms: [left, right], decs: [0, 0] };
         const sum = addSubResult(task);
         const hasTermInRange = min < 10 || left >= min || right >= min;
-        if (sum >= min && sum <= max && hasTermInRange && hasRegroup(task) === regroup) {
+        if (
+          sum >= min &&
+          sum <= max &&
+          hasTermInRange &&
+          (regroup === "alla" || hasRegroup(task) === regroup)
+        ) {
           candidates.push(task);
         }
       }

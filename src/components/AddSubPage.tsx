@@ -148,7 +148,7 @@ export function AddSubPage({
         : speed && tenSubFriends
           ? genTenSubFriends(TEN_SUB_FRIEND_COUNT)
           : speed && quickRange
-            ? genAddSubInRange(...quickRange, 100, regroup, op)
+            ? genAddSubInRange(...quickRange, 100, op === "add" ? "alla" : regroup, op)
             : genAddSub({
                 op,
                 digits: speed ? [speedLo, speedHi] : addSubDigitRange([lo, hi], dec),

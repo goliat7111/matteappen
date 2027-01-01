@@ -15,6 +15,23 @@ const draft: FractionAdditionDraft = {
 };
 
 describe("bråkadditionsblad", () => {
+  it("visar instruktionen om blandad form endast på additionsbladet", () => {
+    const task = parseFractionAddition(draft)!;
+    const render = (op: "add" | "sub", answers: boolean) =>
+      renderToStaticMarkup(
+        <SheetFractionAddition
+          tasks={[{ ...task, kind: op === "add" ? "addition" : "subtraction" }]}
+          op={op}
+          answers={answers}
+          colors={false}
+          showPictures={false}
+        />,
+      );
+    expect(render("add", false)).toContain("Addera bråken och svara i blandad form.");
+    expect(render("sub", false)).toContain("Subtrahera bråken och skriv svaret.");
+    expect(render("add", true)).toContain("Facit med förkortade svar.");
+  });
+
   it("visar gemensam nämnare och förkortning endast i nivåfacit", () => {
     const task = parseFractionAddition({
       terms: [

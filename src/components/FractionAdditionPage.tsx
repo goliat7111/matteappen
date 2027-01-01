@@ -1,5 +1,5 @@
 import { RandomizeButton } from "@/components/RandomizeButton";
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, FileDown, Printer } from "lucide-react";
@@ -99,9 +99,32 @@ export function FractionAdditionPage<T extends string>({
   const [preview, setPreview] = useState<{ blob: Blob; images: string[] } | null>(null);
   const [fileName, setFileName] = useState("");
   const [scrambled, setScrambled] = useState(false);
+  const [challengesExpanded, setChallengesExpanded] = useState(false);
+  const [collapsedHeight, setCollapsedHeight] = useState<number>();
+  const challengeListRef = useRef<HTMLDivElement>(null);
+  const challengeListId = useId();
   const [challengeCounts, setChallengeCounts] = useState<Record<string, number>>(() =>
     distributeChallengeCounts(challenges, count),
   );
+  useEffect(() => {
+    if (challengesExpanded) return;
+    const list = challengeListRef.current;
+    if (!list) return;
+    const labels = Array.from(list.querySelectorAll("label")).slice(0, 6);
+    const last = labels.at(-1);
+    if (!last) return;
+    const updateHeight = () =>
+      setCollapsedHeight(
+        Math.ceil(
+          last.getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop,
+        ),
+      );
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(list);
+    labels.forEach((label) => observer.observe(label));
+    updateHeight();
+    return () => observer.disconnect();
+  }, [challengesExpanded, challengeOptions]);
   const closePreview = () => {
     setError("");
     setPreview(null);
@@ -267,49 +290,69 @@ export function FractionAdditionPage<T extends string>({
             <ArrowLeft className="h-4 w-4" /> Alla{" "}
             {op === "sub" ? "subtraktionsövningar" : "additionsövningar"}
           </button>
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-sm font-semibold">Utmaningar</legend>
+          <fieldset aria-label="Utmaningar" className="space-y-3">
+            <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-semibold">
+              <span>Utmaningar</span>
+              <button
+                type="button"
+                aria-controls={challengeListId}
+                onClick={() => setChallengesExpanded((expanded) => !expanded)}
+                className="mode-toggle-button rounded-md px-2 py-1 text-xs font-medium"
+              >
+                {challengesExpanded ? "Fäll ihop" : "Fäll ut"}
+              </button>
+            </legend>
             <p className="text-xs text-muted-foreground">
               Välj ett eller flera moment. Uppgifterna fördelas så jämnt som möjligt.
             </p>
-            {levelNames.map((name, index) => (
-              <fieldset key={name}>
-                <legend className="mb-1 flex items-center gap-2 text-xs font-semibold">
-                  <span
-                    className={`h-3 w-3 rounded-full ${levelColors[index]}`}
-                    aria-hidden="true"
-                  />
-                  Nivå {index + 1} · {name}
-                </legend>
-                <div className="space-y-1">
-                  {numberedChallenges
-                    .filter((challenge) => challenge.level === index + 1)
-                    .map((challenge) => (
-                      <label
-                        key={challenge.id}
-                        className="flex cursor-pointer items-start gap-2 text-xs"
-                      >
-                        <input
-                          type="checkbox"
-                          className="mt-0.5 h-4 w-4 shrink-0 appearance-none rounded-full border border-input checked:border-primary checked:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-                          checked={challenges.includes(challenge.id)}
-                          onChange={(event) => {
-                            const checked = event.target.checked;
-                            applyChallenges(
-                              checked
-                                ? [...challenges, challenge.id]
-                                : challenges.filter((id) => id !== challenge.id),
-                            );
-                          }}
-                        />
-                        <span>
-                          {challenge.number}. {challenge.label}
-                        </span>
-                      </label>
-                    ))}
-                </div>
-              </fieldset>
-            ))}
+            <div
+              id={challengeListId}
+              ref={challengeListRef}
+              role="region"
+              aria-label="Moment"
+              tabIndex={challengesExpanded ? undefined : 0}
+              className={`space-y-3${challengesExpanded ? "" : " overflow-y-auto"}`}
+              style={challengesExpanded ? undefined : { maxHeight: collapsedHeight }}
+            >
+              {levelNames.map((name, index) => (
+                <fieldset key={name}>
+                  <legend className="mb-1 flex items-center gap-2 text-xs font-semibold">
+                    <span
+                      className={`h-3 w-3 rounded-full ${levelColors[index]}`}
+                      aria-hidden="true"
+                    />
+                    Nivå {index + 1} · {name}
+                  </legend>
+                  <div className="space-y-1">
+                    {numberedChallenges
+                      .filter((challenge) => challenge.level === index + 1)
+                      .map((challenge) => (
+                        <label
+                          key={challenge.id}
+                          className="flex cursor-pointer items-start gap-2 text-xs"
+                        >
+                          <input
+                            type="checkbox"
+                            className="mt-0.5 h-4 w-4 shrink-0 appearance-none rounded-full border border-input checked:border-primary checked:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                            checked={challenges.includes(challenge.id)}
+                            onChange={(event) => {
+                              const checked = event.target.checked;
+                              applyChallenges(
+                                checked
+                                  ? [...challenges, challenge.id]
+                                  : challenges.filter((id) => id !== challenge.id),
+                              );
+                            }}
+                          />
+                          <span>
+                            {challenge.number}. {challenge.label}
+                          </span>
+                        </label>
+                      ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
           </fieldset>
           {challenges.length > 0 && (
             <fieldset className="space-y-2">
@@ -384,52 +427,49 @@ export function FractionAdditionPage<T extends string>({
               </button>
             </fieldset>
           )}
+          {challenges.length === 0 && (
+            <div className="space-y-2">
+              {pageCountControl}
+              <p className="text-xs text-destructive">Välj minst en utmaning.</p>
+            </div>
+          )}
+          <div role="group" aria-label="Bildstöd och slumpning" className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={showPictures ? "default" : "outline"}
+              className="mode-toggle-button"
+              onClick={() => setShowPictures((shown) => !shown)}
+            >
+              {showPictures ? "Dölj bildstöd" : "Visa bildstöd"}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="mode-toggle-button"
+              disabled={!showPictures}
+              onClick={() => setColors((previous) => !previous)}
+            >
+              {colors ? "Svartvitt" : "Färg"}
+            </Button>
+            <RandomizeButton
+              className="ml-auto"
+              disabled={challenges.length === 0 || !distributionValid}
+              onClick={randomize}
+            />
+          </div>
           {op === "sub" && challenges.some((challenge) => challenge === "sub-borrow-same") && (
             <p className="text-xs text-muted-foreground">
               Fråga till eleven: Hur kan du skriva om tre hela och en femtedel så att du kan ta bort
               fyra femtedelar? Visa gärna med en bild.
             </p>
           )}
-          <div className="space-y-2">
-            {challenges.length === 0 && pageCountControl}
-            {challenges.length > 0 && !distributionValid && (
-              <p role="alert" className="text-xs text-destructive">
-                Fördelningen är {selectedTaskCount} uppgifter, men sidan kräver {count} uppgifter.
-                Justera antalet per moment.
-              </p>
-            )}
-            {challenges.length === 0 && (
-              <p className="text-xs text-destructive">Välj minst en utmaning.</p>
-            )}
-          </div>
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium">Bilder</legend>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant={showPictures ? "default" : "outline"}
-                className="mode-toggle-button"
-                onClick={() => setShowPictures((shown) => !shown)}
-              >
-                {showPictures ? "Dölj bildstöd" : "Visa bildstöd"}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                className="mode-toggle-button"
-                disabled={!showPictures}
-                onClick={() => setColors((previous) => !previous)}
-              >
-                {colors ? "Svartvitt" : "Färg"}
-              </Button>
-              <RandomizeButton
-                className="ml-auto"
-                disabled={challenges.length === 0 || !distributionValid}
-                onClick={randomize}
-              />
-            </div>
-          </fieldset>
+          {challenges.length > 0 && !distributionValid && (
+            <p role="alert" className="text-xs text-destructive">
+              Fördelningen är {selectedTaskCount} uppgifter, men sidan kräver {count} uppgifter.
+              Justera antalet per moment.
+            </p>
+          )}
           <PrintContentChoice value={content} onChange={setContent} />
           {error && (
             <p role="alert" className="text-sm text-destructive">

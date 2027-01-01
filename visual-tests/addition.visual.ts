@@ -1,18 +1,111 @@
 import { expect, test } from "@playwright/test";
 
+test("additionens talområden är oberoende av uppställningens växling och har rätt facit", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  for (const setting of ["Med växling", "Utan växling"]) {
+    await page.goto("/addition");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: /Uppställning Skapa/ }).click();
+    await page.getByRole("button", { name: setting, exact: true }).click();
+    await page.getByRole("button", { name: "Tillbaka", exact: true }).click();
+    await page.getByRole("button", { name: /100 tal \(6 min\)/ }).click();
+    await page.getByRole("button", { name: "Elevblad + facit" }).click();
+
+    const sheets = page.locator(".print-area > .hundred-tasks-page");
+    await expect(sheets).toHaveCount(2);
+    for (const [min, max] of [
+      [1, 10],
+      [1, 20],
+      [10, 20],
+      [10, 100],
+    ]) {
+      await page.getByRole("button", { name: `${min}-${max}`, exact: true }).click();
+      const readRows = () =>
+        sheets
+          .first()
+          .locator(".hundred-task")
+          .evaluateAll((tasks) =>
+            tasks.map((task) => [
+              Number(task.querySelector(".hundred-task-left")!.textContent),
+              Number(task.querySelector(".hundred-task-right")!.textContent),
+            ]),
+          );
+      if (max === 100) {
+        await expect
+          .poll(async () => Math.max(...(await readRows()).map(([left, right]) => left! + right!)))
+          .toBeGreaterThan(20);
+      } else {
+        const firstSum = min === 1 ? 2 : 11;
+        const expected = Array.from({ length: max - firstSum + 1 }, (_, index) => firstSum + index);
+        await expect
+          .poll(async () =>
+            [...new Set((await readRows()).map(([left, right]) => left! + right!))].sort(
+              (a, b) => a - b,
+            ),
+          )
+          .toEqual(expected);
+      }
+
+      const rows = await readRows();
+      expect(rows).toHaveLength(100);
+      const answers = await sheets.last().locator(".hundred-task-answer strong").allTextContents();
+      expect(answers).toHaveLength(100);
+      for (const [index, [left, right]] of rows.entries()) {
+        expect(left).toBeGreaterThanOrEqual(1);
+        expect(right).toBeGreaterThanOrEqual(1);
+        const sum = left! + right!;
+        expect(sum).toBeGreaterThanOrEqual(min);
+        expect(sum).toBeLessThanOrEqual(max);
+        if (min === 10) expect(Math.max(left!, right!)).toBeGreaterThanOrEqual(10);
+        expect(Number(answers[index])).toBe(sum);
+      }
+    }
+  }
+});
+
 for (const route of ["/addition", "/subtraktion"]) {
   test(`momenten numreras löpande mellan nivåerna i ${route}`, async ({ page }) => {
     await page.goto(`${route}?exercise=fractions`);
+    const list = page.getByRole("region", { name: "Moment" });
     const levels = page.getByRole("group", { name: "Utmaningar" }).locator("fieldset");
     await expect(levels).toHaveCount(5, { timeout: 20_000 });
     const labels = levels.locator("label");
     const texts = await labels.allTextContents();
     expect(texts.length).toBeGreaterThan(5);
     texts.forEach((text, index) => expect(text.trim()).toMatch(new RegExp(`^${index + 1}\\. `)));
+    for (const width of [1366, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect
+        .poll(() =>
+          list.evaluate((element) => {
+            const bounds = element.getBoundingClientRect();
+            return [...element.querySelectorAll("label")].filter(
+              (label) => label.getBoundingClientRect().bottom <= bounds.bottom + 1,
+            ).length;
+          }),
+        )
+        .toBe(6);
+    }
 
     const lastLabel = labels.last();
     const lastText = (await lastLabel.innerText()).trim();
     await lastLabel.locator("input").check();
+    expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    await expect(
+      page.getByRole("group", { name: "Antal uppgifter per moment" }).locator("div").first(),
+    ).toContainText(lastText);
+    await expect(
+      page
+        .getByRole("group", { name: "Antal uppgifter per moment" })
+        .locator("xpath=following-sibling::*[1]"),
+    ).toHaveAttribute("aria-label", "Bildstöd och slumpning");
+    await page.getByRole("button", { name: "Fäll ut" }).click();
+    await expect(lastLabel).toBeVisible();
+    await expect(lastLabel.locator("input")).toBeChecked();
+    await page.getByRole("button", { name: "Fäll ihop" }).click();
+    await expect(lastLabel.locator("input")).toBeChecked();
     await expect(
       page.getByRole("group", { name: "Antal uppgifter per moment" }).locator("div").first(),
     ).toContainText(lastText);
@@ -71,6 +164,43 @@ test("svarsraden rymmer blandad form på elevblad och i utskrift", async ({ page
   await expect(preview.getByRole("img")).toHaveCount(2, { timeout: 40_000 });
 });
 
+test("additionstecknet centreras mellan termer med olika många siffror", async ({ page }) => {
+  await page.goto("/addition?exercise=fractions");
+  await page.getByLabel("Lika nämnare, summa under ett").check({ timeout: 20_000 });
+  for (const index of [1, 2]) {
+    await page
+      .getByLabel(`Typ för term ${index}, uppgift 1`, { exact: true })
+      .selectOption("whole");
+  }
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  for (const [first, second] of [
+    ["2", "11"],
+    ["11", "2"],
+  ]) {
+    await page.getByLabel("Heltal för term 1, uppgift 1", { exact: true }).fill(first);
+    await page.getByLabel("Heltal för term 2, uppgift 1", { exact: true }).fill(second);
+    for (const media of ["screen", "print"] as const) {
+      await page.emulateMedia({ media });
+      const positions = await page
+        .locator(".print-area > .fraction-add-page")
+        .locator('[aria-label="Uppgift 1"] .fraction-add-operands')
+        .evaluateAll((expressions) =>
+          expressions.map((expression) =>
+            [...expression.children].map((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.left + rect.width / 2;
+            }),
+          ),
+        );
+      expect(positions).toHaveLength(2);
+      for (const [left, plus, right] of positions) {
+        expect(plus).toBeCloseTo((left! + right!) / 2, 0);
+      }
+      await page.emulateMedia({ media: "screen" });
+    }
+  }
+});
+
 test("momenträknaren följer fördelningen och valt antal sidor", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto("/addition?exercise=fractions");
@@ -92,7 +222,16 @@ test("momenträknaren följer fördelningen och valt antal sidor", async ({ page
   await expect(firstCount.locator("..").locator("span")).toHaveCount(1);
   const pictureButton = page.getByRole("button", { name: "Dölj bildstöd" });
   const randomize = page.getByRole("button", { name: "Slumpa", exact: true });
-  const pictureSettings = page.getByRole("group", { name: "Bilder" });
+  const pictureSettings = page.getByRole("group", { name: "Bildstöd och slumpning" });
+  await expect(page.locator("legend", { hasText: /^Bilder$/ })).toHaveCount(0);
+  await expect(heading.locator("..").locator("xpath=following-sibling::*[1]")).toHaveAttribute(
+    "aria-label",
+    "Bildstöd och slumpning",
+  );
+  const scramble = heading.locator("..").getByRole("button", { name: "Scramble" });
+  await scramble.click();
+  await heading.locator("..").getByRole("button", { name: "Unscramble" }).click();
+  await expect(scramble).toBeVisible();
   await expect(pictureSettings.getByRole("button", { name: "Dölj bildstöd" })).toBeVisible();
   await expect(pictureSettings.getByRole("button", { name: "Svartvitt" })).toBeVisible();
   await expect(pictureSettings.getByRole("button", { name: "Slumpa" })).toBeVisible();

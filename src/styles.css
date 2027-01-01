@@ -920,6 +920,12 @@ body {
 .fraction-add-expression--answer {
   min-height: 10mm;
 }
+.fraction-add-operands {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+  gap: 1mm;
+}
 .fraction-add-term {
   display: inline-flex;
   align-items: center;

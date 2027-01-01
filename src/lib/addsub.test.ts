@@ -311,6 +311,45 @@ describe("genAddSubInRange", () => {
     [1, 20],
     [10, 20],
     [10, 100],
+  ])("tar med alla tillåtna additioner med och utan växling i %i-%i", (min, max) => {
+    const expected = new Set<string>();
+    for (let left = 1; left <= max; left++) {
+      for (let right = left; right <= max; right++) {
+        const sum = left + right;
+        if (sum >= min && sum <= max && (min < 10 || right >= min)) {
+          expected.add(`${left}+${right}`);
+        }
+      }
+    }
+
+    const tasks = genAddSubInRange(min, max, expected.size, "alla");
+    const actual = new Set<string>();
+    const regrouping = new Set<boolean>();
+    for (const task of tasks) {
+      expect(task.op).toBe("add");
+      expect(task.terms).toHaveLength(2);
+      expect(task.decs).toEqual([0, 0]);
+      expect(task.terms.every((term) => Number.isInteger(term) && term >= 1 && term <= max)).toBe(
+        true,
+      );
+      const [left, right] = task.terms;
+      const sum = left! + right!;
+      expect(addSubResult(task)).toBe(sum);
+      expect(sum).toBeGreaterThanOrEqual(min);
+      expect(sum).toBeLessThanOrEqual(max);
+      if (min === 10) expect(task.terms.some((term) => term >= min)).toBe(true);
+      actual.add([...task.terms].sort((a, b) => a - b).join("+"));
+      regrouping.add(hasRegroup(task));
+    }
+    expect(actual).toEqual(expected);
+    expect(regrouping).toEqual(new Set([true, false]));
+  });
+
+  it.each([
+    [1, 10],
+    [1, 20],
+    [10, 20],
+    [10, 100],
   ])("skapar additionsuppgifter med summor inom intervallet %i-%i", (min, max) => {
     for (const regroup of [true, false]) {
       const tasks = genAddSubInRange(min, max, 50, regroup);

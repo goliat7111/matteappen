@@ -108,7 +108,9 @@ export function SheetFractionAddition({
               ? hasAdditions
                 ? `${verb} bråken eller skriv <, > eller = mellan dem.`
                 : "Skriv <, > eller = mellan bråken."
-              : `${verb} bråken och skriv svaret.`}
+              : op === "sub"
+                ? "Subtrahera bråken och skriv svaret."
+                : "Addera bråken och svara i blandad form."}
       </p>
       <div className="fraction-add-grid">
         {tasks.map((task, index) => {
@@ -130,6 +132,24 @@ export function SheetFractionAddition({
             ((answers && showWorking ? 15 : 23) - (rows - 1) * 0.5) / rows,
           );
           const number = offset + index + 1;
+          const terms = task.terms.map((term, termIndex) => (
+            <Fragment key={termIndex}>
+              {termIndex > 0 &&
+                (task.kind === "comparison" ? (
+                  <span
+                    className={`fraction-add-comparison${answers ? "" : " fraction-add-comparison--blank"}`}
+                    aria-label={answers ? "Jämförelsens svar" : "Skriv jämförelsetecken"}
+                  >
+                    {answers ? compareFractions(values[0]!, values[1]!) : null}
+                  </span>
+                ) : task.kind === "ordering" ? (
+                  <span>,</span>
+                ) : (
+                  <span>{task.kind === "subtraction" ? "−" : "+"}</span>
+                ))}
+              <FractionAdditionTerm term={term} />
+            </Fragment>
+          ));
           return (
             <section
               key={number}
@@ -143,24 +163,18 @@ export function SheetFractionAddition({
               <div
                 className={`fraction-add-expression${task.terms.length === 3 ? " fraction-add-expression--three" : ""}`}
               >
-                {task.terms.map((term, termIndex) => (
-                  <Fragment key={termIndex}>
-                    {termIndex > 0 &&
-                      (task.kind === "comparison" ? (
-                        <span
-                          className={`fraction-add-comparison${answers ? "" : " fraction-add-comparison--blank"}`}
-                          aria-label={answers ? "Jämförelsens svar" : "Skriv jämförelsetecken"}
-                        >
-                          {answers ? compareFractions(values[0]!, values[1]!) : null}
-                        </span>
-                      ) : task.kind === "ordering" ? (
-                        <span>,</span>
-                      ) : (
-                        <span>{task.kind === "subtraction" ? "−" : "+"}</span>
-                      ))}
-                    <FractionAdditionTerm term={term} />
-                  </Fragment>
-                ))}
+                {task.kind === "addition" ? (
+                  <span
+                    className="fraction-add-operands"
+                    style={{
+                      gridTemplateColumns: `${"minmax(0, 1fr) auto ".repeat(task.terms.length - 1)}minmax(0, 1fr)`,
+                    }}
+                  >
+                    {terms}
+                  </span>
+                ) : (
+                  terms
+                )}
                 {!answers && (task.kind === "addition" || task.kind === "subtraction") && (
                   <>
                     <span>=</span>
