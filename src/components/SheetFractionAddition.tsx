@@ -114,6 +114,12 @@ export function SheetFractionAddition({
         {tasks.map((task, index) => {
           const graphic = task.graphic === "none" ? "rectangle" : task.graphic;
           const values = task.terms.map(termValue);
+          const answerValue =
+            task.kind === "subtraction"
+              ? subtractFractionTerms(task.terms)
+              : task.kind === "addition"
+                ? sumFractionTerms(task.terms)
+                : null;
           const count = Math.max(1, ...values.map((value) => Math.ceil(value.n / value.d)));
           const columns = Math.min(3, count);
           const rows = Math.ceil(count / columns);
@@ -158,7 +164,9 @@ export function SheetFractionAddition({
                 {!answers && (task.kind === "addition" || task.kind === "subtraction") && (
                   <>
                     <span>=</span>
-                    <span className="fraction-add-answer-line" aria-label="Skriv svar" />
+                    <span className="fraction-add-mixed-answer" aria-label="Skriv svar">
+                      <span className="fraction-add-answer-line" />
+                    </span>
                   </>
                 )}
               </div>
@@ -215,33 +223,59 @@ export function SheetFractionAddition({
                       ))}
                 </div>
               )}
-              {showPictures && task.level !== 5 && picturesFit(task) && (
-                <div
-                  className="fraction-add-graphics"
-                  style={
-                    {
-                      "--fraction-picture-size": `${size}mm`,
-                      gridTemplateColumns: `${"minmax(0, 1fr) auto ".repeat(task.terms.length - 1)}minmax(0, 1fr)`,
-                    } as React.CSSProperties
-                  }
-                >
-                  {values.map((value, termIndex) => (
-                    <Fragment key={termIndex}>
-                      {termIndex > 0 && (
-                        <span aria-hidden="true">
-                          {task.kind === "addition" ? "+" : task.kind === "subtraction" ? "−" : ""}
-                        </span>
-                      )}
-                      <FractionPictures
-                        value={value}
-                        graphic={graphic}
-                        colors={colors}
-                        size={size}
-                      />
-                    </Fragment>
-                  ))}
-                </div>
-              )}
+              {showPictures &&
+                task.level !== 5 &&
+                picturesFit(task) &&
+                (!answers ||
+                  !answerValue ||
+                  Math.ceil(Math.abs(answerValue.n) / answerValue.d) <= 48) && (
+                  <div
+                    className="fraction-add-graphics"
+                    style={
+                      {
+                        "--fraction-picture-size": `${size}mm`,
+                        gridTemplateColumns: `${"minmax(0, 1fr) auto ".repeat(task.terms.length - 1)}minmax(0, 1fr)`,
+                      } as React.CSSProperties
+                    }
+                  >
+                    {values.map((value, termIndex) => (
+                      <Fragment key={termIndex}>
+                        {termIndex > 0 && (
+                          <span aria-hidden="true">
+                            {task.kind === "addition"
+                              ? "+"
+                              : task.kind === "subtraction"
+                                ? "−"
+                                : ""}
+                          </span>
+                        )}
+                        <FractionPictures
+                          value={value}
+                          graphic={graphic}
+                          colors={colors}
+                          size={size}
+                        />
+                      </Fragment>
+                    ))}
+                  </div>
+                )}
+              {answers &&
+                showPictures &&
+                task.level !== 5 &&
+                picturesFit(task) &&
+                answerValue &&
+                Math.ceil(Math.abs(answerValue.n) / answerValue.d) <= 48 && (
+                  <div className="fraction-add-result-picture">
+                    <span aria-hidden="true">=</span>
+                    {answerValue.n < 0 && <span aria-label="Negativt resultat">−</span>}
+                    <FractionPictures
+                      value={{ n: Math.abs(answerValue.n), d: answerValue.d }}
+                      graphic={graphic}
+                      colors={colors}
+                      size={size}
+                    />
+                  </div>
+                )}
             </section>
           );
         })}

@@ -230,7 +230,7 @@ export function generateFractionSubtraction(
     count < selected.length ||
     count > MAX_FRACTION_TASKS
   )
-    throw new Error("Välj mellan 1 och 24 uppgifter och minst en uppgift per utmaning.");
+    throw new Error("Välj minst en uppgift per utmaning och högst 120 uppgifter.");
   const order = [...selected];
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));

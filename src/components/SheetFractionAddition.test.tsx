@@ -89,7 +89,24 @@ describe("bråkadditionsblad", () => {
     expect(markup).toContain('aria-label="Uppgift 13"');
     expect(markup).toContain('aria-label="11/4"');
     expect(markup).toContain('aria-label="3/4"');
-    expect(markup.match(/class="fraction-rectangle-svg"/g)).toHaveLength(5);
+    expect(markup.match(/class="fraction-rectangle-svg"/g)).toHaveLength(8);
+  });
+
+  it("visar summan i förkortad form som bild i facit", () => {
+    const task = parseFractionAddition({
+      terms: [
+        { kind: "fraction", whole: "0", n: "1", d: "2" },
+        { kind: "fraction", whole: "0", n: "1", d: "6" },
+      ],
+      graphic: "rectangle",
+      level: 3,
+      kind: "addition",
+    })!;
+    const markup = renderToStaticMarkup(
+      <SheetFractionAddition tasks={[task]} answers colors showPictures />,
+    );
+
+    expect(markup).toContain('aria-label="Rektangel, 3 lika stora delar, 2 markerade"');
   });
 
   it.each([false, true])(
@@ -105,7 +122,7 @@ describe("bråkadditionsblad", () => {
       );
       expect(hidden).not.toContain("fraction-add-graphics");
       expect(hidden).toContain('aria-label="1/3"');
-      expect(shown.match(/class="fraction-rectangle-svg"/g)).toHaveLength(5);
+      expect(shown.match(/class="fraction-rectangle-svg"/g)).toHaveLength(answers ? 8 : 5);
       if (answers) expect(hidden).toContain('aria-label="11/4"');
     },
   );
@@ -134,8 +151,8 @@ describe("bråkadditionsblad", () => {
       const hidden = renderToStaticMarkup(
         <SheetFractionAddition tasks={tasks} answers={answers} colors showPictures={false} />,
       );
-      expect(shown.match(/class="fraction-rectangle-svg"/g)).toHaveLength(10);
-      expect(shown.match(/class="fraction-circle-svg"/g)).toHaveLength(5);
+      expect(shown.match(/class="fraction-rectangle-svg"/g)).toHaveLength(answers ? 16 : 10);
+      expect(shown.match(/class="fraction-circle-svg"/g)).toHaveLength(answers ? 8 : 5);
       expect(hidden).not.toContain("fraction-add-graphics");
     },
   );

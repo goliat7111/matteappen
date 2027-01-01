@@ -312,7 +312,7 @@ describe("bråkaddition", () => {
     ];
     expect(counts.sort()).toEqual([3, 4, 4]);
     expect(() => generateFractionAddition([], 12)).toThrow();
-    expect(() => generateFractionAddition(["same-one"], 25)).toThrow();
+    expect(() => generateFractionAddition(["same-one"], 121)).toThrow();
     expect(() => generateFractionAddition(["same-one", "same-under"], 1)).toThrow();
   });
 

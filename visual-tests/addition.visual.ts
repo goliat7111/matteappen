@@ -1,5 +1,133 @@
 import { expect, test } from "@playwright/test";
 
+for (const route of ["/addition", "/subtraktion"]) {
+  test(`momenten numreras löpande mellan nivåerna i ${route}`, async ({ page }) => {
+    await page.goto(`${route}?exercise=fractions`);
+    const levels = page.getByRole("group", { name: "Utmaningar" }).locator("fieldset");
+    await expect(levels).toHaveCount(5, { timeout: 20_000 });
+    const labels = levels.locator("label");
+    const texts = await labels.allTextContents();
+    expect(texts.length).toBeGreaterThan(5);
+    texts.forEach((text, index) => expect(text.trim()).toMatch(new RegExp(`^${index + 1}\\. `)));
+
+    const lastLabel = labels.last();
+    const lastText = (await lastLabel.innerText()).trim();
+    await lastLabel.locator("input").check();
+    await expect(
+      page.getByRole("group", { name: "Antal uppgifter per moment" }).locator("div").first(),
+    ).toContainText(lastText);
+  });
+}
+
+test("svarsraden rymmer blandad form på elevblad och i utskrift", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/addition?exercise=fractions");
+  await page.getByLabel("Hitta gemensam nämnare och skriv summan i blandad form").check({
+    timeout: 20_000,
+  });
+  await page.getByLabel("Addera tre tal i blandad form").check();
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+
+  const sheets = page.locator(".print-area > .fraction-add-page");
+  await expect(sheets).toHaveCount(2);
+  const sheet = sheets.first();
+  const key = sheets.last();
+  await expect(sheet.locator(".fraction-add-mixed-answer")).toHaveCount(12);
+  await expect(key.locator(".fraction-add-expression--answer")).toHaveCount(12);
+  for (const media of ["screen", "print"] as const) {
+    await page.emulateMedia({ media });
+    const measurements = await sheet.locator(".fraction-add-task").evaluateAll((tasks) =>
+      tasks.map((task) => {
+        const bounds = task.getBoundingClientRect();
+        const expression = task.querySelector(".fraction-add-expression")!;
+        const answer = expression.querySelector(".fraction-add-mixed-answer")!;
+        const fractionLine = answer.querySelector(".fraction-add-answer-line")!;
+        const answerBounds = answer.getBoundingClientRect();
+        const lineBounds = fractionLine.getBoundingClientRect();
+        const scale = answerBounds.width / parseFloat(getComputedStyle(answer).width);
+        const children = [...expression.children].map((child) => child.getBoundingClientRect());
+        return {
+          width: parseFloat(getComputedStyle(answer).width),
+          wholeSpace: (lineBounds.left - answerBounds.left) / scale,
+          fractionWidth: lineBounds.width / scale,
+          overflowing: children.some(
+            (child) => child.left < bounds.left || child.right > bounds.right,
+          ),
+        };
+      }),
+    );
+    for (const measurement of measurements) {
+      expect(measurement.width).toBeGreaterThanOrEqual((17.9 * 96) / 25.4);
+      expect(measurement.wholeSpace).toBeGreaterThanOrEqual((6.9 * 96) / 25.4);
+      expect(measurement.fractionWidth).toBeGreaterThanOrEqual((10.9 * 96) / 25.4);
+      expect(measurement.overflowing).toBe(false);
+    }
+  }
+  const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  await page.emulateMedia({ media: "screen" });
+  await page.getByRole("button", { name: "Förhandsgranska & ladda ner PDF" }).click();
+  const preview = page.getByRole("dialog", { name: "Förhandsgranskning av PDF" });
+  await expect(preview.getByRole("img")).toHaveCount(2, { timeout: 40_000 });
+});
+
+test("momenträknaren följer fördelningen och valt antal sidor", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/addition?exercise=fractions");
+  await expect(page.getByRole("spinbutton", { name: "Antal sidor" })).toHaveValue("1", {
+    timeout: 20_000,
+  });
+  await page.getByLabel("Lika nämnare, summa under ett").check();
+  await page.getByLabel("Summan blir exakt ett").check();
+
+  const heading = page.locator("legend").filter({ hasText: "Antal uppgifter per moment" });
+  const remaining = heading.getByRole("status");
+  await expect(heading.locator("..").getByRole("spinbutton", { name: "Antal sidor" })).toHaveCount(
+    1,
+  );
+  await expect(page.getByRole("button", { name: "Fördela lika" })).toHaveCount(0);
+  const firstCount = page.getByRole("spinbutton", {
+    name: "Antal uppgifter för moment Lika nämnare, summa under ett",
+  });
+  await expect(firstCount.locator("..").locator("span")).toHaveCount(1);
+  const pictureButton = page.getByRole("button", { name: "Dölj bildstöd" });
+  const randomize = page.getByRole("button", { name: "Slumpa", exact: true });
+  const pictureSettings = page.getByRole("group", { name: "Bilder" });
+  await expect(pictureSettings.getByRole("button", { name: "Dölj bildstöd" })).toBeVisible();
+  await expect(pictureSettings.getByRole("button", { name: "Svartvitt" })).toBeVisible();
+  await expect(pictureSettings.getByRole("button", { name: "Slumpa" })).toBeVisible();
+  await expect(pictureSettings.getByRole("button", { name: "Svartvitt" })).toBeEnabled();
+  await pictureButton.click();
+  await expect(pictureSettings.getByRole("button", { name: "Svartvitt" })).toBeDisabled();
+  await pictureSettings.getByRole("button", { name: "Visa bildstöd" }).click();
+  await expect(pictureSettings.getByRole("button", { name: "Svartvitt" })).toBeEnabled();
+  await expect(pictureButton.locator("..").getByRole("button", { name: "Slumpa" })).toHaveCount(1);
+  const pictureBox = await pictureButton.boundingBox();
+  const randomizeBox = await randomize.boundingBox();
+  const rowBox = await pictureButton.locator("..").boundingBox();
+  expect(pictureBox).not.toBeNull();
+  expect(randomizeBox).not.toBeNull();
+  expect(rowBox).not.toBeNull();
+  expect(randomizeBox!.y).toBeGreaterThanOrEqual(pictureBox!.y - 2);
+  expect(randomizeBox!.y).toBeLessThan(pictureBox!.y + pictureBox!.height);
+  expect(randomizeBox!.x + randomizeBox!.width).toBeCloseTo(rowBox!.x + rowBox!.width, 0);
+  await expect(remaining).toHaveText("±0");
+  await firstCount.fill("5");
+  await expect(remaining).toHaveText("+1");
+  await expect(remaining).toHaveAccessibleName("1 uppgift kan läggas till");
+  await firstCount.fill("8");
+  await expect(remaining).toHaveText("−2");
+  await expect(remaining).toHaveAccessibleName("2 uppgifter behöver tas bort");
+
+  await page.getByRole("spinbutton", { name: "Antal sidor" }).fill("3");
+  await expect(remaining).toHaveText("±0");
+  await expect(firstCount).toHaveValue("18");
+  await firstCount.fill("17");
+  await expect(remaining).toHaveText("+1");
+  await heading.getByRole("button", { name: "Rensa val" }).click();
+  await expect(page.getByRole("spinbutton", { name: "Antal sidor" })).toHaveValue("3");
+});
+
 test("informationsymbolen visar förklaringen till slumpade decimaler", async ({ page }) => {
   await page.goto("/addition");
   await page.waitForLoadState("networkidle");

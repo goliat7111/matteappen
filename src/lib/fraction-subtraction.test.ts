@@ -141,7 +141,7 @@ describe("bråksubtraktion", () => {
     expect(comparisons.filter((symbol) => symbol === ">")).toHaveLength(4);
     expect(comparisons.filter((symbol) => symbol === "=")).toHaveLength(4);
     expect(() => generateFractionSubtraction([], 12)).toThrow();
-    expect(() => generateFractionSubtraction(["sub-same"], 25)).toThrow();
+    expect(() => generateFractionSubtraction(["sub-same"], 121)).toThrow();
     expect(generateFractionAddition(["same-under"], 1)[0]?.kind).toBe("addition");
   });
 });

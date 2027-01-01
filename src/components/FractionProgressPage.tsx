@@ -11,6 +11,7 @@ import { ZoomControls } from "@/components/ZoomControls";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 import type { FractionAdditionProgressTask } from "@/lib/fraction-addition-progress";
+import { distributeFractionMomentCounts } from "@/lib/fraction-progress";
 
 const INITIAL_MOMENTS = [1, 2, 3, 4];
 
@@ -32,7 +33,10 @@ export type FractionProgressConfig = {
 
 export function FractionProgressPage({ config }: { config: FractionProgressConfig }) {
   const [selected, setSelected] = useState<number[]>(INITIAL_MOMENTS);
-  const [count, setCount] = useState("12");
+  const [pageCount, setPageCount] = useState("1");
+  const [momentCounts, setMomentCounts] = useState<Record<number, number>>(() =>
+    distributeFractionMomentCounts(INITIAL_MOMENTS, 12),
+  );
   const [tasks, setTasks] = useState<FractionAdditionProgressTask[]>(() =>
     config.generate(INITIAL_MOMENTS, 12, 1),
   );
@@ -42,7 +46,8 @@ export function FractionProgressPage({ config }: { config: FractionProgressConfi
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<Awaited<ReturnType<typeof buildSheetsPdf>>>(null);
   const { mainProps, zoom, setZoom, zoomStep } = useSheetZoom();
-  const pageSize = config.pageSize(tasks);
+  const pageSize = 12;
+  const count = Number(pageCount) * pageSize;
   const pages = useMemo(() => {
     const result: FractionAdditionProgressTask[][] = [];
     for (let i = 0; i < tasks.length; i += pageSize) result.push(tasks.slice(i, i + pageSize));
@@ -60,11 +65,56 @@ export function FractionProgressPage({ config }: { config: FractionProgressConfi
       return;
     }
     if (!Number.isInteger(number) || number < selected.length || number > 120) {
-      setError("Ange minst en uppgift per valt moment och högst 120 uppgifter.");
+      setError("Ange mellan 12 och 120 uppgifter för de valda momenten.");
       return;
     }
-    setTasks(config.generate(selected, number, Math.floor(Math.random() * 1_000_000_000)));
+    const countsValid =
+      selected.every(
+        (moment) => Number.isSafeInteger(momentCounts[moment]) && (momentCounts[moment] ?? 0) >= 1,
+      ) && selected.reduce((sum, moment) => sum + (momentCounts[moment] ?? 0), 0) === number;
+    if (!countsValid) {
+      setError("Fördelningen måste innehålla minst en uppgift per valt moment.");
+      return;
+    }
+    const seed = Math.floor(Math.random() * 1_000_000_000);
+    const nextTasks = selected.flatMap((moment) =>
+      config.generate([moment], momentCounts[moment] ?? 1, seed + moment),
+    );
+    setTasks(nextTasks);
     setChanged(false);
+    setError("");
+  }
+
+  function updateSelected(nextSelected: number[]) {
+    setSelected(nextSelected);
+    const nextPageCount = nextSelected.length
+      ? Math.max(1, Math.ceil(nextSelected.length / pageSize))
+      : 1;
+    setPageCount(String(nextPageCount));
+    setMomentCounts(distributeFractionMomentCounts(nextSelected, nextPageCount * pageSize));
+    setChanged(true);
+    setError("");
+  }
+
+  function adjustMoment(moment: number, difference: 1 | -1) {
+    setMomentCounts((current) => {
+      const next = { ...current };
+      if (difference > 0) {
+        const donor = selected.find(
+          (candidate) => candidate !== moment && (next[candidate] ?? 0) > 1,
+        );
+        if (!donor) return current;
+        next[donor]! -= 1;
+        next[moment] = (next[moment] ?? 0) + 1;
+      } else {
+        if ((next[moment] ?? 0) <= 1) return current;
+        next[moment]! -= 1;
+        const recipient = selected.find((candidate) => candidate !== moment);
+        if (recipient !== undefined) next[recipient] = (next[recipient] ?? 0) + 1;
+      }
+      return next;
+    });
+    setChanged(true);
     setError("");
   }
 
@@ -116,9 +166,9 @@ export function FractionProgressPage({ config }: { config: FractionProgressConfi
                   const preset = config.presets[Number(event.target.value) - 1];
                   if (!preset) return;
                   const [start, end] = preset;
-                  setSelected(Array.from({ length: end - start + 1 }, (_, index) => start + index));
-                  setChanged(true);
-                  setError("");
+                  updateSelected(
+                    Array.from({ length: end - start + 1 }, (_, index) => start + index),
+                  );
                 }}
               >
                 <option value="">Välj grupp</option>
@@ -141,13 +191,11 @@ export function FractionProgressPage({ config }: { config: FractionProgressConfi
                     className="mt-1"
                     checked={selected.includes(moment.id)}
                     onChange={() => {
-                      setSelected((previous) =>
-                        previous.includes(moment.id)
-                          ? previous.filter((id) => id !== moment.id)
-                          : [...previous, moment.id],
+                      updateSelected(
+                        selected.includes(moment.id)
+                          ? selected.filter((id) => id !== moment.id)
+                          : [...selected, moment.id],
                       );
-                      setChanged(true);
-                      setError("");
                     }}
                   />
                   <span>
@@ -160,27 +208,72 @@ export function FractionProgressPage({ config }: { config: FractionProgressConfi
                 </label>
               ))}
             </div>
-            <label className="block space-y-1 text-sm font-medium">
-              <span>Antal uppgifter</span>
-              <input
-                type="number"
-                min={1}
-                max={120}
-                step={1}
-                value={count}
-                onChange={(event) => {
-                  setCount(event.target.value);
-                  setChanged(true);
-                  setError("");
-                }}
-                className="h-9 w-full rounded-md border border-input bg-background px-2"
-              />
-            </label>
-            <p className="text-xs text-muted-foreground">
-              Uppgifterna fördelas på sex eller tolv per sida beroende på innehåll. Momenten
-              fördelas så jämnt som möjligt.
-            </p>
-            <RandomizeButton className="ml-auto" onClick={createTasks} />
+            {selected.length > 0 && (
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">Antal uppgifter per moment</legend>
+                {selected.map((moment) => {
+                  const info = config.moments.find((item) => item.id === moment);
+                  const canDecrease = (momentCounts[moment] ?? 0) > 1;
+                  const canIncrease = selected.some(
+                    (candidate) => candidate !== moment && (momentCounts[candidate] ?? 0) > 1,
+                  );
+                  return (
+                    <div
+                      key={moment}
+                      className="flex items-center gap-2 rounded-md border border-input px-2 py-1"
+                    >
+                      <span className="min-w-0 flex-1 text-xs">
+                        {config.prefix}
+                        {String(moment).padStart(2, "0")} · {info?.name}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Minska moment ${config.prefix}${String(moment).padStart(2, "0")}`}
+                        disabled={!canDecrease}
+                        onClick={() => adjustMoment(moment, -1)}
+                        className="flex size-7 items-center justify-center rounded-md border border-input text-sm disabled:opacity-40"
+                      >
+                        −
+                      </button>
+                      <span className="w-8 text-center text-sm font-medium">
+                        {momentCounts[moment] ?? 0}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Öka moment ${config.prefix}${String(moment).padStart(2, "0")}`}
+                        disabled={!canIncrease}
+                        onClick={() => adjustMoment(moment, 1)}
+                        className="flex size-7 items-center justify-center rounded-md border border-input text-sm disabled:opacity-40"
+                      >
+                        +
+                      </button>
+                    </div>
+                  );
+                })}
+              </fieldset>
+            )}
+            <div className="flex items-center gap-2">
+              <label className="flex min-w-0 flex-1 items-center justify-between gap-2 text-sm font-medium">
+                <span>Antal sidor</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={10}
+                  step={1}
+                  value={pageCount}
+                  onChange={(event) => {
+                    const pages = Number(event.target.value);
+                    if (!Number.isSafeInteger(pages) || pages < 1 || pages > 10) return;
+                    setPageCount(String(pages));
+                    setMomentCounts(distributeFractionMomentCounts(selected, pages * pageSize));
+                    setChanged(true);
+                    setError("");
+                  }}
+                  className="w-16 rounded-md border border-input bg-background px-2 py-1"
+                />
+              </label>
+              <RandomizeButton onClick={createTasks} />
+            </div>
           </fieldset>
           {changed && (
             <p className="text-sm text-muted-foreground">

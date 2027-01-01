@@ -44,6 +44,28 @@ type Props<T extends string> = {
 
 const inputClass = "h-7 w-10 rounded-md border border-input bg-background px-1 text-center text-sm";
 
+function distributeChallengeCounts<T extends string>(
+  selected: readonly T[],
+  total: number,
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  if (!selected.length || !Number.isSafeInteger(total) || total < selected.length) return counts;
+  selected.forEach((challenge, index) => {
+    counts[challenge] =
+      Math.floor(total / selected.length) + (index < total % selected.length ? 1 : 0);
+  });
+  return counts;
+}
+
+function shuffleDrafts<T>(values: readonly T[]): T[] {
+  const result = [...values];
+  for (let index = result.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swapIndex]] = [result[swapIndex]!, result[index]!];
+  }
+  return result;
+}
+
 export function FractionAdditionPage<T extends string>({
   op,
   challengeOptions,
@@ -76,6 +98,10 @@ export function FractionAdditionPage<T extends string>({
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<{ blob: Blob; images: string[] } | null>(null);
   const [fileName, setFileName] = useState("");
+  const [scrambled, setScrambled] = useState(false);
+  const [challengeCounts, setChallengeCounts] = useState<Record<string, number>>(() =>
+    distributeChallengeCounts(challenges, count),
+  );
   const closePreview = () => {
     setError("");
     setPreview(null);
@@ -115,8 +141,24 @@ export function FractionAdditionPage<T extends string>({
           : draft,
       ),
     );
-  const randomize = () => {
-    const generated = generate(challenges, count);
+  const expandedChallenges = (selected: readonly T[], counts: Record<string, number>) =>
+    selected.flatMap((challenge) =>
+      Array.from({ length: counts[challenge] ?? 0 }, () => challenge),
+    );
+  const generateForCounts = (
+    selected: readonly T[],
+    counts: Record<string, number>,
+    total: number,
+  ) => {
+    if (
+      !selected.length ||
+      selected.reduce((sum, challenge) => sum + (counts[challenge] ?? 0), 0) !== total
+    ) {
+      setDrafts([]);
+      return;
+    }
+    let generated = generate(expandedChallenges(selected, counts), total);
+    if (scrambled) generated = shuffleDrafts(generated);
     setDrafts((previous) =>
       generated.map((draft, index) => ({
         ...draft,
@@ -124,8 +166,49 @@ export function FractionAdditionPage<T extends string>({
       })),
     );
   };
+  const randomize = () => {
+    if (challenges.length === 0) {
+      setDrafts([]);
+      return;
+    }
+    generateForCounts(challenges, challengeCounts, count);
+  };
+  const applyChallenges = (nextChallenges: T[]) => {
+    setChallenges(nextChallenges);
+    if (nextChallenges.length === 0) {
+      setChallengeCounts({});
+      setDrafts([]);
+      return;
+    }
+    const nextCounts = distributeChallengeCounts(nextChallenges, count);
+    setChallengeCounts(nextCounts);
+    generateForCounts(nextChallenges, nextCounts, count);
+  };
+  const applyPageCount = (pages: number) => {
+    if (!Number.isSafeInteger(pages) || !Number.isInteger(pages) || pages < 1) return;
+    const nextCount = pages * FRACTION_TASKS_PER_PAGE;
+    setCount(nextCount);
+    if (challenges.length === 0) setDrafts([]);
+    else {
+      const nextCounts = distributeChallengeCounts(challenges, nextCount);
+      setChallengeCounts(nextCounts);
+      generateForCounts(challenges, nextCounts, nextCount);
+    }
+  };
+  const setChallengeCount = (challenge: T, value: number) => {
+    if (!Number.isSafeInteger(value) || value < 1 || value > count) return;
+    const next = { ...challengeCounts, [challenge]: value };
+    setChallengeCounts(next);
+    generateForCounts(challenges, next, count);
+  };
   const pages = Math.ceil(drafts.length / FRACTION_TASKS_PER_PAGE);
   const displayedPages = pages * (content === "both" ? 2 : 1);
+  const selectedTaskCount = challenges.reduce(
+    (sum, challenge) => sum + (challengeCounts[challenge] ?? 0),
+    0,
+  );
+  const remainingTasks = count - selectedTaskCount;
+  const distributionValid = challenges.length > 0 && selectedTaskCount === count;
   const sheetPages = Array.from({ length: pages }, (_, index) =>
     tasks.slice(index * FRACTION_TASKS_PER_PAGE, (index + 1) * FRACTION_TASKS_PER_PAGE),
   );
@@ -137,6 +220,24 @@ export function FractionAdditionPage<T extends string>({
     "bg-orange-500",
     "bg-red-500",
   ];
+  const numberedChallenges = levelNames
+    .flatMap((_, index) => challengeOptions.filter((challenge) => challenge.level === index + 1))
+    .map((challenge, index) => ({ ...challenge, number: index + 1 }));
+  const pageCountControl = (
+    <label className="flex items-center justify-between gap-2 text-sm font-medium">
+      <span>Antal sidor</span>
+      <input
+        type="number"
+        aria-label="Antal sidor"
+        min={1}
+        max={Math.floor(MAX_FRACTION_TASKS / FRACTION_TASKS_PER_PAGE)}
+        step={1}
+        value={count / FRACTION_TASKS_PER_PAGE}
+        onChange={(event) => applyPageCount(Number(event.target.value))}
+        className="w-16 rounded-md border border-input bg-background px-2 py-1"
+      />
+    </label>
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -181,7 +282,7 @@ export function FractionAdditionPage<T extends string>({
                   Nivå {index + 1} · {name}
                 </legend>
                 <div className="space-y-1">
-                  {challengeOptions
+                  {numberedChallenges
                     .filter((challenge) => challenge.level === index + 1)
                     .map((challenge) => (
                       <label
@@ -194,77 +295,140 @@ export function FractionAdditionPage<T extends string>({
                           checked={challenges.includes(challenge.id)}
                           onChange={(event) => {
                             const checked = event.target.checked;
-                            setChallenges((previous) =>
+                            applyChallenges(
                               checked
-                                ? [...previous, challenge.id]
-                                : previous.filter((id) => id !== challenge.id),
+                                ? [...challenges, challenge.id]
+                                : challenges.filter((id) => id !== challenge.id),
                             );
                           }}
                         />
-                        <span>{challenge.label}</span>
+                        <span>
+                          {challenge.number}. {challenge.label}
+                        </span>
                       </label>
                     ))}
                 </div>
               </fieldset>
             ))}
           </fieldset>
+          {challenges.length > 0 && (
+            <fieldset className="space-y-2">
+              <legend className="flex w-full items-center justify-between gap-2 text-sm font-medium">
+                <span className="min-w-0">Antal uppgifter per moment</span>
+                <span
+                  role="status"
+                  aria-label={
+                    remainingTasks > 0
+                      ? `${remainingTasks} ${remainingTasks === 1 ? "uppgift" : "uppgifter"} kan läggas till`
+                      : remainingTasks < 0
+                        ? `${-remainingTasks} ${remainingTasks === -1 ? "uppgift" : "uppgifter"} behöver tas bort`
+                        : "Antalet uppgifter stämmer"
+                  }
+                  className="shrink-0 rounded-md border border-input px-2 py-1 text-xs tabular-nums"
+                >
+                  {remainingTasks > 0
+                    ? `+${remainingTasks}`
+                    : remainingTasks < 0
+                      ? `−${-remainingTasks}`
+                      : "±0"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChallenges([]);
+                    setChallengeCounts({});
+                    setScrambled(false);
+                    setDrafts([]);
+                  }}
+                  className="shrink-0 whitespace-nowrap rounded-md border border-input px-2 py-1 text-xs font-medium hover:bg-accent"
+                >
+                  Rensa val
+                </button>
+              </legend>
+              {challenges.map((challenge) => {
+                const info = numberedChallenges.find((option) => option.id === challenge);
+                return (
+                  <div
+                    key={challenge}
+                    className="flex items-center gap-2 rounded-md border border-input px-2 py-1"
+                  >
+                    <span className="min-w-0 flex-1 text-xs">
+                      {info && `${info.number}. ${info.label}`}
+                    </span>
+                    <input
+                      type="number"
+                      aria-label={`Antal uppgifter för moment ${info?.label ?? challenge}`}
+                      min={1}
+                      max={count}
+                      step={1}
+                      value={challengeCounts[challenge] ?? 1}
+                      onChange={(event) => setChallengeCount(challenge, Number(event.target.value))}
+                      className="w-16 rounded-md border border-input bg-background px-2 py-1"
+                    />
+                  </div>
+                );
+              })}
+              {pageCountControl}
+              <button
+                type="button"
+                onClick={() => {
+                  setScrambled((current) => {
+                    const next = !current;
+                    if (next) setDrafts((previous) => shuffleDrafts(previous));
+                    return next;
+                  });
+                }}
+                className="mode-toggle-button w-full rounded-md px-3 py-2 text-sm font-semibold"
+              >
+                {scrambled ? "Unscramble" : "Scramble"}
+              </button>
+            </fieldset>
+          )}
           {op === "sub" && challenges.some((challenge) => challenge === "sub-borrow-same") && (
             <p className="text-xs text-muted-foreground">
               Fråga till eleven: Hur kan du skriva om tre hela och en femtedel så att du kan ta bort
               fyra femtedelar? Visa gärna med en bild.
             </p>
           )}
-          <div className="space-y-1">
-            <Button
-              type="button"
-              size="sm"
-              variant={showPictures ? "default" : "outline"}
-              className="mode-toggle-button"
-              onClick={() => setShowPictures((shown) => !shown)}
-            >
-              {showPictures ? "Dölj bildstöd" : "Visa bildstöd"}
-            </Button>
-          </div>
           <div className="space-y-2">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              Antal uppgifter
-              <select
-                aria-label="Antal uppgifter"
-                className="rounded-md border border-input bg-background px-2 py-1 text-sm"
-                value={count}
-                onChange={(event) => setCount(Number(event.target.value))}
-              >
-                {Array.from({ length: MAX_FRACTION_TASKS }, (_, index) => (
-                  <option key={index + 1} value={index + 1}>
-                    {index + 1}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <RandomizeButton
-              className="ml-auto"
-              disabled={challenges.length === 0 || challenges.length > count}
-              onClick={randomize}
-            />
+            {challenges.length === 0 && pageCountControl}
+            {challenges.length > 0 && !distributionValid && (
+              <p role="alert" className="text-xs text-destructive">
+                Fördelningen är {selectedTaskCount} uppgifter, men sidan kräver {count} uppgifter.
+                Justera antalet per moment.
+              </p>
+            )}
             {challenges.length === 0 && (
               <p className="text-xs text-destructive">Välj minst en utmaning.</p>
-            )}
-            {challenges.length > count && (
-              <p className="text-xs text-destructive">
-                Välj minst lika många uppgifter som utmaningar.
-              </p>
             )}
           </div>
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Bilder</legend>
-            <Button
-              type="button"
-              size="sm"
-              className="mode-toggle-button"
-              onClick={() => setColors((previous) => !previous)}
-            >
-              {colors ? "Svartvitt" : "Färg"}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant={showPictures ? "default" : "outline"}
+                className="mode-toggle-button"
+                onClick={() => setShowPictures((shown) => !shown)}
+              >
+                {showPictures ? "Dölj bildstöd" : "Visa bildstöd"}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                className="mode-toggle-button"
+                disabled={!showPictures}
+                onClick={() => setColors((previous) => !previous)}
+              >
+                {colors ? "Svartvitt" : "Färg"}
+              </Button>
+              <RandomizeButton
+                className="ml-auto"
+                disabled={challenges.length === 0 || !distributionValid}
+                onClick={randomize}
+              />
+            </div>
           </fieldset>
           <PrintContentChoice value={content} onChange={setContent} />
           {error && (

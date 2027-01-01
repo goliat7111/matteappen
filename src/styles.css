@@ -267,6 +267,25 @@ body {
   box-sizing: border-box;
   overflow: visible;
 }
+.a4-page
+  :is(
+    .own-setup-task,
+    .addsub-setup,
+    .mixed-grid,
+    .hundred-grid,
+    .short-division,
+    .fraction-add-expression,
+    .fraction-progress-expression,
+    .grid-sheet,
+    .multiplication-answer-grid,
+    .decimal-shift-visual
+  ) {
+  font-family: Arial, sans-serif;
+  font-weight: 400;
+}
+.a4-page :is(strong, th, [class*="answer"], [class*="-number"]) {
+  font-weight: 400;
+}
 /* PDF export rasterizes screen styles, so the shared rule size must not be print-only. */
 .game-sheet-instructions,
 .game-sheet-instructions * {
@@ -910,6 +929,18 @@ body {
   width: 11mm;
   border-bottom: 0.3mm solid #222;
 }
+.fraction-add-mixed-answer {
+  display: inline-flex;
+  flex: 0 0 18mm;
+  align-items: center;
+}
+.fraction-add-mixed-answer::before {
+  flex: 0 0 7mm;
+  content: "";
+}
+.fraction-add-mixed-answer .fraction-add-answer-line {
+  flex: 0 0 11mm;
+}
 .fraction-add-comparison {
   display: inline-flex;
   width: 7mm;
@@ -941,6 +972,13 @@ body {
 .fraction-add-pictures .fraction-rectangle-svg {
   width: var(--fraction-picture-size);
   height: var(--fraction-picture-size);
+}
+.fraction-add-result-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1mm;
+  margin-top: 1mm;
 }
 .fraction-wall-page {
   display: flex;

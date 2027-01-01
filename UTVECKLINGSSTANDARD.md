@@ -217,6 +217,7 @@ gäller hela programmet. Grupper med en knapp per fast alternativ behåller
 alternativens namn och markerar det valda alternativet. Växlingsknappar ska
 ha bakgrundsfärgen `#26b63e` i båda lägena. Knappar som startar
 slumpgenerering eller omslumpning ska ha bakgrundsfärgen `#00cc99`.
+När en slumpknapp ligger på samma rad som andra knappar ska den högerställas.
 Genomtänkt färganvändning.
 Läsbara matematiska figurer.
 Inga överlappande objekt.

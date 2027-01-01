@@ -1,7 +1,7 @@
 import { reduce } from "./sannolikhet";
 import type { MatchValue } from "./para-ihop";
 
-export const MAX_FRACTION_TASKS = 24;
+export const MAX_FRACTION_TASKS = 120;
 export const FRACTION_TASKS_PER_PAGE = 12;
 export const MAX_FRACTION_NUMERATOR = 1000;
 export const MAX_FRACTION_DENOMINATOR = 100;
@@ -373,7 +373,7 @@ export function generateFractionAddition(
     count < selected.length ||
     count > MAX_FRACTION_TASKS
   ) {
-    throw new Error("Välj mellan 1 och 24 uppgifter och minst en uppgift per utmaning.");
+    throw new Error("Välj minst en uppgift per utmaning och högst 120 uppgifter.");
   }
   const order = [...selected];
   for (let i = order.length - 1; i > 0; i--) {

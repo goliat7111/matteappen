@@ -28,6 +28,7 @@ import { addSubHundredTask } from "./addSubHundredTask";
 import { ZoomControls } from "@/components/ZoomControls";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { SetupStyleToggle } from "@/components/SetupStyleToggle";
+import { RandomizeButton } from "@/components/RandomizeButton";
 import { AdditionMomentsPage } from "@/components/AdditionMomentsPage";
 import { FractionAdditionPage } from "@/components/FractionAdditionPage";
 import {
@@ -76,18 +77,22 @@ export function AddSubPage({
   const [fractionPictures, setFractionPictures] = useState(true);
   const [fractionContent, setFractionContent] = useState<PrintContent>("sheet");
   const [fractionCount, setFractionCount] = useState(12);
-  const [fractionChallenges, setFractionChallenges] = useState<FractionChallenge[]>(["same-under"]);
+  const [fractionChallenges, setFractionChallenges] = useState<FractionChallenge[]>([]);
   const [fractionSubChallenges, setFractionSubChallenges] = useState<
     FractionSubtractionChallenge[]
-  >(["sub-same"]);
+  >([]);
   useEffect(() => setExercise(initialExercise ?? null), [initialExercise]);
   useEffect(() => {
     if (exercise === "fractions" && !fractionInitialized) {
-      setFractionDrafts(
-        op === "add"
-          ? generateFractionAddition(fractionChallenges, fractionCount)
-          : generateFractionSubtraction(fractionSubChallenges, fractionCount),
-      );
+      if (op === "add" ? fractionChallenges.length > 0 : fractionSubChallenges.length > 0) {
+        setFractionDrafts(
+          op === "add"
+            ? generateFractionAddition(fractionChallenges, fractionCount)
+            : generateFractionSubtraction(fractionSubChallenges, fractionCount),
+        );
+      } else {
+        setFractionDrafts([]);
+      }
       setFractionInitialized(true);
     }
   }, [exercise, fractionInitialized, op, fractionChallenges, fractionSubChallenges, fractionCount]);
@@ -318,11 +323,17 @@ export function AddSubPage({
               type="button"
               onClick={() => {
                 if (!fractionInitialized) {
-                  setFractionDrafts(
-                    op === "add"
-                      ? generateFractionAddition(fractionChallenges, fractionCount)
-                      : generateFractionSubtraction(fractionSubChallenges, fractionCount),
-                  );
+                  if (
+                    op === "add" ? fractionChallenges.length > 0 : fractionSubChallenges.length > 0
+                  ) {
+                    setFractionDrafts(
+                      op === "add"
+                        ? generateFractionAddition(fractionChallenges, fractionCount)
+                        : generateFractionSubtraction(fractionSubChallenges, fractionCount),
+                    );
+                  } else {
+                    setFractionDrafts([]);
+                  }
                   setFractionInitialized(true);
                 }
                 setExercise("fractions");
@@ -428,12 +439,14 @@ export function AddSubPage({
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
             onClick={() => setExercise(null)}
           >
-            <ArrowLeft className="h-4 w-4" /> Alla{" "}
-            {op === "add" ? "additionsövningar" : "subtraktionsövningar"}
+            <ArrowLeft className="h-4 w-4" /> Tillbaka
           </button>
           {speedSheet && !addFriends && (
             <fieldset>
-              <legend className="mb-2 text-sm font-medium">Talområde</legend>
+              <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-medium">
+                <span>Talområde</span>
+                <RandomizeButton label="Slumpa talområde" onClick={generate} />
+              </legend>
               <div className="flex flex-nowrap gap-1">
                 {QUICK_RANGES.map((range) => (
                   <button
@@ -562,7 +575,7 @@ export function AddSubPage({
               {op === "add" && (
                 <fieldset>
                   <legend className="mb-2 text-sm font-medium">Antal termer</legend>
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2">
                     {([2, 3] as const).map((count) => (
                       <button
                         key={count}
@@ -577,6 +590,11 @@ export function AddSubPage({
                         {count} termer
                       </button>
                     ))}
+                    <RandomizeButton
+                      label="Slumpa uppgifter"
+                      className="ml-auto"
+                      onClick={generate}
+                    />
                   </div>
                 </fieldset>
               )}
@@ -601,7 +619,10 @@ export function AddSubPage({
               </>
             ) : (
               <fieldset className="space-y-3">
-                <legend className="mb-2 text-sm font-medium">Talområde (heltal)</legend>
+                <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-medium">
+                  <span>Talområde (heltal)</span>
+                  <RandomizeButton label="Slumpa talområde" onClick={generate} />
+                </legend>
                 <div className="flex items-end gap-2">
                   <label className="text-sm">
                     Från
