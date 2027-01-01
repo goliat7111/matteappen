@@ -22,6 +22,7 @@ export function SheetHundred({
   sheetTitle = "100 tal",
   alignUnits = false,
   alignOperands = false,
+  centerAdditionTerms = false,
   tenFriendsLayout = false,
   divisionQuick = false,
   friendsLayout = false,
@@ -33,6 +34,7 @@ export function SheetHundred({
   sheetTitle?: string;
   alignUnits?: boolean;
   alignOperands?: boolean;
+  centerAdditionTerms?: boolean;
   tenFriendsLayout?: boolean;
   divisionQuick?: boolean;
   friendsLayout?: boolean;
@@ -51,7 +53,7 @@ export function SheetHundred({
   const hasFillInTasks = tasks.some((task) => task.blank);
   return (
     <div
-      className={`a4-page hundred-tasks-page${hasFillInTasks ? " hundred-tasks-page--fill-in" : ""}${alignUnits ? " hundred-tasks-page--align-units" : ""}${alignOperands ? " hundred-tasks-page--align-operands" : ""}${tenFriendsLayout ? " hundred-tasks-page--ten-friends-layout" : ""}${divisionQuick ? " hundred-tasks-page--division-quick" : ""}${friendsLayout ? " hundred-tasks-page--friends" : ""}`}
+      className={`a4-page hundred-tasks-page${hasFillInTasks ? " hundred-tasks-page--fill-in" : ""}${alignUnits ? " hundred-tasks-page--align-units" : ""}${alignOperands ? " hundred-tasks-page--align-operands" : ""}${centerAdditionTerms ? " hundred-tasks-page--center-addition" : ""}${tenFriendsLayout ? " hundred-tasks-page--ten-friends-layout" : ""}${divisionQuick ? " hundred-tasks-page--division-quick" : ""}${friendsLayout ? " hundred-tasks-page--friends" : ""}`}
       data-friends-size={
         friendsLayout
           ? tasks.length <= 36

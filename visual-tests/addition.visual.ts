@@ -1,5 +1,117 @@
 import { expect, test } from "@playwright/test";
 
+test("plustecknet är centrerat i alla talområden på elevblad och facit", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/addition");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /100 tal \(6 min\)/ }).click();
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  const sheets = page.locator(".print-area > .hundred-tasks-page");
+  await expect(sheets).toHaveCount(2);
+
+  for (const [range, minimum, maximum] of [
+    ["1-10", 2, 10],
+    ["1-20", 2, 20],
+    ["10-20", 11, 20],
+    ["10-100", 11, 100],
+  ] as const) {
+    await page.getByRole("button", { name: range, exact: true }).click();
+    const sums = () =>
+      sheets
+        .first()
+        .locator(".hundred-task")
+        .evaluateAll((tasks) =>
+          tasks.map(
+            (task) =>
+              Number(task.querySelector(".hundred-task-left")!.textContent) +
+              Number(task.querySelector(".hundred-task-right")!.textContent),
+          ),
+        );
+    if (maximum === 100) {
+      await expect.poll(async () => Math.max(...(await sums()))).toBeGreaterThan(20);
+    } else {
+      await expect.poll(async () => Math.min(...(await sums()))).toBe(minimum);
+      await expect.poll(async () => Math.max(...(await sums()))).toBe(maximum);
+    }
+    if (range === "10-100") {
+      await sheets.evaluateAll((pages) => {
+        const examples = [
+          [4, 8],
+          [1, 12],
+          [12, 1],
+          [12, 12],
+        ];
+        for (const sheet of pages) {
+          const tasks = sheet.querySelectorAll(".hundred-task");
+          examples.forEach(([left, right], index) => {
+            tasks[index].querySelector(".hundred-task-left")!.textContent = String(left);
+            tasks[index].querySelector(".hundred-task-right")!.textContent = String(right);
+            const answer = tasks[index].querySelector(".hundred-task-answer strong");
+            if (answer) answer.textContent = String(left + right);
+          });
+        }
+      });
+    }
+
+    for (const media of ["screen", "print"] as const) {
+      await page.emulateMedia({ media });
+      const positions = await sheets.evaluateAll((pages) =>
+        pages.flatMap((sheet) => {
+          const scale = sheet.getBoundingClientRect().width / ((210 * 96) / 25.4);
+          return [...sheet.querySelectorAll(".hundred-task")].map((task) => {
+            const textBounds = (selector: string) => {
+              const element = task.querySelector(selector);
+              if (!element) throw new Error(`Saknar ${selector}`);
+              const range = document.createRange();
+              range.selectNodeContents(element);
+              return range.getBoundingClientRect();
+            };
+            const left = textBounds(".hundred-task-left");
+            const plus = textBounds(".hundred-task-operator");
+            const right = textBounds(".hundred-task-right");
+            const equals = textBounds(".hundred-task-equals");
+            const answer = task.querySelector(".hundred-task-answer")!.getBoundingClientRect();
+            const column = task.closest(".hundred-tasks-column")!.getBoundingClientRect();
+            return {
+              difference:
+                Math.abs(
+                  (left.left + left.right + right.left + right.right) / 4 -
+                    (plus.left + plus.right) / 2,
+                ) / scale,
+              overlaps:
+                left.right >= plus.left ||
+                plus.right >= right.left ||
+                right.right >= equals.left ||
+                equals.right > answer.left ||
+                answer.right > column.right,
+            };
+          });
+        }),
+      );
+      expect(positions).toHaveLength(200);
+      for (const position of positions) {
+        expect(position.difference).toBeLessThan(0.5);
+        expect(position.overlaps).toBe(false);
+      }
+    }
+    await page.emulateMedia({ media: "screen" });
+  }
+
+  await page.getByRole("button", { name: "10-kamrater (add.)" }).click();
+  await expect(sheets.first()).toHaveClass(/hundred-tasks-page--ten-friends-layout/);
+  await expect(sheets.first()).not.toHaveClass(/hundred-tasks-page--center-addition/);
+  await page.goto("/subtraktion");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /100 tal \(6 min\)/ }).click();
+  await expect(page.locator(".print-area > .hundred-tasks-page")).not.toHaveClass(
+    /hundred-tasks-page--center-addition/,
+  );
+  await expect(page.locator(".print-area .hundred-task-right").first()).toHaveCSS(
+    "text-align",
+    "right",
+  );
+});
+
 test("additionens talområden är oberoende av uppställningens växling och har rätt facit", async ({
   page,
 }) => {

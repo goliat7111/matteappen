@@ -967,6 +967,7 @@ export function AddSubPage({
                     }
                     alignUnits={quickRange !== null}
                     alignOperands={quickRange !== null || tenSubFriends}
+                    centerAdditionTerms={op === "add" && quickRange !== null}
                     tenFriendsLayout={tenAddFriends || tenSubFriends}
                     friendsLayout={addFriends}
                     subtitle={
@@ -1018,6 +1019,7 @@ export function AddSubPage({
                     }
                     alignUnits={quickRange !== null}
                     alignOperands={quickRange !== null || tenSubFriends}
+                    centerAdditionTerms={op === "add" && quickRange !== null}
                     tenFriendsLayout={tenAddFriends || tenSubFriends}
                     friendsLayout={addFriends}
                     subtitle={
