@@ -52,11 +52,10 @@ export function SetupStyleToggle({
         {showSetupStyle && ownSetup !== undefined && onChange && (
           <button
             type="button"
-            aria-label={ownSetup ? "Växla till uppställning" : "Växla till Ej uppst."}
             onClick={() => onChange(!ownSetup)}
             className="mode-toggle-button rounded-md px-3 py-1.5 text-sm font-medium"
           >
-            {ownSetup ? "Uppst." : "Ej uppst."}
+            {ownSetup ? "Uppställning" : "Ej uppställning"}
           </button>
         )}
         {showClean && (

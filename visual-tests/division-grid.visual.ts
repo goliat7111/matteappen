@@ -380,6 +380,67 @@ test("Divisionens siffror centreras i rutnätets rutor", async ({ page }) => {
   await expectCommasAtCellCorners(sheet.locator(".division-box--grid .worksheet-comma"));
 });
 
+test("Restfältet ligger på nästa radlinje i divisionens rutnät", async ({ page }) => {
+  await page.goto("/division");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("radio", { name: "Med rest (bara heltal)" }).check();
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  const sheets = page.locator(".print-area > .a4-page.division-twelve-page");
+  await expect(sheets).toHaveCount(2);
+  const remainders = sheets.first().locator(".division-box--grid .division-remainder");
+  await expect(remainders).toHaveCount(12);
+  await expect(sheets.last().locator(".division-answer.is-answer")).toHaveCount(12);
+
+  for (const large of [false, true]) {
+    if (large) {
+      await page.getByLabel("Täljare till").fill("99998");
+      await page.getByLabel("Täljare från").fill("99998");
+      await page.getByLabel("Nämnare från").fill("9");
+    }
+    for (const media of ["screen", "print"] as const) {
+      await page.emulateMedia({ media });
+      const positions = await remainders.evaluateAll((elements) =>
+        elements.map((element) => {
+          const box = element.closest(".division-box--grid");
+          if (!box) throw new Error("Divisionsrutnät saknas");
+          const line = element.querySelector(".division-remainder-line");
+          if (!line) throw new Error("Reststreck saknas");
+          const bounds = element.getBoundingClientRect();
+          const boxBounds = box.getBoundingClientRect();
+          const lineBounds = line.getBoundingClientRect();
+          const columns =
+            Number(getComputedStyle(box).getPropertyValue("--division-grid-columns")) || 9;
+          const cellWidth = box.clientWidth / columns;
+          const top = boxBounds.top + parseFloat(getComputedStyle(box).borderTopWidth);
+          return {
+            offset: lineBounds.bottom - top - (5 * 6.5 * 96) / 25.4,
+            width: lineBounds.width - 2 * cellWidth,
+            overflow: Math.max(
+              bounds.right - boxBounds.right,
+              bounds.bottom - boxBounds.bottom,
+              lineBounds.right - boxBounds.right,
+            ),
+          };
+        }),
+      );
+      for (const position of positions) {
+        expect(Math.abs(position.offset)).toBeLessThan(1);
+        expect(Math.abs(position.width)).toBeLessThan(1);
+        expect(position.overflow).toBeLessThanOrEqual(0);
+      }
+    }
+    await page.emulateMedia({ media: "screen" });
+  }
+  await page.emulateMedia({ media: "print" });
+  const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  await page.emulateMedia({ media: "screen" });
+  await page.getByRole("button", { name: "Förhandsgranska & ladda ner PDF" }).click();
+  const preview = page.getByRole("dialog", { name: "Förhandsgranskning av PDF" });
+  await expect(preview.getByRole("img", { name: "Sida 1 av 2" })).toBeVisible({ timeout: 30_000 });
+  await expect(preview.getByRole("img", { name: "Sida 2 av 2" })).toBeVisible();
+});
+
 test("Decimalkomman ligger i rutnätets korsningar", async ({ page }) => {
   for (const path of ["/addition", "/subtraktion"]) {
     await page.goto(path);

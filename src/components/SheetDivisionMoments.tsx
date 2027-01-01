@@ -313,7 +313,9 @@ export function SheetDivisionMoments({
               style={compact ? { gridRow: compactMomentGridRow(index) } : undefined}
             >
               <span className="fraction-add-number">{index + 1})</span>
-              <div className="fraction-add-expression">
+              <div
+                className={`fraction-add-expression${number >= 3 && number <= 12 ? " division-moment-expression--regular" : ""}`}
+              >
                 <Factor factor={task.dividend} />
                 <span>÷</span>
                 <Factor factor={task.divisor} parentheses />

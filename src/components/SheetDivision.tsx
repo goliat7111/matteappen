@@ -262,7 +262,14 @@ export function SheetDivision({
                     </span>
                     {t.remainder > 0 && (
                       <span className="division-remainder">
-                        rest {answers ? t.remainder : "____"}
+                        rest{" "}
+                        {gridded ? (
+                          <span className="division-remainder-line" aria-label="Skriv rest" />
+                        ) : answers ? (
+                          t.remainder
+                        ) : (
+                          "____"
+                        )}
                       </span>
                     )}
                   </div>

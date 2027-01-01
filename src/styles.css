@@ -842,6 +842,9 @@ body {
   font-weight: 600;
   line-height: 1;
 }
+.fraction-add-expression.division-moment-expression--regular {
+  font-weight: 400;
+}
 .fraction-add-expression .fraction-wall-value {
   font-size: 11pt;
 }
@@ -1426,6 +1429,7 @@ body {
 }
 /* Tom ruta med rutnät (elevblad): samma rutnät som addition/subtraktion; facit blir utan. */
 .division-box--grid {
+  container-type: inline-size;
   background-image:
     linear-gradient(to right, var(--sheet-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--sheet-grid) 1px, transparent 1px);
@@ -1546,7 +1550,7 @@ body {
   width: 100%;
   height: 100%;
   grid-template-columns: repeat(var(--division-grid-columns, 9), minmax(0, 1fr));
-  grid-template-rows: repeat(4, 6.5mm);
+  grid-template-rows: repeat(5, 6.5mm);
   align-content: start;
   gap: 0;
 }
@@ -1607,8 +1611,19 @@ body {
   height: 100%;
 }
 .division-box--grid .division-remainder {
-  grid-column: calc(var(--division-columns) + 3) / calc(var(--division-grid-columns, 9) + 1);
-  grid-row: 4;
+  grid-column: calc(var(--division-columns) + 2) / calc(var(--division-grid-columns, 9) + 1);
+  grid-row: 5;
+  align-self: end;
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  line-height: 1;
+  transform: translateY(3px);
+}
+.division-box--grid .division-remainder-line {
+  flex: none;
+  width: calc(200cqw / var(--division-grid-columns, 9));
+  border-bottom: 1px solid currentColor;
 }
 .decimal-shift-working {
   display: flex;

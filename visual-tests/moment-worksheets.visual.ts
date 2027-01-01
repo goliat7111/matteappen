@@ -1,5 +1,55 @@
 import { expect, test } from "@playwright/test";
 
+test("divisionsmoment 3–12 har normalstil på elevblad och facit", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/division");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Nivåbaserat", exact: true }).click();
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  const moment = page.getByRole("combobox", { name: "Moment", exact: true });
+  const sheets = page.locator(".print-area > .a4-page");
+  const expressions = sheets.locator(".fraction-add-expression");
+  await expect(sheets).toHaveCount(2);
+
+  for (let number = 1; number <= 12; number++) {
+    await page.emulateMedia({ media: "screen" });
+    await moment.selectOption(String(number));
+    for (const media of ["screen", "print"] as const) {
+      await page.emulateMedia({ media });
+      await expect(expressions.first()).toHaveCSS("font-weight", number < 3 ? "600" : "400");
+      await expect(sheets.last().locator(".fraction-add-expression").first()).toHaveCSS(
+        "font-weight",
+        number < 3 ? "600" : "400",
+      );
+    }
+  }
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  await page.emulateMedia({ media: "screen" });
+  await page.getByRole("button", { name: "Förhandsgranska & ladda ner PDF" }).click();
+  const preview = page.getByRole("dialog", { name: "Förhandsgranskning av PDF" });
+  await expect(preview.getByText("Förhandsgranskning av PDF · 2 sidor")).toBeVisible({
+    timeout: 30_000,
+  });
+  await preview.getByRole("button", { name: "Stäng" }).click();
+
+  await page.getByLabel("Huvudnivå").selectOption("4");
+  await moment.selectOption("43");
+  await expect(expressions.first()).toHaveCSS("font-weight", "600");
+
+  await page.getByRole("button", { name: "Arbetsblad med flera moment" }).click();
+  await page.getByLabel("3. Division med 1", { exact: true }).check();
+  await page.getByLabel("12. Blandade tabeller", { exact: true }).check();
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+  await expect(sheets).toHaveCount(2);
+  for (const media of ["screen", "print"] as const) {
+    await page.emulateMedia({ media });
+    for (const expression of await expressions.all()) {
+      await expect(expression).toHaveCSS("font-weight", "400");
+    }
+  }
+});
+
 for (const { path, first, second, firstNumber, secondNumber } of [
   {
     path: "/addition",

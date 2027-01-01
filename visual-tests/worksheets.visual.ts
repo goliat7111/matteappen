@@ -20,8 +20,6 @@ async function prepareScreenshot(page: Page) {
     .evaluate((element) => element.remove());
 }
 
-
-
 async function generateWithSeed(button: Locator, sheet: Locator) {
   await expect(button).toHaveAccessibleName("Slumpa");
   const initialContent = await sheet.textContent();
@@ -44,18 +42,9 @@ async function generateWithSeed(button: Locator, sheet: Locator) {
 
   await expect.poll(() => sheet.textContent()).not.toBe(initialContent);
 }
-async function checkSheet(
-  sheet: Locator,
-  gridSelector: string,
-  columns: number,
-  rows: number
-) {
+async function checkSheet(sheet: Locator, gridSelector: string, columns: number, rows: number) {
   await expect
-    .poll(() =>
-      sheet.evaluate((element) =>
-        Number(getComputedStyle(element).zoom)
-      )
-    )
+    .poll(() => sheet.evaluate((element) => Number(getComputedStyle(element).zoom)))
     .toBe(1);
 
   const layout = await sheet.evaluate((element, selector) => {
@@ -400,7 +389,7 @@ test("Addition: tre femsiffriga tal med egen uppställning ryms på åtta rutor"
   await expect(sheets).toHaveCount(2);
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
 
-  await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
+  await page.getByRole("button", { name: "Ej uppställning", exact: true }).click();
   for (const sheet of await sheets.all()) {
     await expect(sheet.locator(".own-setup-task")).toHaveCount(8);
     await expect(sheet).toContainText("av 8");
@@ -497,7 +486,7 @@ test("Addition: tre femsiffriga tal med egen uppställning ryms på åtta rutor"
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
   await page.getByRole("button", { name: "3 tal", exact: true }).click();
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
-  await page.getByRole("button", { name: "Växla till uppställning" }).click();
+  await page.getByRole("button", { name: "Uppställning", exact: true }).click();
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
 });
 
@@ -648,7 +637,7 @@ test("Tre decimaler använder fyrsiffriga termer utan att ändra två decimaler"
   await expect(page.getByLabel("Siffror från")).toHaveValue("4");
   await expect(page.getByLabel("Siffror till")).toHaveValue("4");
 
-  await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
+  await page.getByRole("button", { name: "Ej uppställning", exact: true }).click();
   const expressions = await page.locator(".print-area .own-setup-expression").allTextContents();
   expect(expressions).toHaveLength(12);
   for (const expression of expressions) {
@@ -717,7 +706,7 @@ test("SheetAddSub: egen uppställning med och utan rutnät samt facit", async ({
     }),
     sheets.first(),
   );
-  await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
+  await page.getByRole("button", { name: "Ej uppställning", exact: true }).click();
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(2);
   const sheet = sheets.first();
@@ -813,7 +802,7 @@ for (const { moment, terms, ownSetup, name } of [
     const sheets = page.locator(".print-area > .a4-page.addsub-page");
     await expect(sheets.first().locator(".own-setup-task")).toHaveCount(8);
     await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
-    if (ownSetup) await page.getByRole("button", { name: "Växla till Ej uppst." }).click();
+    if (ownSetup) await page.getByRole("button", { name: "Ej uppställning", exact: true }).click();
     await page.getByRole("button", { name: "Elevblad + facit" }).click();
     await expect(sheets).toHaveCount(2);
     const sheet = sheets.first();
@@ -912,7 +901,7 @@ test("Layoutskydd: division med uppställning och facit", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   const sheets = page.locator(".print-area > .a4-page.division-twelve-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await page.getByRole("button", { name: "Växla till uppställning" }).click();
+  await page.getByRole("button", { name: "Uppställning", exact: true }).click();
   await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
   await page.getByRole("button", { name: "Elevblad + facit" }).click();
   await expect(sheets).toHaveCount(2);
@@ -937,7 +926,7 @@ test("Layoutskydd: division Clean med två elevblad och facit", async ({ page })
   await page.waitForLoadState("networkidle");
   const sheets = page.locator(".print-area > .a4-page.division-twelve-page");
   await expect(sheets.first().locator(".own-setup-task")).toHaveCount(12);
-  await page.getByRole("button", { name: "Växla till uppställning" }).click();
+  await page.getByRole("button", { name: "Uppställning", exact: true }).click();
   await generateWithSeed(page.locator("button.randomize-button"), sheets.first());
   await page.getByRole("button", { name: "Clean", exact: true }).click();
   await page.getByRole("button", { name: "Elevblad + facit" }).click();

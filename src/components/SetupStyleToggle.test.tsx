@@ -8,8 +8,8 @@ describe("SetupStyleToggle", () => {
       <SetupStyleToggle ownSetup={false} onChange={() => {}} showClean={false} />,
     );
 
-    expect(markup).toContain('aria-label="Växla till Ej uppst."');
-    expect(markup).toContain(">Ej uppst.</button>");
+    expect(markup).toContain(">Ej uppställning</button>");
+    expect(markup).not.toContain('aria-label="Växla till');
     expect(markup).not.toContain("aria-pressed");
   });
 
@@ -18,8 +18,8 @@ describe("SetupStyleToggle", () => {
       <SetupStyleToggle ownSetup onChange={() => {}} showClean={false} />,
     );
 
-    expect(markup).toContain('aria-label="Växla till uppställning"');
-    expect(markup).toContain(">Uppst.</button>");
+    expect(markup).toContain(">Uppställning</button>");
+    expect(markup).not.toContain('aria-label="Växla till');
     expect(markup).not.toContain("aria-pressed");
   });
 
@@ -36,7 +36,7 @@ describe("SetupStyleToggle", () => {
 
   it("places a Clean toggle beside the setup style button", () => {
     const markup = renderToStaticMarkup(<SetupStyleToggle ownSetup onChange={() => {}} />);
-    const setupIndex = markup.indexOf(">Uppst.</button>");
+    const setupIndex = markup.indexOf(">Uppställning</button>");
     const cleanIndex = markup.indexOf(">Clean</button>");
 
     expect(setupIndex).toBeGreaterThan(-1);
@@ -82,8 +82,8 @@ describe("SetupStyleToggle", () => {
     const markup = renderToStaticMarkup(<SetupStyleToggle showSetupStyle={false} showClean />);
 
     expect(markup).toContain(">Clean</button>");
-    expect(markup).not.toContain(">Uppst.</button>");
-    expect(markup).not.toContain(">Ej uppst.</button>");
+    expect(markup).not.toContain(">Uppställning</button>");
+    expect(markup).not.toContain(">Ej uppställning</button>");
   });
 
   it("reflects the controlled Clean selection", () => {
@@ -100,7 +100,7 @@ describe("SetupStyleToggle", () => {
       <SetupStyleToggle ownSetup onChange={() => {}} showClean={false} />,
     );
 
-    expect(markup).toContain(">Uppst.</button>");
+    expect(markup).toContain(">Uppställning</button>");
     expect(markup).not.toContain(">Clean</button>");
   });
 
