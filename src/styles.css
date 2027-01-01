@@ -1368,7 +1368,33 @@ body {
   gap: 3mm;
   height: 9mm;
   font-size: 20px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.moment-large-task-font .own-setup-expression {
+  font-size: calc(20px + 2pt);
+}
+.moment-large-task-font .addsub-expression {
+  font-size: calc(15px + 2pt);
+}
+.moment-large-task-font .addsub-setup {
+  font-size: calc(18px + 2pt);
+}
+.moment-large-task-font .fraction-add-expression,
+.moment-large-task-font .fraction-add-expression .fraction-wall-value {
+  font-size: calc(11pt + 2pt);
+}
+.moment-large-task-font .fraction-add-expression {
+  align-items: flex-end;
+  padding-bottom: 1mm;
+}
+.moment-large-task-font .division-quotient-answer-line {
+  height: 1.6mm;
+  margin-bottom: -0.2mm;
+  border-bottom: 0.3mm solid #222;
+}
+.moment-large-task-font .grid-sheet .relative {
+  font-size: calc(20px + 2pt) !important;
 }
 .division-note {
   font-size: 12px;
@@ -1403,6 +1429,10 @@ body {
   align-items: center;
   justify-content: center;
 }
+.division-box--setup-top {
+  align-items: flex-start;
+  padding-top: 3mm;
+}
 /* Tom ruta med rutnät (elevblad): samma rutnät som addition/subtraktion; facit blir utan. */
 .division-box--grid {
   background-image:
@@ -1416,7 +1446,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 3mm;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 20px;
 }
 .division-fraction {
@@ -1478,7 +1509,8 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 1mm;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 .decimal-shift-visual {
   display: grid;
@@ -1783,7 +1815,8 @@ body {
 }
 .addsub-setup {
   display: grid;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 18px;
   grid-auto-rows: auto;
 }
@@ -1867,7 +1900,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2mm;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 16px;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -1928,7 +1962,8 @@ body {
   height: 100%;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   grid-template-rows: repeat(9, minmax(0, 1fr));
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 16px;
 }
 .mixed-division-setup > span {
@@ -2036,7 +2071,8 @@ body {
   align-items: center;
   justify-content: center;
   border: 0.3mm solid var(--sheet-grid-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 4mm;
 }
 .pyramid-cell.is-filled {
@@ -2358,7 +2394,7 @@ body {
   flex: 1 1 0;
   align-items: flex-end;
   padding-left: 6mm;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 17px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -2630,7 +2666,7 @@ body {
   display: flex;
   align-items: baseline;
   gap: 3mm;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 17px;
   font-variant-numeric: tabular-nums;
 }

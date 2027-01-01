@@ -73,8 +73,19 @@ describe("Progressionsserie på arbetsblad", () => {
     );
     expect(sheet).not.toContain("short-division");
     expect(sheet).not.toContain("Räkna med kort division");
-    expect(sheet.match(/aria-label="Skriv svar"/g)).toHaveLength(3);
-    expect(sheet).toContain("Decimalkommat flyttas 1 steg åt vänster");
+    expect(sheet).not.toContain("Dividera med 10, 100 eller 1 000");
+    expect(sheet).not.toContain("Decimalkommat flyttas");
+    expect(sheet).not.toContain("decimal-shift-left");
+    expect(sheet).not.toContain("decimal-shift-down");
+    expect(sheet).not.toContain('aria-label="Skriv svar"');
+
+    const setupSheet = renderToStaticMarkup(
+      <SheetDivision tasks={tasks} answers={false} ownSetup />,
+    );
+    expect(setupSheet.match(/class="short-division"/g)).toHaveLength(3);
+    expect(setupSheet).not.toContain("decimal-shift-working");
+    expect(setupSheet).not.toContain("Decimalkommat flyttas");
+    expect(setupSheet).toContain("division-box--setup-top");
   });
 
   it("behåller ordning och numrering över två sidor i båda uppställningarna", () => {

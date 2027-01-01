@@ -338,6 +338,8 @@ export function generateDivisionMoment(
       },
     };
   };
+  let moment38Row = -1;
+  let moment38Denominators = [10, 100, 1000];
   return Array.from({ length: count }, (_, index) => {
     if (moment === DIVISION_MOMENT_34A) {
       const b = rand(2, 9);
@@ -426,9 +428,23 @@ export function generateDivisionMoment(
       return whole(b * q + r, b, r || undefined);
     }
     if (moment === 38) {
-      const b = pick([10, 100, 1000]);
+      const row = Math.floor(index / 3);
+      if (row !== moment38Row) {
+        moment38Denominators = [...moment38Denominators];
+        for (let i = moment38Denominators.length - 1; i > 0; i--) {
+          const swapIndex = Math.floor(random() * (i + 1));
+          [moment38Denominators[i], moment38Denominators[swapIndex]] = [
+            moment38Denominators[swapIndex]!,
+            moment38Denominators[i]!,
+          ];
+        }
+        moment38Row = row;
+      }
+      const b = moment38Denominators[index % 3]!;
       const places = b === 10 ? 1 : b === 100 ? 2 : 3;
-      return decimalSetup(rand(101, 999), 0, b, places, places);
+      const digitCount = 2 + Math.floor((index * 4) / count);
+      const a = rand(10 ** (digitCount - 1), 10 ** digitCount - 1);
+      return decimalSetup(a, 0, b, places, places);
     }
     if (moment === 39 || moment === 40) {
       const candidates = range(11, 99).flatMap((a) =>

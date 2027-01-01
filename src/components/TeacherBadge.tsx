@@ -1,4 +1,4 @@
-import teacherBadge from "@/assets/magnus-lararmarke.svg.asset.json";
+import teacherBadge from "@/assets/magnus-lararmarke.png";
 
 /**
  * Magnus lärarmärke.
@@ -9,7 +9,7 @@ import teacherBadge from "@/assets/magnus-lararmarke.svg.asset.json";
 export function TeacherBadge() {
   return (
     <img
-      src={teacherBadge.url}
+      src={teacherBadge}
       alt="Magnus Larssons lärarmärke"
       width={56}
       height={76}

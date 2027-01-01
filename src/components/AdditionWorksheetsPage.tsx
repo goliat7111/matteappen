@@ -2,6 +2,7 @@ import { RandomizeButton } from "@/components/RandomizeButton";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { ArrowLeft, FileDown, Printer } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ADDITION_GROUPS, ADDITION_MOMENTS } from "@/lib/addition-moments";
 import {
   ADDITION_WORKSHEET_GROUPS,
@@ -26,6 +27,15 @@ import { ZoomControls } from "./ZoomControls";
 type Mode = "group" | "series" | "custom";
 const buttonClass = (selected: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm font-medium ${selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-accent"}`;
+
+function shuffleTasks<T>(values: readonly T[]): T[] {
+  const result = [...values];
+  for (let index = result.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swapIndex]] = [result[swapIndex]!, result[index]!];
+  }
+  return result;
+}
 
 function Worksheet({
   page,
@@ -100,6 +110,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
   const [pageCount, setPageCount] = useState("1");
   const [countOverrides, setCountOverrides] = useState<Record<number, string>>({});
   const [pages, setPages] = useState<AdditionWorksheet[]>([]);
+  const [scrambled, setScrambled] = useState(false);
   const [ownSetup, setOwnSetup] = useState(false);
   const [ownGrid, setOwnGrid] = useState(true);
   const [content, setContent] = useState<PrintContent>("sheet");
@@ -160,51 +171,61 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
         : [],
     [selected, validPageCount, pageCountValue, perPage, countOverrides],
   );
-  const create = useCallback(() => {
-    if (mode === "custom" && selected.length === 0) {
-      setPages([]);
-      setError("");
-      return;
-    }
-    if (!validPageCount) {
-      setPages([]);
-      setError(`Ange mellan ${minPageCount} och ${maxPageCount} sidor.`);
-      return;
-    }
-    try {
-      let next: AdditionWorksheet[];
-      if (mode === "custom") {
-        next = createAdditionWorksheets(selections, Math.random, pageCountValue);
-      } else {
-        const groups =
-          mode === "group"
-            ? [ADDITION_WORKSHEET_GROUPS[groupIndex]!]
-            : additionWorksheetSeries(groupIndex);
-        next = groups.flatMap((item) =>
-          createAdditionWorksheets(
-            distributeAdditionMoments(
-              item.moments,
-              pageCountValue * additionWorksheetPageSize(item.layout),
-            ),
-          ),
-        );
+  const create = useCallback(
+    (scrambleMode = scrambled) => {
+      if (mode === "custom" && selected.length === 0) {
+        setPages([]);
+        setError("");
+        return;
       }
-      setPages(next);
-      setError("");
-    } catch (cause) {
-      setPages([]);
-      setError(cause instanceof Error ? cause.message : "Arbetsbladen kunde inte skapas.");
-    }
-  }, [
-    mode,
-    groupIndex,
-    selected,
-    selections,
-    pageCountValue,
-    validPageCount,
-    minPageCount,
-    maxPageCount,
-  ]);
+      if (!validPageCount) {
+        setPages([]);
+        setError(`Ange mellan ${minPageCount} och ${maxPageCount} sidor.`);
+        return;
+      }
+      try {
+        let next: AdditionWorksheet[];
+        if (mode === "custom") {
+          next = createAdditionWorksheets(selections, Math.random, pageCountValue);
+        } else {
+          const groups =
+            mode === "group"
+              ? [ADDITION_WORKSHEET_GROUPS[groupIndex]!]
+              : additionWorksheetSeries(groupIndex);
+          next = groups.flatMap((item) =>
+            createAdditionWorksheets(
+              distributeAdditionMoments(
+                item.moments,
+                pageCountValue * additionWorksheetPageSize(item.layout),
+              ),
+            ),
+          );
+        }
+        if (scrambleMode) {
+          next = next.map((page) => ({
+            ...page,
+            tasks: shuffleTasks(page.tasks),
+          }));
+        }
+        setPages(next);
+        setError("");
+      } catch (cause) {
+        setPages([]);
+        setError(cause instanceof Error ? cause.message : "Arbetsbladen kunde inte skapas.");
+      }
+    },
+    [
+      mode,
+      groupIndex,
+      selected,
+      selections,
+      pageCountValue,
+      validPageCount,
+      minPageCount,
+      maxPageCount,
+      scrambled,
+    ],
+  );
 
   useEffect(() => {
     create();
@@ -407,7 +428,26 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
               </fieldset>
               {selections.length > 0 && (
                 <fieldset className="space-y-2">
-                  <legend className="mb-2 text-sm font-medium">Antal uppgifter per moment</legend>
+                  <legend className="mb-2 flex items-start gap-1 text-sm font-medium">
+                    <span>Antal uppgifter per moment</span>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label="Information om antalet uppgifter per moment"
+                          className="relative -top-1 inline-flex size-5 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        >
+                          <span className="flex size-3.5 items-center justify-center rounded-full bg-info font-serif text-[10px] font-bold leading-none text-sheet-paper">
+                            i
+                          </span>
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent side="top" align="end" className="z-[60] text-sm">
+                        Ändra antalet för att betona valda moment. Uppgifterna måste rymmas på de
+                        valda sidorna.
+                      </PopoverContent>
+                    </Popover>
+                  </legend>
                   {selections.map(({ moment, count }) => (
                     <label key={moment} className="flex items-center justify-between gap-2 text-xs">
                       <span>Moment {moment}</span>
@@ -429,10 +469,17 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                       />
                     </label>
                   ))}
-                  <p className="text-xs text-muted-foreground">
-                    Ändra antalet för att betona valda moment. Uppgifterna måste rymmas på de valda
-                    sidorna.
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextScrambled = !scrambled;
+                      setScrambled(nextScrambled);
+                      create(nextScrambled);
+                    }}
+                    className="mode-toggle-button w-full rounded-md px-3 py-2 text-sm font-semibold"
+                  >
+                    {scrambled ? "Unscramble" : "Scramble"}
+                  </button>
                 </fieldset>
               )}
             </>
@@ -450,7 +497,7 @@ export function AdditionWorksheetsPage({ onBack }: { onBack: () => void }) {
                 onChange={(event) => setPageCount(event.target.value)}
               />
             </label>
-            <RandomizeButton onClick={create} />
+            <RandomizeButton onClick={() => create()} />
           </div>
           {pages.length > 0 &&
             (pages[0]!.layout === "setup" || pages[0]!.layout === "three-terms") && (

@@ -28,15 +28,15 @@ describe("Problem", () => {
       /grid-column:9 \/ 11;grid-row:3;border-bottom:2px solid var\(--sheet-ink\)/,
     );
     expect(markup).toMatch(
-      /class="flex items-center justify-center font-mono text-\[9px\] font-bold text-sheet-answer" style="grid-column:\d+;grid-row:4;height:100%">1<\/div>/,
+      /class="flex items-center justify-center font-sans tabular-nums text-\[9px\] font-bold text-sheet-answer" style="grid-column:\d+;grid-row:4;height:100%">1<\/div>/,
     );
     expect(markup).not.toMatch(
-      /class="flex items-center justify-center font-mono text-\[9px\] font-bold text-sheet-answer" style="grid-column:\d+;grid-row:7/,
+      /class="flex items-center justify-center font-sans tabular-nums text-\[9px\] font-bold text-sheet-answer" style="grid-column:\d+;grid-row:7/,
     );
     expect(markup).toMatch(/grid-row:7;border-top:2px solid var\(--sheet-ink\)/);
     expect(markup).toMatch(/grid-column:\d+;grid-row:7;height:100%;font-size:5mm/);
     expect(markup).toContain(
-      'class="flex items-center justify-center font-mono text-[9px] font-bold text-sheet-answer"',
+      'class="flex items-center justify-center font-sans tabular-nums text-[9px] font-bold text-sheet-answer"',
     );
     expect(markup).toContain(
       "grid-template-rows:minmax(5mm, 1fr) minmax(5mm, 1fr) minmax(5mm, 1fr) 3mm minmax(5mm, 1fr) minmax(5mm, 1fr) minmax(5mm, 1fr) minmax(5mm, 1fr) minmax(5mm, 1fr)",

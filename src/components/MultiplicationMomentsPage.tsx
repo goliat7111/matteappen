@@ -130,6 +130,7 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
           compact={moment <= MULTIPLICATION_GROUPS[1].last && tasks.length === 45}
           showConversion={moment === 45}
           showFractionWorking={(moment >= 42 && moment <= 45) || moment === 49}
+          moment={moment}
         />
       );
     if (!setups.length) return null;
@@ -148,6 +149,7 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
           showHeader={page === 0}
           startIndex={page * 6}
           scoreTotal={setups.length}
+          moment={moment}
         />
       ) : (
         <SheetSetup
@@ -160,6 +162,7 @@ export function MultiplicationMomentsPage({ onBack }: { onBack: () => void }) {
           showHeader={page === 0}
           startIndex={page * 6}
           scoreTotal={setups.length}
+          moment={moment}
         />
       );
     if (clean && !answers)

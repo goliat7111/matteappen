@@ -56,7 +56,7 @@ export function Sheet102({
                 {block.map((t, ti) => (
                   <div
                     key={ti}
-                    className={`flex items-end font-mono leading-none tabular-nums ${count === 100 ? "text-[18px]" : "text-[17px]"}`}
+                    className={`flex items-end font-sans leading-none tabular-nums ${count === 100 ? "text-[18px]" : "text-[17px]"}`}
                     style={fill ? { flex: "1 1 0" } : { height: "6.4mm" }}
                   >
                     <span className="w-6 text-right">{t.a}</span>

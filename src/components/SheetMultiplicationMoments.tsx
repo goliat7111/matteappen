@@ -154,6 +154,7 @@ export function SheetMultiplicationMoments({
   compact = false,
   showConversion = false,
   showFractionWorking = showConversion,
+  moment,
 }: {
   tasks: readonly ExpressionTask[];
   answers: boolean;
@@ -161,10 +162,13 @@ export function SheetMultiplicationMoments({
   compact?: boolean;
   showConversion?: boolean;
   showFractionWorking?: boolean;
+  moment?: number;
 }) {
   const showGroups = tasks.some((task) => task.groups);
   return (
-    <div className="a4-page fraction-add-page">
+    <div
+      className={`a4-page fraction-add-page${moment !== undefined && moment >= 1 && moment <= 12 ? " moment-large-task-font" : ""}`}
+    >
       <SheetHeader
         title={answers ? "Multiplikation – Facit" : "Multiplikation"}
         subtitle={showGroups ? "Lika stora grupper" : "Multiplikation"}

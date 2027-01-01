@@ -172,6 +172,7 @@ export function SheetAddSub({
   startIndex = 0,
   scoreTotal = tasks.length,
   subtitleOverride,
+  moment,
 }: {
   tasks: AddSubTask[];
   answers: boolean;
@@ -184,6 +185,7 @@ export function SheetAddSub({
   startIndex?: number;
   scoreTotal?: number;
   subtitleOverride?: string;
+  moment?: number;
 }) {
   const op = tasks[0]?.op ?? "add";
   const title = op === "add" ? "Addition" : "Subtraktion";
@@ -206,7 +208,7 @@ export function SheetAddSub({
   const setupGrid = SETUP_GRID;
   return (
     <div
-      className={`a4-page addsub-page${progressionThreeTerms ? " addsub-page--three-terms" : ""}${wideOwnSetup ? " addsub-page--wide-own" : ""}${progressionThreeTerms && cleanProgressionLayout ? " addsub-page--six-tasks" : ""}${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}`}
+      className={`a4-page addsub-page${progressionThreeTerms ? " addsub-page--three-terms" : ""}${wideOwnSetup ? " addsub-page--wide-own" : ""}${progressionThreeTerms && cleanProgressionLayout ? " addsub-page--six-tasks" : ""}${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}${moment !== undefined && moment >= 1 && moment <= 12 ? " moment-large-task-font" : ""}`}
     >
       {showHeader && (
         <SheetHeader

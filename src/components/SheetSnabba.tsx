@@ -24,7 +24,7 @@ export function SheetSnabba({ exercises, answers }: { exercises: MulTask[][]; an
               {tasks.map((t, ti) => (
                 <li
                   key={ti}
-                  className="flex items-end font-mono text-[16px] leading-none tabular-nums text-sheet-ink"
+                  className="flex items-end font-sans text-[16px] leading-none tabular-nums text-sheet-ink"
                 >
                   <span className="w-7 text-right">{t.a}</span>
                   <span className="w-5 text-center">·</span>

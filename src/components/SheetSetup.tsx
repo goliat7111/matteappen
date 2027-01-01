@@ -18,6 +18,7 @@ export function SheetSetup({
   showHeader = true,
   startIndex = 0,
   scoreTotal = Math.min(tasks.length, 12),
+  moment,
 }: {
   tasks: SetupTask[];
   answers: boolean;
@@ -28,12 +29,13 @@ export function SheetSetup({
   showHeader?: boolean;
   startIndex?: number;
   scoreTotal?: number;
+  moment?: number;
 }) {
   const shown = tasks.slice(0, 12);
 
   return (
     <div
-      className={`a4-page exercise-twelve-page${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}`}
+      className={`a4-page exercise-twelve-page${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}${moment !== undefined && moment >= 1 && moment <= 12 ? " moment-large-task-font" : ""}`}
     >
       {showHeader && (
         <SheetHeader
@@ -239,7 +241,7 @@ export function Problem({
             carryValues.map((value, index) => (
               <div
                 key={`mul-cr${index}`}
-                className="multiplication-carry-digit flex items-center justify-center font-mono text-[9px] font-bold text-sheet-answer"
+                className="multiplication-carry-digit flex items-center justify-center font-sans tabular-nums text-[9px] font-bold text-sheet-answer"
                 style={{
                   gridColumn: carryColumn + (index % 2),
                   gridRow: Math.floor(index / 2) + 1,
@@ -253,7 +255,7 @@ export function Problem({
             L.additionCarries.map((c, i) => (
               <div
                 key={`add-cr${i}`}
-                className="flex items-center justify-center font-mono text-[9px] font-bold text-sheet-answer"
+                className="flex items-center justify-center font-sans tabular-nums text-[9px] font-bold text-sheet-answer"
                 style={{
                   gridColumn: operationCol(i + 2),
                   gridRow: additionCarryRowIdx,
@@ -299,7 +301,7 @@ function Cell({
   return (
     <div
       className={[
-        "relative flex items-center justify-center font-mono tabular-nums text-[20px] text-sheet-ink",
+        "relative flex items-center justify-center font-sans tabular-nums text-[20px] text-sheet-ink",
         answer ? "font-bold text-sheet-answer" : "",
       ].join(" ")}
       style={{ gridColumn: col, gridRow: row, height: "100%", fontSize }}

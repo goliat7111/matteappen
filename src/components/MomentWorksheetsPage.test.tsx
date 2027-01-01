@@ -80,9 +80,11 @@ describe("arbetsbladens momentlayouter", () => {
     expect(key).toContain("short-division");
 
     const sheet = divisionSheet([38, 13], false);
-    expect(sheet).toContain("decimal-shift-working");
-    expect(sheet).toContain("Skriv svar");
-    expect(sheet).toContain("Vid division med 10, 100 och 1 000");
+    expect(sheet).not.toContain("decimal-shift-working");
+    expect(sheet).toContain("division-box--setup-top");
+    expect(sheet).toContain("short-division");
+    expect(sheet).not.toContain("Skriv svar");
+    expect(sheet).not.toContain("Vid division med 10, 100 och 1 000");
   });
 
   it("skiljer delnings- och innehållsdivision åt vid varje uppgift", () => {

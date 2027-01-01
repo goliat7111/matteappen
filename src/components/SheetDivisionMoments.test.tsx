@@ -20,6 +20,20 @@ const render = (
   );
 
 describe("divisionsmomentens blad", () => {
+  it("placerar kvotens svarslinje i nederkant för moment 1–12", () => {
+    const tasks: DivisionMomentTask[] = [
+      {
+        dividend: { kind: "decimal", value: 6, decimals: 0 },
+        divisor: { kind: "decimal", value: 2, decimals: 0 },
+      },
+    ];
+
+    const markup = render(tasks, 1, false);
+
+    expect(markup).toContain("moment-large-task-font");
+    expect(markup).toContain('class="fraction-add-answer-line division-quotient-answer-line"');
+  });
+
   it.each([false, true])("placerar 45 uppgifter i tre block (facit: %s)", (answers) => {
     const tasks: DivisionMomentTask[] = Array.from({ length: 45 }, () => ({
       dividend: { kind: "decimal", value: 6, decimals: 0 },

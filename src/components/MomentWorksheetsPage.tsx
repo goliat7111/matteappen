@@ -2,6 +2,7 @@ import { RandomizeButton } from "@/components/RandomizeButton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TeacherBadge } from "@/components/TeacherBadge";
 import { ArrowLeft, FileDown, Printer } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SUBTRACTION_GROUPS, SUBTRACTION_MOMENTS } from "@/lib/subtraction-moments";
 import { MULTIPLICATION_GROUPS, MULTIPLICATION_MOMENTS } from "@/lib/multiplication-moments";
 import {
@@ -38,6 +39,15 @@ const TITLES: Record<WorksheetOperation, string> = {
   mul: "Multiplikation",
   div: "Division",
 };
+
+function shuffleTasks<T>(values: readonly T[]): T[] {
+  const result = [...values];
+  for (let index = result.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swapIndex]] = [result[swapIndex]!, result[index]!];
+  }
+  return result;
+}
 
 export function MomentWorksheetSheet({
   page,
@@ -191,6 +201,7 @@ export function MomentWorksheetsPage({
   const [pageCount, setPageCount] = useState("1");
   const [overrides, setOverrides] = useState<Record<string, string>>({});
   const [pages, setPages] = useState<MomentWorksheet[]>([]);
+  const [scrambled, setScrambled] = useState(false);
   const [ownSetup, setOwnSetup] = useState(operation === "div");
   const [ownGrid, setOwnGrid] = useState(true);
   const [content, setContent] = useState<PrintContent>("sheet");
@@ -258,25 +269,35 @@ export function MomentWorksheetsPage({
         : [],
     [selected, validPages, count, perPage, overrides],
   );
-  const create = useCallback(() => {
-    if (!selected.length) {
-      setPages([]);
-      setError("");
-      return;
-    }
-    if (!validPages) {
-      setPages([]);
-      setError(`Ange mellan ${minPages} och ${maxPages} sidor.`);
-      return;
-    }
-    try {
-      setPages(createMomentWorksheets(operation, selections, count));
-      setError("");
-    } catch (cause) {
-      setPages([]);
-      setError(cause instanceof Error ? cause.message : "Arbetsbladen kunde inte skapas.");
-    }
-  }, [selected, validPages, minPages, maxPages, operation, selections, count]);
+  const create = useCallback(
+    (scrambleMode = scrambled) => {
+      if (!selected.length) {
+        setPages([]);
+        setError("");
+        return;
+      }
+      if (!validPages) {
+        setPages([]);
+        setError(`Ange mellan ${minPages} och ${maxPages} sidor.`);
+        return;
+      }
+      try {
+        let next = createMomentWorksheets(operation, selections, count);
+        if (scrambleMode) {
+          next = next.map((page) => ({
+            ...page,
+            tasks: shuffleTasks(page.tasks),
+          }));
+        }
+        setPages(next);
+        setError("");
+      } catch (cause) {
+        setPages([]);
+        setError(cause instanceof Error ? cause.message : "Arbetsbladen kunde inte skapas.");
+      }
+    },
+    [selected, validPages, minPages, maxPages, operation, selections, count, scrambled],
+  );
   useEffect(() => create(), [create]);
   useEffect(
     () => () => {
@@ -413,7 +434,26 @@ export function MomentWorksheetsPage({
           </fieldset>
           {selections.length > 0 && (
             <fieldset className="space-y-2">
-              <legend className="mb-2 text-sm font-medium">Antal uppgifter per moment</legend>
+              <legend className="mb-2 flex items-start gap-1 text-sm font-medium">
+                <span>Antal uppgifter per moment</span>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="Information om antalet uppgifter per moment"
+                      className="relative -top-1 inline-flex size-5 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <span className="flex size-3.5 items-center justify-center rounded-full bg-info font-serif text-[10px] font-bold leading-none text-sheet-paper">
+                        i
+                      </span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent side="top" align="end" className="z-[60] text-sm">
+                    Ändra antalet för att betona valda moment. Uppgifterna måste rymmas på de valda
+                    sidorna.
+                  </PopoverContent>
+                </Popover>
+              </legend>
               {selections.map((item) => (
                 <label
                   key={item.moment}
@@ -438,10 +478,17 @@ export function MomentWorksheetsPage({
                   />
                 </label>
               ))}
-              <p className="text-xs text-muted-foreground">
-                Ändra antalet för att betona valda moment. Uppgifterna måste rymmas på de valda
-                sidorna.
-              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextScrambled = !scrambled;
+                  setScrambled(nextScrambled);
+                  create(nextScrambled);
+                }}
+                className="mode-toggle-button w-full rounded-md px-3 py-2 text-sm font-semibold"
+              >
+                {scrambled ? "Unscramble" : "Scramble"}
+              </button>
             </fieldset>
           )}
           <div className="flex items-center gap-2">
@@ -457,7 +504,7 @@ export function MomentWorksheetsPage({
                 onChange={(event) => setPageCount(event.target.value)}
               />
             </label>
-            <RandomizeButton onClick={create} />
+            <RandomizeButton onClick={() => create()} />
           </div>
           {layout?.endsWith("-setup") && (
             <fieldset>

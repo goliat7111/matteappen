@@ -207,6 +207,7 @@ export function AdditionMomentsPage({
             showHeader={index === 0}
             startIndex={index * pageSize}
             scoreTotal={setupTasks.length}
+            moment={moment}
           />
         ));
       }
@@ -217,6 +218,7 @@ export function AdditionMomentsPage({
           ownSetup={ownSetup}
           ownGrid={ownGrid}
           cleanProgressionLayout={cleanProgressionLayout}
+          moment={moment}
         />
       );
     }

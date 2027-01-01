@@ -286,7 +286,9 @@ export function SheetDivisionMoments({
       ? "Läs texten vid varje uppgift. Ska föremålen fördelas i ett visst antal grupper eller delas i grupper med lika många i varje?"
       : `Beräkna kvoten. Visa hur du tänker.${tasks.some((task) => task.precision !== undefined) ? " Avrunda svaret där det står." : ""}`;
   return (
-    <div className="a4-page fraction-add-page">
+    <div
+      className={`a4-page fraction-add-page${moment >= 1 && moment <= 12 ? " moment-large-task-font" : ""}`}
+    >
       <SheetHeader
         title={answers ? "Division – Facit" : "Division"}
         subtitle={subtitleOverride ?? `${moment}. ${label}`}
@@ -325,7 +327,10 @@ export function SheetDivisionMoments({
                     exactDecimal(result.n, result.d)
                   )
                 ) : (
-                  <span className="fraction-add-answer-line" aria-label="Skriv svar" />
+                  <span
+                    className={`fraction-add-answer-line${number >= 1 && number <= 12 ? " division-quotient-answer-line" : ""}`}
+                    aria-label="Skriv svar"
+                  />
                 )}
               </div>
               {(number === 44 || (mixed && number === 43)) && (

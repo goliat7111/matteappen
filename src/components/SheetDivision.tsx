@@ -19,21 +19,25 @@ function DecimalShiftWorking({
     <div className="decimal-shift-working" aria-label={`${dividendText} delat med ${divisorText}`}>
       <div className="decimal-shift-visual">
         <span>{dividendText}</span>
-        <span className="decimal-shift-down" aria-hidden="true">
-          ↓
-        </span>
+        {answers && (
+          <span className="decimal-shift-down" aria-hidden="true">
+            ↓
+          </span>
+        )}
         {answers ? (
           <span className="decimal-shift-result">{quotientText}</span>
         ) : (
           <span className="division-answer" aria-label="Skriv svar" />
         )}
       </div>
-      <p className="decimal-shift-explanation">
-        <span className="decimal-shift-left" aria-hidden="true">
-          ←
-        </span>
-        Decimalkommat flyttas {places} steg åt vänster.
-      </p>
+      {answers && (
+        <p className="decimal-shift-explanation">
+          <span className="decimal-shift-left" aria-hidden="true">
+            ←
+          </span>
+          Decimalkommat flyttas {places} steg åt vänster.
+        </p>
+      )}
     </div>
   );
 }
@@ -120,9 +124,9 @@ export function SheetDivision({
             ? "Facit. Uppställningen visar talet efter att du förlängt eller förkortat."
             : `Facit med kort division. Små siffror visar överförda rester.${extra ? " Tillagda nollor i rött." : ""}`
     : onlyDecimalShift
-      ? "Dividera med 10, 100 eller 1 000 genom att flytta decimalkommat 1, 2 eller 3 steg åt vänster. Skriv svaret på linjen."
+      ? ""
       : hasDecimalShift
-        ? `Vid division med 10, 100 och 1 000 flyttas decimalkommat åt vänster.${ownSetup ? " Skriv din egen uppställning för övriga uppgifter." : " Räkna övriga uppgifter med kort division."}`
+        ? `Räkna uppgifterna i rutorna.${ownSetup ? " Skriv din egen uppställning för övriga uppgifter." : ""}`
         : extend
           ? "Förläng eller förkorta så att nämnaren blir ett heltal, och räkna sedan i huvudet. Visa gärna hur du tänker."
           : clean
@@ -164,10 +168,10 @@ export function SheetDivision({
         </div>
         {!(clean && !answers) && (
           <div
-            className={`exercise-twelve-box division-box${ownSetup && !answers && !t.decimalShiftPlaces ? " division-box--grid" : ""}`}
+            className={`exercise-twelve-box division-box${ownSetup && !answers && !t.decimalShiftPlaces ? " division-box--grid" : ""}${ownSetup && !answers && t.decimalShiftPlaces ? " division-box--setup-top" : ""}`}
           >
-            {(answers || !ownSetup || t.decimalShiftPlaces) &&
-              (t.decimalShiftPlaces ? (
+            {(answers || ownSetup) &&
+              (t.decimalShiftPlaces && answers ? (
                 <DecimalShiftWorking
                   places={t.decimalShiftPlaces}
                   dividendText={dividendText}
@@ -241,7 +245,7 @@ export function SheetDivision({
           Uppgifterna följer en progression. Ange rest där divisionen inte går jämnt ut.
         </p>
       )}
-      <p className="own-setup-instruction">{instruction}</p>
+      {instruction && <p className="own-setup-instruction">{instruction}</p>}
       <div className="exercise-twelve-grid">{renderedTasks}</div>
     </div>
   );

@@ -11,6 +11,7 @@ export function SheetOwnSetup({
   showHeader = true,
   startIndex = 0,
   scoreTotal = Math.min(tasks.length, 12),
+  moment,
 }: {
   tasks: SetupTask[];
   answers: boolean;
@@ -19,12 +20,13 @@ export function SheetOwnSetup({
   showHeader?: boolean;
   startIndex?: number;
   scoreTotal?: number;
+  moment?: number;
 }) {
   const shown = tasks.slice(0, 12);
 
   return (
     <div
-      className={`a4-page exercise-twelve-page${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}`}
+      className={`a4-page exercise-twelve-page${clean && !answers ? " clean-worksheet" : ""}${!showHeader ? " clean-page-without-header" : ""}${moment !== undefined && moment >= 1 && moment <= 12 ? " moment-large-task-font" : ""}`}
     >
       {showHeader && (
         <SheetHeader

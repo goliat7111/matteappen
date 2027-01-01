@@ -179,6 +179,23 @@ describe("nivåbaserad division", () => {
     }
   });
 
+  it("fördelar 2 till 5 siffror jämnt i moment 38", () => {
+    const tasks = generateDivisionMoment(38, 12);
+    const digitCounts = tasks.map((task) => {
+      if (task.dividend.kind !== "decimal") throw new Error("Moment 38 ska använda heltal.");
+      return String(Math.abs(task.dividend.value)).length;
+    });
+
+    expect(digitCounts).toEqual([2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5]);
+    for (let start = 0; start < tasks.length; start += 3) {
+      const row = tasks
+        .slice(start, start + 3)
+        .map((task) => (task.divisor.kind === "decimal" ? task.divisor.value : 0))
+        .sort((a, b) => a - b);
+      expect(row).toEqual([10, 100, 1000]);
+    }
+  });
+
   it("ger periodiska svar och varierad angiven avrundning", () => {
     const periodic = generateDivisionMoment(43, 100);
     for (const task of periodic) {
