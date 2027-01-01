@@ -311,6 +311,77 @@ describe("genAddSubInRange", () => {
     [1, 20],
     [10, 20],
     [10, 100],
+  ])("tillåter noll bland termerna utan att ändra summaintervallet %i-%i", (min, max) => {
+    const expected = new Set<string>();
+    for (let left = 0; left <= max; left++) {
+      for (let right = left; right <= max; right++) {
+        const sum = left + right;
+        if (
+          sum >= min &&
+          sum <= max &&
+          (min < 10 || right >= min) &&
+          !(min === 10 && max === 100 && left === 0 && right === 100)
+        ) {
+          expected.add(`${left}+${right}`);
+        }
+      }
+    }
+
+    const tasks = genAddSubInRange(min, max, expected.size, "alla", "add", true);
+    const actual = new Set<string>();
+    for (const task of tasks) {
+      const [left, right] = task.terms;
+      expect(task.terms.every((term) => Number.isInteger(term) && term >= 0 && term <= max)).toBe(
+        true,
+      );
+      expect(addSubResult(task)).toBe(left! + right!);
+      expect(addSubResult(task)).toBeGreaterThanOrEqual(min);
+      expect(addSubResult(task)).toBeLessThanOrEqual(max);
+      if (min === 10) expect(task.terms.some((term) => term >= min)).toBe(true);
+      actual.add([...task.terms].sort((a, b) => a - b).join("+"));
+    }
+    expect(actual).toEqual(expected);
+    expect(tasks.some((task) => task.terms.includes(0))).toBe(true);
+    if (min === 10 && max === 100) {
+      expect(actual.has("0+100")).toBe(false);
+      expect(actual.has("0+99")).toBe(true);
+      expect(tasks.some((task) => addSubResult(task) === 100)).toBe(true);
+    }
+  });
+
+  it.each([
+    [1, 100],
+    [10, 101],
+  ])("behåller 0 + 100 utanför talområdet 10-100 (%i-%i)", (min, max) => {
+    const tasks = genAddSubInRange(min, max, 6000, "alla", "add", true);
+    expect(tasks.some((task) => task.terms.includes(0) && task.terms.includes(100))).toBe(true);
+  });
+
+  it.each([
+    [1, 10],
+    [1, 20],
+    [10, 20],
+    [10, 100],
+  ])("ger minst en nollterm även vid liten dragning inom %i-%i", (min, max) => {
+    for (const value of [0, 0.999999]) {
+      const random = vi.spyOn(Math, "random").mockReturnValue(value);
+      try {
+        const [task] = genAddSubInRange(min, max, 1, "alla", "add", true);
+        expect(task!.terms).toContain(0);
+        expect(addSubResult(task!)).toBeGreaterThanOrEqual(min);
+        expect(addSubResult(task!)).toBeLessThanOrEqual(max);
+      } finally {
+        random.mockRestore();
+      }
+    }
+    expect(genAddSubInRange(min, max, 0, "alla", "add", true)).toEqual([]);
+  });
+
+  it.each([
+    [1, 10],
+    [1, 20],
+    [10, 20],
+    [10, 100],
   ])("tar med alla tillåtna additioner med och utan växling i %i-%i", (min, max) => {
     const expected = new Set<string>();
     for (let left = 1; left <= max; left++) {

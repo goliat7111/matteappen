@@ -256,10 +256,11 @@ export function genAddSubInRange(
   count: number,
   regroup: boolean | "alla",
   op: AddSubOp = "add",
+  includeZero = false,
 ): AddSubTask[] {
   const candidates: AddSubTask[] = [];
   if (op === "add") {
-    for (let left = 1; left <= max; left++) {
+    for (let left = includeZero ? 0 : 1; left <= max; left++) {
       for (let right = left; right <= max; right++) {
         const task: AddSubTask = { op, terms: [left, right], decs: [0, 0] };
         const sum = addSubResult(task);
@@ -268,6 +269,7 @@ export function genAddSubInRange(
           sum >= min &&
           sum <= max &&
           hasTermInRange &&
+          !(min === 10 && max === 100 && left === 0 && right === 100) &&
           (regroup === "alla" || hasRegroup(task) === regroup)
         ) {
           candidates.push(task);
@@ -304,6 +306,16 @@ export function genAddSubInRange(
       return deck[i % deck.length]!;
     });
   }
+  if (includeZero && count > 0) {
+    const sampleSize = Math.min(count, deck.length);
+    if (!deck.slice(0, sampleSize).some((task) => task.terms.includes(0))) {
+      const zeroIndex = deck.findIndex((task) => task.terms.includes(0));
+      if (zeroIndex >= 0) {
+        const index = rand(0, sampleSize - 1);
+        [deck[index], deck[zeroIndex]] = [deck[zeroIndex]!, deck[index]!];
+      }
+    }
+  }
   let twoDigitLeft = 0;
   let twoDigitRight = 0;
   const tasks: AddSubTask[] = [];
@@ -324,6 +336,8 @@ export function genAddSubInRange(
         ...task,
         terms: putTwoDigitOnLeft ? [right!, left!] : [left!, right!],
       });
+    } else if (includeZero && left === 0 && right !== 0 && rand(0, 1) === 1) {
+      tasks.push({ ...task, terms: [right!, left!] });
     } else {
       tasks.push(task);
     }

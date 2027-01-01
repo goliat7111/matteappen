@@ -98,6 +98,7 @@ export function AddSubPage({
   }, [exercise, fractionInitialized, op, fractionChallenges, fractionSubChallenges, fractionCount]);
   const [speedSheet, setSpeedSheet] = useState(false);
   const [quickRange, setQuickRange] = useState<readonly [number, number] | null>(null);
+  const [quickIncludeZero, setQuickIncludeZero] = useState(false);
   const [tenSubFriends, setTenSubFriends] = useState(false);
   const [tenAddFriends, setTenAddFriends] = useState(false);
   const [addFriends, setAddFriends] = useState(false);
@@ -148,7 +149,13 @@ export function AddSubPage({
         : speed && tenSubFriends
           ? genTenSubFriends(TEN_SUB_FRIEND_COUNT)
           : speed && quickRange
-            ? genAddSubInRange(...quickRange, 100, op === "add" ? "alla" : regroup, op)
+            ? genAddSubInRange(
+                ...quickRange,
+                100,
+                op === "add" ? "alla" : regroup,
+                op,
+                op === "add" && quickIncludeZero,
+              )
             : genAddSub({
                 op,
                 digits: speed ? [speedLo, speedHi] : addSubDigitRange([lo, hi], dec),
@@ -185,6 +192,7 @@ export function AddSubPage({
     speedLo,
     speedHi,
     quickRange,
+    quickIncludeZero,
     tenSubFriends,
     tenAddFriends,
     addFriends,
@@ -445,7 +453,21 @@ export function AddSubPage({
             <fieldset>
               <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-medium">
                 <span>Talområde</span>
-                <RandomizeButton label="Slumpa talområde" onClick={generate} />
+                <span className="flex items-center gap-2">
+                  {op === "add" && quickRange && (
+                    <button
+                      type="button"
+                      className="mode-toggle-button rounded-md border px-3 py-1.5 text-sm font-medium"
+                      title={
+                        quickIncludeZero ? "Noll ingår i termerna" : "Noll ingår inte i termerna"
+                      }
+                      onClick={() => setQuickIncludeZero((include) => !include)}
+                    >
+                      {quickIncludeZero ? "Utan 0" : "Med 0"}
+                    </button>
+                  )}
+                  <RandomizeButton label="Slumpa talområde" onClick={generate} />
+                </span>
               </legend>
               <div className="flex flex-nowrap gap-1">
                 {QUICK_RANGES.map((range) => (
@@ -614,7 +636,7 @@ export function AddSubPage({
                       ? `${TEN_SUB_FRIEND_COUNT} uppgifter med minuend 10 och subtrahender jämnt fördelade från 0 till 10.`
                       : op === "sub"
                         ? "100 uppgifter med differenser inom valt område, blandade med och utan växling."
-                        : "100 uppgifter med summor inom valt område."}
+                        : `100 uppgifter med summor inom valt område. ${quickIncludeZero ? "Noll ingår bland termerna." : "Termerna är större än noll."}`}
                 </p>
               </>
             ) : (

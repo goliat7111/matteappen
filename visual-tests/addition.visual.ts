@@ -40,6 +40,8 @@ test("plustecknet är centrerat i alla talområden på elevblad och facit", asyn
           [1, 12],
           [12, 1],
           [12, 12],
+          [0, 99],
+          [99, 0],
         ];
         for (const sheet of pages) {
           const tasks = sheet.querySelectorAll(".hundred-task");
@@ -110,6 +112,79 @@ test("plustecknet är centrerat i alla talområden på elevblad och facit", asyn
     "text-align",
     "right",
   );
+});
+
+test("noll kan väljas för additionens fyra talområden", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/addition");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /100 tal \(6 min\)/ }).click();
+  await page.getByRole("button", { name: "Elevblad + facit" }).click();
+
+  const sheets = page.locator(".print-area > .hundred-tasks-page");
+  const rows = () =>
+    sheets.evaluateAll((pages) =>
+      pages.map((sheet) =>
+        [...sheet.querySelectorAll(".hundred-task")].map((task) => ({
+          left: Number(task.querySelector(".hundred-task-left")!.textContent),
+          right: Number(task.querySelector(".hundred-task-right")!.textContent),
+          answer: task.querySelector(".hundred-task-answer strong")?.textContent,
+        })),
+      ),
+    );
+  const zeroCount = async () =>
+    (await rows())[0]!.filter((task) => task.left === 0 || task.right === 0).length;
+
+  for (const [min, max] of [
+    [1, 10],
+    [1, 20],
+    [10, 20],
+    [10, 100],
+  ]) {
+    await page.getByRole("button", { name: `${min}-${max}`, exact: true }).click();
+    const toggle = page.getByRole("button", { name: "Med 0", exact: true });
+    const randomize = page.getByRole("button", { name: "Slumpa talområde" });
+    await expect(toggle).toHaveCSS("background-color", "rgb(38, 182, 62)");
+    await expect(toggle).not.toHaveAttribute("aria-pressed", /.+/);
+    const toggleBox = await toggle.boundingBox();
+    const randomizeBox = await randomize.boundingBox();
+    expect(toggleBox!.x + toggleBox!.width).toBeLessThanOrEqual(randomizeBox!.x);
+    expect(Math.abs(toggleBox!.y - randomizeBox!.y)).toBeLessThan(2);
+    await toggle.click();
+    await expect(page.getByRole("button", { name: "Utan 0", exact: true })).toBeVisible();
+    await expect.poll(zeroCount).toBeGreaterThan(0);
+
+    const [sheet, key] = await rows();
+    expect(sheet).toHaveLength(100);
+    expect(key).toHaveLength(100);
+    for (let index = 0; index < sheet!.length; index++) {
+      const { left, right } = sheet![index]!;
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeGreaterThanOrEqual(0);
+      expect(left + right).toBeGreaterThanOrEqual(min!);
+      expect(left + right).toBeLessThanOrEqual(max!);
+      if (min === 10) expect(Math.max(left, right)).toBeGreaterThanOrEqual(10);
+      if (min === 10 && max === 100) {
+        expect([left, right]).not.toEqual([0, 100]);
+        expect([left, right]).not.toEqual([100, 0]);
+      }
+      expect(key![index]).toEqual({ left, right, answer: String(left + right) });
+    }
+
+    const previous = await sheets.first().textContent();
+    await randomize.click();
+    await expect.poll(() => sheets.first().textContent()).not.toBe(previous);
+    await expect.poll(zeroCount).toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Utan 0", exact: true }).click();
+    await expect.poll(zeroCount).toBe(0);
+  }
+
+  await page.getByRole("button", { name: "10-kamrater (add.)" }).click();
+  await expect(page.getByRole("button", { name: "Med 0", exact: true })).toHaveCount(0);
+  await page.goto("/subtraktion");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /100 tal \(6 min\)/ }).click();
+  await expect(page.getByRole("button", { name: "Med 0", exact: true })).toHaveCount(0);
 });
 
 test("additionens talområden är oberoende av uppställningens växling och har rätt facit", async ({
